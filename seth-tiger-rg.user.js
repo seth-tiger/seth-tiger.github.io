@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         賽特之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.2.0
+// @version      0.3.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -12,8 +12,9 @@
 'use strict';
 if(window.top!==window.self || document.getElementById('seth-tiger-assistant'))return;
 if(location.hostname==='rgslotgame.com'){
- const mark=()=>{const image=[...document.querySelectorAll('img.game_img')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li');if(!card||card.dataset.sethTigerMarked)return;card.dataset.sethTigerMarked='1';card.style.outline='2px solid #80c5ff';card.style.outlineOffset='2px';const note=document.createElement('div');note.textContent='賽特之虎：請使用原站進入遊戲按鈕';note.style.cssText='padding:5px;background:#10233e;color:#e0efff;font:12px system-ui;text-align:center;pointer-events:none';card.append(note)};
- mark();const observer=new MutationObserver(mark);observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
+ let lastCard=null, scheduled=false;
+ const locate=()=>{const image=[...document.querySelectorAll('img[alt]')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li')||image.closest('[class*="gameImg_wrap"]')?.parentElement;if(!card||card===lastCard)return;lastCard=card;card.style.outline='2px solid #80c5ff';card.style.outlineOffset='2px';card.scrollIntoView({block:'center',behavior:'auto'});const note=document.createElement('div');note.textContent='賽特之虎：已定位戰神賽特Ⅱ，請使用 RG 原有的正式遊玩按鈕。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById('seth-tiger-lobby-note')?.remove();note.id='seth-tiger-lobby-note';document.body.append(note);setTimeout(()=>note.remove(),7000)};
+ const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['alt']});locate();window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
 }
 const host=document.createElement('div');host.id='seth-tiger-assistant';host.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2147483647;';
 const root=host.attachShadow({mode:'closed'});
