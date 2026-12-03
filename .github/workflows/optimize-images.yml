@@ -1,0 +1,46 @@
+name: Optimize site images
+on:
+  push:
+    paths:
+      - '.github/workflows/optimize-images.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow
+      - name: Resize and compress original artwork
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import re
+          files=[Path('index.html'),Path('rg.html'),Path('seth-tiger-rg.user.js')]
+          texts={p:p.read_text(encoding='utf-8') for p in files}
+          for p in Path('.').glob('*.png'):
+              if p.stat().st_size<100000: continue
+              if not any(p.name in s for s in texts.values()): continue
+              limit=480
+              if p.name.startswith('7ac77d00'): limit=84
+              if p.name.startswith('a7c3056f'): limit=480
+              im=Image.open(p).convert('RGBA')
+              im.thumbnail((limit,limit),Image.Resampling.LANCZOS)
+              out=p.with_suffix('.webp')
+              im.save(out,'WEBP',quality=85,method=6,alpha_quality=100)
+              if out.stat().st_size>=p.stat().st_size: continue
+              print(p.name,p.stat().st_size,out.stat().st_size)
+              for f in files: texts[f]=texts[f].replace(p.name,out.name)
+          for f,s in texts.items():
+              if f.suffix=='.js' and s!=f.read_text(encoding='utf-8'):
+                  s=re.sub(r'(?m)^// @version\s+\S+', '// @version      0.45.0',s)
+              f.write_text(s,encoding='utf-8')
+          PY
+      - name: Commit optimized images
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- '*.webp' index.html rg.html seth-tiger-rg.user.js
+          if ! git diff --cached --quiet; then git commit -m "Compress site artwork to WebP and update references"; git push; fi
