@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         賽特之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.7.0
+// @version      0.8.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -26,14 +26,14 @@ function guide(note,target){
 if(location.hostname==='rggo5269.com'){
  let target=null,step=0,scheduled=false,active=true,label=null,close=null;
  const style=document.createElement('style');style.textContent='.st-member-focus{outline:4px solid #00f5ff!important;outline-offset:2px!important;box-shadow:0 0 16px 4px #00eaff!important;border-radius:6px}';document.head.append(style);
- const visible=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>0&&b.height>0&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth&&s.visibility!=='hidden'&&s.display!=='none'};
+ const visible=e=>{const b=e.getBoundingClientRect();if(b.width<2||b.height<2||b.bottom<=0||b.top>=innerHeight||b.right<=0||b.left>=innerWidth)return false;for(let a=e;a&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)<.05)return false;const r=a.getBoundingClientRect();if(/hidden|clip|scroll|auto/.test(s.overflowY)&&(b.top>=r.bottom||b.bottom<=r.top))return false}const x=Math.max(0,Math.min(innerWidth-1,b.left+b.width/2)),y=Math.max(0,Math.min(innerHeight-1,b.top+b.height/2));const hit=document.elementFromPoint(x,y);return !!hit&&(e.contains(hit)||hit.contains(e))};
  const norm=s=>(s||'').replace(/\s+/g,'').trim();
- function position(){if(!target||!label)return;const b=target.getBoundingClientRect();label.hidden=!visible(target);const w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(step===1?b.bottom+8:Math.max(4,b.top-45))+'px'}
+ function position(){if(!target||!label)return;const b=target.getBoundingClientRect();label.hidden=!visible(target);const w=label.offsetWidth||220;const left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px',top=(step===1?b.bottom+8:Math.max(4,b.top-45))+'px';if(label.style.left!==left)label.style.left=left;if(label.style.top!==top)label.style.top=top}
  function reset(){target?.classList.remove('st-member-focus');target=null;step=0;label?.remove();close?.remove();label=null;close=null}
  function dismiss(){active=false;reset();observer.disconnect();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',position)}
  function locate(){if(!active)return;if(/\/entry\/login(?:\/|$)/.test(location.pathname)||[...document.querySelectorAll('input[type=password]')].some(visible)){reset();return}
  const all=[...document.querySelectorAll('a,button,li,div,span,p,img')];
- const provider=all.filter(e=>visible(e)&&/^(?:RG)?富遊電子$/.test(norm(e.tagName==='IMG'?e.alt:e.textContent))&&e.getBoundingClientRect().top<innerHeight*.65).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];
+ const provider=all.filter(e=>visible(e)&&/^(?:RG)?富遊電子$/.test(norm(e.tagName==='IMG'?e.alt:e.textContent))&&e.getBoundingClientRect().top>=65&&e.getBoundingClientRect().top<innerHeight*.65).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];
  const nav=all.filter(e=>visible(e)&&norm(e.textContent)==='電子'&&e.getBoundingClientRect().top<120).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];
  let next=provider||nav;const n=provider?2:1;if(!next){reset();return}
  if(provider){const wrap=provider.closest('a,button,li,[role=button]');if(wrap&&visible(wrap)&&wrap.getBoundingClientRect().width<350)next=wrap}
@@ -42,7 +42,7 @@ if(location.hostname==='rggo5269.com'){
  if(!label){label=document.createElement('div');label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 16px system-ui;box-shadow:0 0 15px #00d5ff88;pointer-events:none;white-space:nowrap';document.body.append(label);close=document.createElement('button');close.type='button';close.textContent='取消提示';close.style.cssText='position:fixed;bottom:16px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px;font:13px system-ui';close.onclick=dismiss;document.body.append(close)}
  if(step!==n){step=n;label.textContent=n===1?'▲ 步驟 1：電子':'▼ 步驟 2：富遊電子'}position()}
  const schedule=()=>{if(!active||scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})};
- const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-expanded','hidden']});window.addEventListener('resize',schedule);window.addEventListener('scroll',position,true);document.addEventListener('pointerover',schedule,true);document.addEventListener('click',schedule,true);locate();window.addEventListener('pagehide',dismiss,{once:true});return;
+ const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-expanded','hidden','style']});window.addEventListener('resize',schedule);window.addEventListener('scroll',position,true);document.addEventListener('pointerover',schedule,true);document.addEventListener('click',schedule,true);locate();window.addEventListener('pagehide',dismiss,{once:true});return;
 }
 if(location.hostname==='rgslotgame.com'){
  let lastCard=null,scheduled=false,active=true,group=null,label=null,close=null;
