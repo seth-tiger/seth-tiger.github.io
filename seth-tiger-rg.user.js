@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.46.0
+// @version      0.47.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
 // @match        https://rggo5269.com/*
+// @match        https://lobby.rsghub.io/*
 // @resource     tigerWordmark https://seth-tiger.github.io/a7c3056f-89d1-4007-ae09-2f6d51c40548.webp
 // @grant        GM_getResourceURL
 // @require      https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js
@@ -45,6 +46,16 @@ if(location.hostname==='rggo5269.com'){
  if(step!==n){step=n;label.textContent=n===1?'▲ 步驟 1：電子':'▼ 步驟 2：RSG電子'}position()}
  const schedule=()=>{if(!active||scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})};
  const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-expanded','hidden','style']});window.addEventListener('resize',schedule);window.addEventListener('scroll',position,true);document.addEventListener('pointerover',schedule,true);document.addEventListener('click',schedule,true);locate();window.addEventListener('pagehide',dismiss,{once:true});return;
+}
+if(location.hostname==='lobby.rsghub.io'){
+const style=document.createElement('style');style.textContent='.st-rsg-focus{outline:3px solid #00f5ff!important;outline-offset:3px!important;box-shadow:0 0 14px #00eaff!important}';document.head.append(style);
+const label=document.createElement('div'),close=document.createElement('button');label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 15px system-ui;pointer-events:none;white-space:nowrap';close.textContent='取消提示';close.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px';document.body.append(label,close);
+let target=null,active=true,scheduled=false,selected=false;
+const norm=v=>(v||'').replace(/\s+/g,'').trim();
+const visible=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>0&&b.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&e.getClientRects().length>0};
+function position(){if(!target||!target.isConnected){label.hidden=true;return}const b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;label.style.left=Math.max(4,Math.min(innerWidth-label.offsetWidth-4,b.left))+'px';label.style.top=Math.max(4,b.top-42)+'px'}
+function locate(){if(!active)return;const all=[...document.querySelectorAll('button,a,[role=button],div,span,p,img')].filter(e=>e!==label&&e!==close&&visible(e));const hot=all.filter(e=>norm(e.textContent)==='熱門'&&e.tagName!=='IMG').sort((a,b)=>a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];const hotWrap=hot?.closest('button,a,[role=button]')||hot;const thor=all.find(e=>norm(e.tagName==='IMG'?e.alt:e.textContent)==='雷神之錘');let next=hotWrap,step=3;if(thor){step=4;next=thor;for(let a=thor.parentElement,i=0;a&&i<5;a=a.parentElement,i++){const b=a.getBoundingClientRect();if(b.width>Math.min(400,innerWidth*.85)||b.height>450)break;if(a.querySelector('img')&&b.width>70&&b.height>70){next=a;break}}}if(!next){label.hidden=true;target?.classList.remove('st-rsg-focus');target=null;return}if(next!==target){target?.classList.remove('st-rsg-focus');target=next;target.classList.add('st-rsg-focus');if(step===4)target.scrollIntoView({block:'center',behavior:'auto'})}const message=step===3?'▼ 步驟 3：熱門':'▼ 步驟 4：雷神之錘';if(label.textContent!==message)label.textContent=message;position()}
+const schedule=()=>{if(!active||scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})};const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-selected','alt']});function clear(){active=false;observer.disconnect();target?.classList.remove('st-rsg-focus');label.remove();close.remove();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',schedule)}close.onclick=clear;window.addEventListener('scroll',position,true);window.addEventListener('resize',schedule);window.addEventListener('pagehide',clear,{once:true});locate();return;
 }
 if(location.hostname==='rgslotgame.com'){
  let lastCard=null,scheduled=false,active=true,group=null,label=null,close=null;
