@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.45.0
+// @version      0.46.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -35,14 +35,14 @@ if(location.hostname==='rggo5269.com'){
  function dismiss(){active=false;reset();observer.disconnect();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',position)}
  function locate(){if(!active)return;if(/\/entry\/login(?:\/|$)/.test(location.pathname)||[...document.querySelectorAll('input[type=password]')].some(visible)){reset();return}
  const all=[...document.querySelectorAll('a,button,li,div,span,p,img')];
- const provider=all.filter(e=>visible(e)&&/^(?:RG)?富遊電子$/.test(norm(e.tagName==='IMG'?e.alt:e.textContent))&&e.getBoundingClientRect().top>=65&&e.getBoundingClientRect().top<innerHeight*.65).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];
+ const provider=all.filter(e=>visible(e)&&/^RSG電子$/i.test(norm(e.tagName==='IMG'?e.alt:e.textContent))&&e.getBoundingClientRect().top>=65&&e.getBoundingClientRect().top<innerHeight*.65).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];
  const nav=all.filter(e=>visible(e)&&norm(e.textContent)==='電子'&&e.getBoundingClientRect().top<120).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().width-b.getBoundingClientRect().width)[0];
  let next=provider||nav;const n=provider?2:1;if(!next){reset();return}
- if(provider){const base=provider.getBoundingClientRect();const mobile=innerWidth<768;const maxWidth=mobile?innerWidth*.55:Math.min(350,innerWidth*.35);let best=provider;for(let a=provider.parentElement,depth=0;a&&a!==document.body&&depth<7;a=a.parentElement,depth++){const b=a.getBoundingClientRect();if(b.width>maxWidth||b.height>(mobile?innerWidth*.65:240))break;if(!visible(a))continue;if(b.width>=base.width*.95&&b.height>=base.height&&b.height>=b.width*.55&&b.height<=b.width*1.6){const names=norm(a.textContent);if(!/(富遊真人|富遊彩票|RSG電子|QT電子|BNG電子)/i.test(names))best=a}}next=best;const wrap=provider.closest('a,button,li,[role=button]');if(best===provider&&wrap&&visible(wrap)&&wrap.getBoundingClientRect().width<=maxWidth)next=wrap}
+ if(provider){const base=provider.getBoundingClientRect();const mobile=innerWidth<768;const maxWidth=mobile?innerWidth*.55:Math.min(350,innerWidth*.35);let best=provider;for(let a=provider.parentElement,depth=0;a&&a!==document.body&&depth<7;a=a.parentElement,depth++){const b=a.getBoundingClientRect();if(b.width>maxWidth||b.height>(mobile?innerWidth*.65:240))break;if(!visible(a))continue;if(b.width>=base.width*.95&&b.height>=base.height&&b.height>=b.width*.55&&b.height<=b.width*1.6){const names=norm(a.textContent);if(!/(富遊真人|富遊彩票|富遊電子|QT電子|BNG電子)/i.test(names))best=a}}next=best;const wrap=provider.closest('a,button,li,[role=button]');if(best===provider&&wrap&&visible(wrap)&&wrap.getBoundingClientRect().width<=maxWidth)next=wrap}
  else {const wrap=nav.closest('a,button,li,[role=button]');if(wrap&&visible(wrap)&&wrap.getBoundingClientRect().width<200)next=wrap}
  if(next!==target){target?.classList.remove('st-member-focus');target=next;target.classList.add('st-member-focus')}
  if(!label){label=document.createElement('div');label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 16px system-ui;box-shadow:0 0 15px #00d5ff88;pointer-events:none;white-space:nowrap';document.body.append(label);close=document.createElement('button');close.type='button';close.textContent='取消提示';close.style.cssText='position:fixed;bottom:16px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px;font:13px system-ui';close.onclick=dismiss;document.body.append(close)}
- if(step!==n){step=n;label.textContent=n===1?'▲ 步驟 1：電子':'▼ 步驟 2：富遊電子'}position()}
+ if(step!==n){step=n;label.textContent=n===1?'▲ 步驟 1：電子':'▼ 步驟 2：RSG電子'}position()}
  const schedule=()=>{if(!active||scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})};
  const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-expanded','hidden','style']});window.addEventListener('resize',schedule);window.addEventListener('scroll',position,true);document.addEventListener('pointerover',schedule,true);document.addEventListener('click',schedule,true);locate();window.addEventListener('pagehide',dismiss,{once:true});return;
 }
