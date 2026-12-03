@@ -1,16 +1,22 @@
 // ==UserScript==
 // @name         賽特之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.3.0
+// @version      0.4.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
+// @match        https://rggo5269.com/*
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
 (() => {
 'use strict';
 if(window.top!==window.self || document.getElementById('seth-tiger-assistant'))return;
+if(location.hostname==='rggo5269.com'){
+ let last=null,scheduled=false;
+ const locate=()=>{if(/\/entry\/login(?:\/|$)/.test(location.pathname)||document.querySelector('input[type="password"]'))return;const nav=[...document.querySelectorAll('header a,header button,nav a,nav button,header li,nav li,[role="navigation"] a,[role="navigation"] button')].find(e=>e.textContent.trim()==='電子'&&e.getClientRects().length);if(!nav||last===nav)return;last=nav;nav.style.outline='2px solid #80c5ff';nav.style.outlineOffset='3px';const note=document.createElement('div');note.id='seth-tiger-member-note';note.textContent='賽特之虎：請點選上方「電子」進入 RG 大廳，助手將定位戰神賽特Ⅱ。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById(note.id)?.remove();document.body.append(note);setTimeout(()=>note.remove(),8000)};
+ const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true});locate();window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
+}
 if(location.hostname==='rgslotgame.com'){
  let lastCard=null, scheduled=false;
  const locate=()=>{const image=[...document.querySelectorAll('img[alt]')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li')||image.closest('[class*="gameImg_wrap"]')?.parentElement;if(!card||card===lastCard)return;lastCard=card;card.style.outline='2px solid #80c5ff';card.style.outlineOffset='2px';card.scrollIntoView({block:'center',behavior:'auto'});const note=document.createElement('div');note.textContent='賽特之虎：已定位戰神賽特Ⅱ，請使用 RG 原有的正式遊玩按鈕。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById('seth-tiger-lobby-note')?.remove();note.id='seth-tiger-lobby-note';document.body.append(note);setTimeout(()=>note.remove(),7000)};
