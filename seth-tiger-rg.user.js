@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         賽特之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.5.0
+// @version      0.6.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -29,9 +29,12 @@ if(location.hostname==='rggo5269.com'){
  const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true});locate();window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
 }
 if(location.hostname==='rgslotgame.com'){
- let lastCard=null, scheduled=false;
- const locate=()=>{const image=[...document.querySelectorAll('img[alt]')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li')||image.closest('[class*="gameImg_wrap"]')?.parentElement;if(!card||card===lastCard)return;lastCard=card;highlight(card);card.scrollIntoView({block:'center',behavior:'auto'});const note=document.createElement('div');note.textContent='賽特之虎：已定位戰神賽特Ⅱ，請使用 RG 原有的正式遊玩按鈕。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById('seth-tiger-lobby-note')?.remove();note.id='seth-tiger-lobby-note';document.body.append(note);guide(note,card)};
- const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['alt']});locate();window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
+ let lastCard=null,scheduled=false,active=true,group=null,label=null,close=null;
+ const style=document.createElement('style');style.id='seth-tiger-lobby-focus';style.textContent='.st-focus-group>li:not(.st-focus-card){filter:brightness(.30)!important;transition:filter .22s ease}.st-focus-card{outline:4px solid #00f5ff!important;outline-offset:3px!important;box-shadow:0 0 12px 3px #00eaff,0 0 26px 4px #009dff99!important;filter:none!important}@media(prefers-reduced-motion:reduce){.st-focus-group>li{transition:none!important}}';document.head.append(style);
+ const clear=()=>{active=false;group?.classList.remove('st-focus-group');lastCard?.classList.remove('st-focus-card');label?.remove();close?.remove();window.removeEventListener('resize',position);window.removeEventListener('scroll',position,true);observer.disconnect()};
+ function position(){if(!label||!lastCard)return;const b=lastCard.getBoundingClientRect();label.style.left=Math.min(Math.max(b.left+b.width/2,100),innerWidth-100)+'px';label.style.top=Math.max(4,b.top-48)+'px';label.hidden=b.bottom<0||b.top>innerHeight||b.right<0||b.left>innerWidth}
+ const locate=()=>{if(!active)return;const image=[...document.querySelectorAll('img[alt]')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li');if(!card||card===lastCard)return;group?.classList.remove('st-focus-group');lastCard?.classList.remove('st-focus-card');lastCard=card;group=card.parentElement;group.classList.add('st-focus-group');card.classList.add('st-focus-card');card.scrollIntoView({block:'center',behavior:'auto'});if(!label){label=document.createElement('div');label.textContent='▼ 請選擇此遊戲';label.style.cssText='position:fixed;transform:translateX(-50%);padding:8px 12px;border:2px solid #00f5ff;border-radius:9px;background:#06354b;color:#bfffff;box-shadow:0 0 15px #00d5ff88;font:bold 18px system-ui;white-space:nowrap;pointer-events:none;z-index:2147483646';document.body.append(label);close=document.createElement('button');close.type='button';close.textContent='取消聚焦';close.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px;font:13px system-ui;cursor:pointer';close.onclick=clear;document.body.append(close);window.addEventListener('resize',position);window.addEventListener('scroll',position,true)}position()};
+ const observer=new MutationObserver(()=>{if(scheduled||!active)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['alt']});locate();window.addEventListener('pagehide',clear,{once:true});return;
 }
 const host=document.createElement('div');host.id='seth-tiger-assistant';host.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2147483647;';
 const root=host.attachShadow({mode:'closed'});
