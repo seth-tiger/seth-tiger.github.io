@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         賽特之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.4.0
+// @version      0.5.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -12,14 +12,25 @@
 (() => {
 'use strict';
 if(window.top!==window.self || document.getElementById('seth-tiger-assistant'))return;
+function highlight(target){
+ if(!document.getElementById('seth-tiger-guide-style')){
+ const style=document.createElement('style');style.id='seth-tiger-guide-style';style.textContent='.seth-tiger-highlight{outline:4px solid #ffdf36!important;outline-offset:3px!important;box-shadow:0 0 12px 3px #ffdf36aa!important;animation:sethTigerGlow 2s ease-in-out infinite!important}@keyframes sethTigerGlow{50%{box-shadow:0 0 22px 6px #ffdf3677}}@media(prefers-reduced-motion:reduce){.seth-tiger-highlight{animation:none!important}}';document.head.append(style);}
+ target.classList.add('seth-tiger-highlight');
+}
+function guide(note,target){
+ note.style.cssText='position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:460px;margin:auto;background:#302807;color:#fff4bb;border:2px solid #ffdf36;border-radius:12px;padding:14px;font:bold 15px system-ui;z-index:2147483647;box-shadow:0 0 15px #ffdf3655;pointer-events:none';
+ const arrow=document.createElement('div');arrow.textContent='▼';arrow.setAttribute('aria-hidden','true');arrow.style.cssText='position:fixed;color:#ffdf36;font:bold 24px system-ui;text-shadow:0 0 8px #e9a500;z-index:2147483646;pointer-events:none';
+ const position=()=>{if(!target.isConnected||!note.isConnected){arrow.remove();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',position);return}const b=target.getBoundingClientRect();arrow.style.left=(b.left+b.width/2-12)+'px';arrow.style.top=Math.max(0,b.top-29)+'px';arrow.hidden=b.bottom<0||b.top>innerHeight||b.right<0||b.left>innerWidth};
+ document.body.append(arrow);window.addEventListener('scroll',position,true);window.addEventListener('resize',position);position();
+}
 if(location.hostname==='rggo5269.com'){
  let last=null,scheduled=false;
- const locate=()=>{if(/\/entry\/login(?:\/|$)/.test(location.pathname)||document.querySelector('input[type="password"]'))return;const nav=[...document.querySelectorAll('header a,header button,nav a,nav button,header li,nav li,[role="navigation"] a,[role="navigation"] button')].find(e=>e.textContent.trim()==='電子'&&e.getClientRects().length);if(!nav||last===nav)return;last=nav;nav.style.outline='2px solid #80c5ff';nav.style.outlineOffset='3px';const note=document.createElement('div');note.id='seth-tiger-member-note';note.textContent='賽特之虎：請點選上方「電子」進入 RG 大廳，助手將定位戰神賽特Ⅱ。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById(note.id)?.remove();document.body.append(note);setTimeout(()=>note.remove(),8000)};
+ const locate=()=>{if(/\/entry\/login(?:\/|$)/.test(location.pathname)||document.querySelector('input[type="password"]'))return;const nav=[...document.querySelectorAll('header a,header button,nav a,nav button,header li,nav li,[role="navigation"] a,[role="navigation"] button')].find(e=>e.textContent.trim()==='電子'&&e.getClientRects().length);if(!nav||last===nav)return;last=nav;highlight(nav);const note=document.createElement('div');note.id='seth-tiger-member-note';note.textContent='賽特之虎：請點選上方「電子」進入 RG 大廳，助手將定位戰神賽特Ⅱ。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById(note.id)?.remove();document.body.append(note);guide(note,nav)};
  const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true});locate();window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
 }
 if(location.hostname==='rgslotgame.com'){
  let lastCard=null, scheduled=false;
- const locate=()=>{const image=[...document.querySelectorAll('img[alt]')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li')||image.closest('[class*="gameImg_wrap"]')?.parentElement;if(!card||card===lastCard)return;lastCard=card;card.style.outline='2px solid #80c5ff';card.style.outlineOffset='2px';card.scrollIntoView({block:'center',behavior:'auto'});const note=document.createElement('div');note.textContent='賽特之虎：已定位戰神賽特Ⅱ，請使用 RG 原有的正式遊玩按鈕。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById('seth-tiger-lobby-note')?.remove();note.id='seth-tiger-lobby-note';document.body.append(note);setTimeout(()=>note.remove(),7000)};
+ const locate=()=>{const image=[...document.querySelectorAll('img[alt]')].find(i=>/戰神賽特\s*[2Ⅱ]/.test(i.alt));if(!image)return;const card=image.closest('li')||image.closest('[class*="gameImg_wrap"]')?.parentElement;if(!card||card===lastCard)return;lastCard=card;highlight(card);card.scrollIntoView({block:'center',behavior:'auto'});const note=document.createElement('div');note.textContent='賽特之虎：已定位戰神賽特Ⅱ，請使用 RG 原有的正式遊玩按鈕。';note.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;margin:auto;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:12px;padding:12px;font:14px system-ui;z-index:2147483647;pointer-events:none';document.getElementById('seth-tiger-lobby-note')?.remove();note.id='seth-tiger-lobby-note';document.body.append(note);guide(note,card)};
  const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['alt']});locate();window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});return;
 }
 const host=document.createElement('div');host.id='seth-tiger-assistant';host.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2147483647;';
