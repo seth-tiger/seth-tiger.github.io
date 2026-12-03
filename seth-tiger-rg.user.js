@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         賽特之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.26.0
+// @version      0.27.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -116,5 +116,8 @@ q('readScreen').onclick=async()=>{
  }catch(e){stopSharing();q('ocrStatus').textContent='擷取失敗：'+String(e.message||e).slice(0,180)}finally{capturePending=false;q('readScreen').disabled=!!captureStream||ocrBusy}
 };
 q('ocrFile').onchange=()=>{const f=q('ocrFile').files[0];if(!f||ocrBusy||captureStream)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{readVisibleStats(img).finally(()=>URL.revokeObjectURL(url))};img.onerror=()=>{URL.revokeObjectURL(url);q('ocrStatus').textContent='截圖無法開啟。'};img.src=url};
+const scaleStyle=document.createElement('style');scaleStyle.textContent='@media (pointer:fine){#compactMenu,#toggle,.detail{zoom:var(--st-ui-scale,1)}#panel:has(#compactMenu:not([hidden])){width:calc(138px * var(--st-ui-scale,1))}#panel:has(#compactMenu[hidden]){width:0}}';root.append(scaleStyle);
+function adjustAssistantScale(){const d=window.devicePixelRatio||1;const desktop=matchMedia('(pointer:fine)').matches;host.style.setProperty('--st-ui-scale',String(desktop?Math.max(1,Math.min(4,1/d)):1))}
+adjustAssistantScale();window.addEventListener('resize',adjustAssistantScale);
 document.body.append(host);
 })();
