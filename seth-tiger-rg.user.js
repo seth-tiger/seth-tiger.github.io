@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.84.0
+// @version      0.85.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -140,10 +140,10 @@ q('boardPause').onchange=()=>{put('boardPauseStatus',q('boardPause').checked?'�
 function updateBoardSignal(cells){
  const r=readVisible(),win=r?.values?.WinValue;
  if(!r||!Number.isFinite(win)){cascadeEvent=null;cascadeFull=false;cascadeLastWin=null;return;}
- if(cascadeScene!==r.scene||cascadeRound!==roundCount||cascadeAuto!==r.auto||(cascadeLastWin!==null&&win<cascadeLastWin)){cascadeScene=r.scene;cascadeRound=roundCount;cascadeAuto=r.auto;cascadeCount=0;cascadeFull=false;cascadeEvent=null;cascadeLastWin=win;}
+ if(cascadeScene!==r.scene||cascadeRound!==roundCount||cascadeAuto!==r.auto||(cascadeLastWin!==null&&win<cascadeLastWin)){cascadeScene=r.scene;cascadeRound=roundCount;cascadeAuto=r.auto;cascadeCount=0;cascadeFull=false;cascadeEvent=null;cascadeLastWin=0;cascadeFull=true;}
  const now=performance.now(),n=cells?.length||0;
  if(n===30){if(cascadeEvent&&now-cascadeEvent.at>700)cascadeEvent=null;cascadeFull=true;}
- else if(n>0&&n<=22&&cascadeFull){cascadeFull=false;cascadeEvent={at:now,win:cascadeLastWin??win};}
+ else if(n>0&&n<=22&&(cascadeFull||cascadeCount===0&&!cascadeEvent)){cascadeFull=false;cascadeEvent={at:now,win:cascadeCount===0?0:(cascadeLastWin??win)};}
  if(cascadeEvent&&now-cascadeEvent.at<=700&&win>cascadeEvent.win+0.0000001){cascadeCount++;cascadeEvent=null;}
  else if(cascadeEvent&&now-cascadeEvent.at>700)cascadeEvent=null;
  cascadeLastWin=win;put('boardSignal','本輪連消觀測 '+cascadeCount+' 次');
