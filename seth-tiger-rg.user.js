@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.72.0
+// @version      0.73.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -143,7 +143,7 @@ function refreshBoard(){
  const nodes=[...counts].sort((a,b)=>b[1]-a[1]||Number(a[0])-Number(b[0])).map(([id,n])=>{
  const info=boardSymbols[id]||['符號 '+id,'?'];const tile=document.createElement('div');tile.className='board-tile';
  const icon=document.createElement(boardIcons[id]?'img':'div');icon.className='board-icon';if(boardIcons[id]){icon.src=boardIcons[id];icon.alt=info[0];icon.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='board-icon';fallback.textContent=info[1];icon.replaceWith(fallback);},{once:true});}else icon.textContent=info[1];
- const label=document.createElement('span');label.textContent=info[0];const count=document.createElement('strong');count.textContent='×'+n;tile.append(icon,label,count);return tile;
+ const label=document.createElement('span');label.textContent=info[0];const count=document.createElement('strong');count.textContent='×'+n;tile.append(icon,count);tile.setAttribute('aria-label',info[0]+' ×'+n);return tile;
  });q('boardGrid').replaceChildren(...nodes);resizeUI(1,false);
 }
 const boardTimer=setInterval(refreshBoard,350);window.addEventListener('pagehide',()=>clearInterval(boardTimer),{once:true});
