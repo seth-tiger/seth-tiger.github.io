@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.69.0
+// @version      0.70.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -114,7 +114,7 @@ checkGuard();const delta=latest-initial;put('initialCredit',fmt(initial));put('c
 
 // Visible settled-layout summary only; no hidden outcomes or wager actions.
 const boardSymbols={'9':['紅寶石','🔴'],'10':['紫寶石','🟣'],'11':['黃寶石','🟡'],'13':['藍寶石','🔵'],'6':['金幣','🪙'],'5':['盾牌','🛡️']};
-const boardIcons={}; // User-supplied symbol image URLs can be added here.
+const boardIcons={"5":"https://seth-tiger.github.io/shield.webp","6":"https://seth-tiger.github.io/coin.webp","9":"https://seth-tiger.github.io/red-gem.webp","10":"https://seth-tiger.github.io/purple-gem.webp","11":"https://seth-tiger.github.io/yellow-gem.webp","13":"https://seth-tiger.github.io/blue-gem.webp"}; // User-supplied symbol image URLs can be added here.
 let boardKey='',boardSince=0,boardRendered='';
 function readBoard(){
  try{
@@ -142,7 +142,7 @@ function refreshBoard(){
  boardRendered=key;
  const nodes=[...counts].sort((a,b)=>b[1]-a[1]||Number(a[0])-Number(b[0])).map(([id,n])=>{
  const info=boardSymbols[id]||['符號 '+id,'?'];const tile=document.createElement('div');tile.className='board-tile';
- const icon=document.createElement(boardIcons[id]?'img':'div');icon.className='board-icon';if(boardIcons[id]){icon.src=boardIcons[id];icon.alt=info[0];}else icon.textContent=info[1];
+ const icon=document.createElement(boardIcons[id]?'img':'div');icon.className='board-icon';if(boardIcons[id]){icon.src=boardIcons[id];icon.alt=info[0];icon.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='board-icon';fallback.textContent=info[1];icon.replaceWith(fallback);},{once:true});}else icon.textContent=info[1];
  const label=document.createElement('span');label.textContent=info[0];const count=document.createElement('strong');count.textContent='×'+n;tile.append(icon,label,count);return tile;
  });q('boardGrid').replaceChildren(...nodes);resizeUI(1,false);
 }
