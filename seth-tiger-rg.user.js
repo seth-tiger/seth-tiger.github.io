@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.74.0
+// @version      0.75.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -134,7 +134,7 @@ function refreshBoard(){
  const cells=readBoard(),now=performance.now();
  const key=cells?cells.map(v=>v.id+':'+v.x+':'+v.y).join('|'):'';
  if(key!==boardKey){boardKey=key;boardSince=now;}
- if(!cells||now-boardSince<600){put('boardState','● 等待穩定盤面');q('boardState').style.color='#a9dbff';put('boardCoverage','辨識進度 0 / 30');q('boardProgress').value=0;if(boardRendered){q('boardGrid').style.opacity='.45';q('boardGrid').setAttribute('aria-label','上一個已讀取盤面');}return;}
+ if(!cells||now-boardSince<150){put('boardState','● 等待穩定盤面');q('boardState').style.color='#a9dbff';put('boardCoverage','辨識進度 0 / 30');q('boardProgress').value=0;if(boardRendered){q('boardGrid').style.opacity='.45';q('boardGrid').setAttribute('aria-label','上一個已讀取盤面');}return;}
  const counts=new Map();for(const v of cells)counts.set(v.id,(counts.get(v.id)||0)+1);
  const known=cells.filter(v=>boardSymbols[v.id]).length;
  put('boardState',known===30?'● 已完成畫面讀取｜雷神之錘':'● 已讀取盤面，部分符號待命名');q('boardState').style.color='#80dfb2';put('boardCoverage','已辨識 '+known+' / 30 格');q('boardProgress').value=known;
@@ -146,7 +146,7 @@ function refreshBoard(){
  const label=document.createElement('span');label.textContent=info[0];const count=document.createElement('strong');count.textContent='×'+n;tile.append(icon,count);tile.setAttribute('aria-label',info[0]+' ×'+n);boardTiles.set(id,tile);return tile;
  });for(const node of nodes)q('boardGrid').append(node);for(const node of Array.from(q('boardGrid').children))if(!nodes.includes(node))node.remove();resizeUI(boardScale,false);
 }
-const boardTimer=setInterval(refreshBoard,350);window.addEventListener('pagehide',()=>clearInterval(boardTimer),{once:true});
+const boardTimer=setInterval(refreshBoard,100);window.addEventListener('pagehide',()=>clearInterval(boardTimer),{once:true});
 const timer=setInterval(refreshVisible,200);document.addEventListener('visibilitychange',refreshVisible);window.addEventListener('pagehide',()=>{clearInterval(timer);clearSpinBindings();},{once:true});refreshVisible();return;
 }
 const host=document.createElement('div');host.id='seth-tiger-assistant';host.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2147483647;';
