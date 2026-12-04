@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.71.0
+// @version      0.72.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -114,7 +114,7 @@ checkGuard();const delta=latest-initial;put('initialCredit',fmt(initial));put('c
 
 // Visible settled-layout summary only; no hidden outcomes or wager actions.
 const boardSymbols={'3':['頭盔','🪖'],'4':['雷神之錘','🔨'],'12':['綠寶石','🟢'],'15':['綠色倍數球','🟢'],'9':['紅寶石','🔴'],'10':['紫寶石','🟣'],'11':['黃寶石','🟡'],'13':['藍寶石','🔵'],'6':['金幣','🪙'],'5':['盾牌','🛡️']};
-const boardIcons={"3":"https://seth-tiger.github.io/helmet.webp","4":"https://seth-tiger.github.io/hammer.webp","5":"https://seth-tiger.github.io/shield.webp","6":"https://seth-tiger.github.io/coin.webp","9":"https://seth-tiger.github.io/red-gem.webp","10":"https://seth-tiger.github.io/purple-gem.webp","11":"https://seth-tiger.github.io/yellow-gem.webp","12":"https://seth-tiger.github.io/green-gem.webp","13":"https://seth-tiger.github.io/blue-gem.webp"}; // User-supplied symbol image URLs can be added here.
+const boardIcons={"3":"https://seth-tiger.github.io/helmet.webp","4":"https://seth-tiger.github.io/hammer.webp","5":"https://seth-tiger.github.io/shield.webp","6":"https://seth-tiger.github.io/coin.webp","9":"https://seth-tiger.github.io/red-gem.webp","10":"https://seth-tiger.github.io/purple-gem.webp","11":"https://seth-tiger.github.io/yellow-gem.webp","12":"https://seth-tiger.github.io/green-gem.webp","13":"https://seth-tiger.github.io/blue-gem.webp","15":"https://seth-tiger.github.io/multiplier-green.webp"}; // User-supplied symbol image URLs can be added here.
 let boardKey='',boardSince=0,boardRendered='';
 function readBoard(){
  try{
