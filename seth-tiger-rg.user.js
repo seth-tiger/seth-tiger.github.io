@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.75.0
+// @version      0.76.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -116,28 +116,32 @@ checkGuard();const delta=latest-initial;put('initialCredit',fmt(initial));put('c
 const boardSymbols={'3':['頭盔','🪖'],'4':['雷神之錘','🔨'],'12':['綠寶石','🟢'],'15':['綠色倍數球','🟢'],'9':['紅寶石','🔴'],'10':['紫寶石','🟣'],'11':['黃寶石','🟡'],'13':['藍寶石','🔵'],'6':['金幣','🪙'],'5':['盾牌','🛡️']};
 const boardIcons={"3":"https://seth-tiger.github.io/helmet.webp","4":"https://seth-tiger.github.io/hammer.webp","5":"https://seth-tiger.github.io/shield.webp","6":"https://seth-tiger.github.io/coin.webp","9":"https://seth-tiger.github.io/red-gem.webp","10":"https://seth-tiger.github.io/purple-gem.webp","11":"https://seth-tiger.github.io/yellow-gem.webp","12":"https://seth-tiger.github.io/green-gem.webp","13":"https://seth-tiger.github.io/blue-gem.webp","15":"https://seth-tiger.github.io/multiplier-green.webp"}; // User-supplied symbol image URLs can be added here.
 const boardPreloaded=new Map();for(const [id,url] of Object.entries(boardIcons)){const image=new Image();image.decoding='async';image.src=url;boardPreloaded.set(id,image);if(image.decode)image.decode().catch(()=>{});}let boardKey='',boardSince=0,boardRendered='';const boardTiles=new Map();
+let boardGeometry=null,boardScene=null;
 function readBoard(){
  try{
  const c=page.cc,scene=c?.director?.getScene();if(!scene||!c.Sprite)return null;
+ if(boardScene!==scene){boardScene=scene;boardGeometry=null;}
  const sprites=scene.getComponentsInChildren(c.Sprite).filter(v=>v.enabledInHierarchy&&v.node?.activeInHierarchy&&v.node.name==='img_symbol'&&v.spriteFrame);
- if(sprites.length!==30)return null;
- const cells=sprites.map(v=>({id:/^symbol_(\d+)$/.exec(v.node.parent?.name||'')?.[1],x:Math.round(v.node.worldPosition.x),y:Math.round(v.node.worldPosition.y)}));
- if(cells.some(v=>!v.id||!Number.isFinite(v.x)||!Number.isFinite(v.y)))return null;
+ const cells=sprites.map(v=>({id:/^symbol_(\d+)$/.exec(v.node.parent?.name||'')?.[1],x:Math.round(v.node.worldPosition.x),y:Math.round(v.node.worldPosition.y)})).filter(v=>v.id&&Number.isFinite(v.x)&&Number.isFinite(v.y));
  const xs=[...new Set(cells.map(v=>v.x))].sort((a,b)=>a-b),ys=[...new Set(cells.map(v=>v.y))].sort((a,b)=>b-a);
- if(xs.length!==6||ys.length!==5||new Set(cells.map(v=>v.x+','+v.y)).size!==30)return null;
- cells.sort((a,b)=>b.y-a.y||a.x-b.x);
- return cells;
+ const regular=v=>v.length>1&&v.slice(1).every((x,i)=>Math.abs(Math.abs(x-v[i])-Math.abs(v[1]-v[0]))<=2)&&Math.abs(v[1]-v[0])>10;
+ if(cells.length===30&&xs.length===6&&ys.length===5&&regular(xs)&&regular(ys)&&new Set(cells.map(v=>v.x+','+v.y)).size===30)boardGeometry={xs,ys};
+ if(!boardGeometry)return null;
+ const {xs:gx,ys:gy}=boardGeometry,slots=new Map(),ambiguous=new Set();
+ const nearest=(v,arr)=>arr.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(arr[best]-v)?i:best,0);
+ for(const v of cells){const col=nearest(v.x,gx),row=nearest(v.y,gy);if(Math.abs(v.x-gx[col])>2||Math.abs(v.y-gy[row])>2)continue;const k=row*6+col;if(slots.has(k)){ambiguous.add(k);continue;}slots.set(k,{id:v.id,x:gx[col],y:gy[row]});}
+ for(const k of ambiguous)slots.delete(k);
+ return [...slots.entries()].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  }catch{return null}
 }
 function refreshBoard(){
- if(q('boardPanel').hidden||document.hidden){boardKey='';boardSince=0;return;}
- const cells=readBoard(),now=performance.now();
- const key=cells?cells.map(v=>v.id+':'+v.x+':'+v.y).join('|'):'';
- if(key!==boardKey){boardKey=key;boardSince=now;}
- if(!cells||now-boardSince<150){put('boardState','● 等待穩定盤面');q('boardState').style.color='#a9dbff';put('boardCoverage','辨識進度 0 / 30');q('boardProgress').value=0;if(boardRendered){q('boardGrid').style.opacity='.45';q('boardGrid').setAttribute('aria-label','上一個已讀取盤面');}return;}
+ if(q('boardPanel').hidden||document.hidden)return;
+ const cells=readBoard();
+ if(!cells||!cells.length){put('boardState','● 等待可辨識畫面');q('boardState').style.color='#a9dbff';put('boardCoverage','目前無法確認格數');q('boardProgress').value=0;if(boardRendered){q('boardGrid').style.opacity='.45';q('boardGrid').setAttribute('aria-label','上一個已讀取盤面');}return;}
+ const key=cells.map(v=>v.id+':'+v.x+':'+v.y).join('|');
  const counts=new Map();for(const v of cells)counts.set(v.id,(counts.get(v.id)||0)+1);
  const known=cells.filter(v=>boardSymbols[v.id]).length;
- put('boardState',known===30?'● 已完成畫面讀取｜雷神之錘':'● 已讀取盤面，部分符號待命名');q('boardState').style.color='#80dfb2';put('boardCoverage','已辨識 '+known+' / 30 格');q('boardProgress').value=known;
+ put('boardState',known===30?'● 已完成畫面讀取｜雷神之錘':cells.length<30?'● 畫面變動中｜部分格數':'● 已讀取盤面，部分符號待命名');q('boardState').style.color=known===30?'#80dfb2':'#a9dbff';put('boardCoverage','已辨識 '+known+' / 30 格'+(cells.length<30?'（部分）':''));q('boardProgress').value=known;
  q('boardGrid').style.opacity='1';q('boardGrid').removeAttribute('aria-label');if(boardRendered===key)return;
  boardRendered=key;
  const nodes=[...counts].sort((a,b)=>b[1]-a[1]||Number(a[0])-Number(b[0])).map(([id,n])=>{
