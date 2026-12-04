@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.70.0
+// @version      0.71.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -113,8 +113,8 @@ if(initial===null){put('initialCredit','—');put('currentCredit',fmt(latest));p
 checkGuard();const delta=latest-initial;put('initialCredit',fmt(initial));put('currentCredit',fmt(latest));put('creditDelta',(delta>0?'+':'')+fmt(delta));put('miniDelta',(delta>0?'+':'')+fmt(delta));q('creditDelta').style.color=delta>0?'#80dfb2':delta<0?'#ff9d9d':'#e0efff';put('currentWin',fmt(v.WinValue));put('liveSpoiler',fmt(v.WinValue));messages.result[1]='本輪已顯示贏分：'+fmt(v.WinValue)+'（非提前預測）';if(!q('detail').hidden&&q('detail').querySelector('h3').textContent==='即時戰果')q('detail').querySelector('p').textContent=messages.result[1];put('currentBet',Number.isFinite(v.BetValue)?String(v.BetValue):'—');put('readState','● 畫面數據讀取中');put('miniState','數據：畫面讀取');}
 
 // Visible settled-layout summary only; no hidden outcomes or wager actions.
-const boardSymbols={'9':['紅寶石','🔴'],'10':['紫寶石','🟣'],'11':['黃寶石','🟡'],'13':['藍寶石','🔵'],'6':['金幣','🪙'],'5':['盾牌','🛡️']};
-const boardIcons={"5":"https://seth-tiger.github.io/shield.webp","6":"https://seth-tiger.github.io/coin.webp","9":"https://seth-tiger.github.io/red-gem.webp","10":"https://seth-tiger.github.io/purple-gem.webp","11":"https://seth-tiger.github.io/yellow-gem.webp","13":"https://seth-tiger.github.io/blue-gem.webp"}; // User-supplied symbol image URLs can be added here.
+const boardSymbols={'3':['頭盔','🪖'],'4':['雷神之錘','🔨'],'12':['綠寶石','🟢'],'15':['綠色倍數球','🟢'],'9':['紅寶石','🔴'],'10':['紫寶石','🟣'],'11':['黃寶石','🟡'],'13':['藍寶石','🔵'],'6':['金幣','🪙'],'5':['盾牌','🛡️']};
+const boardIcons={"3":"https://seth-tiger.github.io/helmet.webp","4":"https://seth-tiger.github.io/hammer.webp","5":"https://seth-tiger.github.io/shield.webp","6":"https://seth-tiger.github.io/coin.webp","9":"https://seth-tiger.github.io/red-gem.webp","10":"https://seth-tiger.github.io/purple-gem.webp","11":"https://seth-tiger.github.io/yellow-gem.webp","12":"https://seth-tiger.github.io/green-gem.webp","13":"https://seth-tiger.github.io/blue-gem.webp"}; // User-supplied symbol image URLs can be added here.
 let boardKey='',boardSince=0,boardRendered='';
 function readBoard(){
  try{
