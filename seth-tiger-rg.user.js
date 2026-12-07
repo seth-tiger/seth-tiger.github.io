@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.91.9
+// @version      0.92.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -129,11 +129,35 @@ function openSymbolReference(){
  const title=document.createElement('strong');title.textContent='🔔 雷神之虎｜符號訊號設定';
  const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#10243b;color:#e0efff;border:1px solid #79c8ff;border-radius:6px;padding:5px 9px;cursor:pointer';b.onclick=fn;return b;};
  header.append(title,makeButton('×',()=>{wrap.hidden=true;wrap.style.setProperty('display','none','important');}));
- const note=document.createElement('p');note.textContent='本機符號數量設定與歷史紀錄核對；不預測結果或控制遊戲。';
+ const note=document.createElement('p');note.textContent='完整盤面穩定後比對目前顆數；0 代表不比對。僅顯示提醒。';
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px';
  const key='thor_tiger_symbol_reference_v1';let targets={};try{targets=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
- const labels=new Map();const persist=()=>{try{localStorage.setItem(key,JSON.stringify(targets))}catch{}};
- const status=document.createElement('p');const show=()=>{status.textContent='已設定 '+Object.keys(boardSymbols).filter(id=>Number(targets[id])>0).length+' 種符號';};
+ const currentLabels=new Map();const labels=new Map();const persist=()=>{try{localStorage.setItem(key,JSON.stringify(targets))}catch{}};
+ const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='position:sticky;top:0;z-index:1;background:#10243b;padding:9px;border-radius:8px;border:1px solid #345778';
+ const enable=document.createElement('input');enable.type='checkbox';enable.checked=true;
+ const enableLabel=document.createElement('label');enableLabel.append(enable,document.createTextNode(' 顯示達標提醒'));
+ let seen='',since=0,notified=false;
+ const show=()=>{seen='';since=0;notified=false;status.textContent='等待完整盤面｜已設定 '+Object.keys(boardSymbols).filter(id=>Number(targets[id])>0).length+' 種符號';status.style.color='#e0efff';};
+ enable.onchange=show;
+ const banner=document.createElement('div');banner.setAttribute('role','status');banner.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#14342d;color:#d2ffdf;border:1px solid #80dfb2;border-radius:10px;padding:12px;font: bold 14px system-ui;pointer-events:none;display:none';
+ document.body.append(banner);let bannerTimer=0;
+ function updateReference(){
+  if(document.hidden){seen='';since=0;return;}
+  const cells=readBoard();if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='等待完整盤面';status.style.color='#e0efff';return;}
+  const signature=cells.map(v=>v.id).join(',');
+  if(signature!==seen){seen=signature;since=performance.now();return;}
+  if(performance.now()-since<1000)return;
+  const counts={};for(const v of cells)counts[v.id]=(counts[v.id]||0)+1;
+  for(const [id,v] of currentLabels){const t='目前 '+(counts[id]||0)+' 顆';if(v.textContent!==t)v.textContent=t;}
+  const ids=Object.keys(boardSymbols).filter(id=>targets[id]>0);
+  const match=ids.length>0&&ids.every(id=>(counts[id]||0)>=targets[id]);
+  status.textContent=!ids.length?'尚未設定條件':match?'✓ 已符合全部設定條件':'尚未符合全部條件';
+  status.style.color=match?'#80dfb2':'#e0efff';
+  if(match&&enable.checked&&!notified){banner.textContent='🔔 符號條件已全部達標';banner.style.display='block';clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{banner.style.display='none';},4000);}
+  notified=match;
+ }
+ const referenceTimer=setInterval(()=>{if(!wrap.hidden||enable.checked)updateReference();},500);
+ window.addEventListener('pagehide',()=>{clearInterval(referenceTimer);clearTimeout(bannerTimer);banner.remove();},{once:true});
  for(const [id,info] of Object.entries(boardSymbols)){
   const tile=document.createElement('div');tile.style.cssText='background:#15283e;border:1px solid #345778;border-radius:9px;padding:7px;min-width:0';
   const name=document.createElement('div');name.style.cssText='display:flex;align-items:center;gap:5px';
@@ -142,9 +166,9 @@ function openSymbolReference(){
   const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px';
   const value=document.createElement('strong');targets[id]=Math.max(0,Math.min(30,Math.trunc(Number(targets[id])||0)));value.textContent=String(targets[id]);labels.set(id,value);
   const change=d=>{targets[id]=Math.max(0,Math.min(30,targets[id]+d));value.textContent=String(targets[id]);persist();show();};
-  controls.append(makeButton('−',()=>change(-1)),value,makeButton('＋',()=>change(1)));tile.append(name,controls);grid.append(tile);
+  controls.append(makeButton('−',()=>change(-1)),value,makeButton('＋',()=>change(1)));const current=document.createElement('div');current.textContent='目前 —';current.style.cssText='color:#a9dbff;font-size:11px;margin-top:4px';currentLabels.set(id,current);tile.append(name,current,controls);grid.append(tile);
  }
- panel.append(header,note,grid,status,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.append(panel);document.body.append(wrap);show();
+ panel.append(header,note,enableLabel,status,grid,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.append(panel);document.body.append(wrap);show();
 }
 const boardPreloaded=new Map();for(const [id,url] of Object.entries(boardIcons)){const image=new Image();image.decoding='async';image.src=url;boardPreloaded.set(id,image);if(image.decode)image.decode().catch(()=>{});}let boardKey='',boardSince=0,boardRendered='';const boardTiles=new Map();
 const boardConsentKey='thor_tiger_board_consent_v1';
