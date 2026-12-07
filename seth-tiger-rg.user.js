@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.91.8
+// @version      0.91.9
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -119,7 +119,7 @@ const boardIcons={"1":"https://seth-tiger.github.io/bonus.webp","3":"https://set
 // Local symbol-count reference panel. No game control or prediction.
 let symbolReferenceHost=null;
 function openSymbolReference(){
- if(symbolReferenceHost){symbolReferenceHost.hidden=!symbolReferenceHost.hidden;return;}
+ if(symbolReferenceHost){const closed=symbolReferenceHost.style.getPropertyValue('display')==='none';symbolReferenceHost.hidden=!closed;if(closed)symbolReferenceHost.style.removeProperty('display');else symbolReferenceHost.style.setProperty('display','none','important');return;}
  const wrap=document.createElement('div');symbolReferenceHost=wrap;
  wrap.style.cssText='position:fixed;left:12px;top:12px;z-index:2147483647';
  const shadow=wrap.attachShadow({mode:'closed'});
@@ -128,7 +128,7 @@ function openSymbolReference(){
  const header=document.createElement('div');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';
  const title=document.createElement('strong');title.textContent='🔔 雷神之虎｜符號訊號設定';
  const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#10243b;color:#e0efff;border:1px solid #79c8ff;border-radius:6px;padding:5px 9px;cursor:pointer';b.onclick=fn;return b;};
- header.append(title,makeButton('×',()=>wrap.hidden=true));
+ header.append(title,makeButton('×',()=>{wrap.hidden=true;wrap.style.setProperty('display','none','important');}));
  const note=document.createElement('p');note.textContent='本機符號數量設定與歷史紀錄核對；不預測結果或控制遊戲。';
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px';
  const key='thor_tiger_symbol_reference_v1';let targets={};try{targets=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
