@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.94.0
+// @version      0.94.2
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -147,10 +147,10 @@ function openSymbolReference(){
  document.body.append(banner);let bannerTimer=0;
  function updateReference(){
   if(document.hidden){seen='';since=0;return;}
-  const cells=readBoard();if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='等待完整盤面';status.style.color='#e0efff';return;}
+  let cells=readBoard();if(cells&&cells.length===30&&!cells.some(v=>!boardSymbols[v.id])){/* full */}else if(!cells||cells.length<15){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取中…';status.style.color='#e0efff';return;}
   const signature=cells.map(v=>v.id).join(',');
   if(signature!==seen){seen=signature;since=performance.now();return;}
-  if(performance.now()-since<1000)return;
+  if(performance.now()-since<120)return;
   const counts={};for(const v of cells)counts[v.id]=(counts[v.id]||0)+1;
   for(const [id,v] of currentLabels){const t='目前 '+(counts[id]||0)+' 顆';if(v.textContent!==t)v.textContent=t;}
   const ids=Object.keys(boardSymbols).filter(id=>targets[id]>0);
