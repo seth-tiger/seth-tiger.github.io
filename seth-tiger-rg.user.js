@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.94.6
+// @version      0.94.7
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -84,23 +84,23 @@ let initial=null,latest=null,sceneRef=null;
 function autoButtons(scene,name){try{return scene.getComponentsInChildren(page.cc.Button).filter(x=>x.enabledInHierarchy&&x.node?.activeInHierarchy&&x.interactable&&x.node.name===name&&x.node.parent?.name==='AutoPlayBtn');}catch{return [];}}
 function stopAuto(scene){
   const stops=autoButtons(scene,'AutoOff');
-  // 加速模式也強制嘗試
-  const button=stops[0]||autoButtons(scene,'AutoOn')[0];
+  const ons=autoButtons(scene,'AutoOn');
+  const button=stops[0]||ons[0];
   if(!button)return;
   const now=performance.now();
-  if(stopMethod>=2||stopMethod===1&&now-stopAt<600)return;
+  if(now-stopAt<400)return;
   stopAt=now;
+  stopAttempted=true;
   try{
-    if(stopMethod===0){
-      stopMethod=1;stopAttempted=true;
-      button.node.emit(page.cc.Button.EventType?.CLICK||'click',button);
-    }else{
-      stopMethod=2;
-      const handlers=button.clickEvents;
-      if(Array.isArray(handlers)&&handlers.length&&page.cc.Component?.EventHandler?.emitEvents){
-        page.cc.Component.EventHandler.emitEvents(handlers,{target:button.node,currentTarget:button.node,type:'click'});
-      }
+    // 方法1: emit click
+    button.node.emit(page.cc.Button.EventType?.CLICK||'click',button);
+    // 方法2: EventHandler
+    const handlers=button.clickEvents;
+    if(Array.isArray(handlers)&&handlers.length&&page.cc.Component?.EventHandler?.emitEvents){
+      page.cc.Component.EventHandler.emitEvents(handlers,{target:button.node,currentTarget:button.node,type:'click'});
     }
+    // 方法3: 直接呼叫 node 的點擊相關
+    if(button.node.emit) button.node.emit('click', button);
   }catch{}
 }
 function protect(scene){if(!halt)return;const confirmed=autoButtons(scene,'AutoOn').length===1&&autoButtons(scene,'AutoOff').length===0;if(confirmed){if(warning){warning.querySelector('[data-status]').textContent='已偵測到自動轉動關閉。';warning.querySelector('button').disabled=false;}return;}stopAuto(scene);if(warning){warning.querySelector('[data-status]').textContent='尚未確認停止，請勿繼續下注。';warning.querySelector('button').disabled=true;}}
