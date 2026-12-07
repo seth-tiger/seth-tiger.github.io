@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.94.7
+// @version      0.94.8
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -149,7 +149,8 @@ function openSymbolReference(){
  const title=document.createElement('strong');title.textContent='🔔 雷神之虎｜符號訊號設定';
  const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#10243b;color:#e0efff;border:1px solid #79c8ff;border-radius:6px;padding:5px 9px;cursor:pointer';b.onclick=fn;return b;};
  header.append(title,makeButton('×',()=>{wrap.hidden=true;wrap.style.setProperty('display','none','important');}));
- const note=document.createElement('p');note.textContent='完整盤面穩定後精準比對顆數；多一顆或少一顆皆不符合。0 代表不比對。可選擇達標時自動停止自動轉動。';
+ const note=document.createElement('p');note.textContent='建議不要使用加速模式效果更好';
+ note.style.cssText='font-size:14px;font-weight:700;color:#ffdf36;background:#3a2a00;padding:8px 10px;border-radius:8px;margin:8px 0;text-align:center;border:1px solid #ffdf36';
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px';
  const key='thor_tiger_symbol_reference_v1';let targets={};try{targets=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
  const currentLabels=new Map();const labels=new Map();const persist=()=>{try{localStorage.setItem(key,JSON.stringify(targets))}catch{}};
