@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.92.0
+// @version      0.92.1
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -129,7 +129,7 @@ function openSymbolReference(){
  const title=document.createElement('strong');title.textContent='🔔 雷神之虎｜符號訊號設定';
  const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#10243b;color:#e0efff;border:1px solid #79c8ff;border-radius:6px;padding:5px 9px;cursor:pointer';b.onclick=fn;return b;};
  header.append(title,makeButton('×',()=>{wrap.hidden=true;wrap.style.setProperty('display','none','important');}));
- const note=document.createElement('p');note.textContent='完整盤面穩定後比對目前顆數；0 代表不比對。僅顯示提醒。';
+ const note=document.createElement('p');note.textContent='完整盤面穩定後精準比對顆數；多一顆或少一顆皆不符合。0 代表不比對。僅顯示提醒。';
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px';
  const key='thor_tiger_symbol_reference_v1';let targets={};try{targets=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
  const currentLabels=new Map();const labels=new Map();const persist=()=>{try{localStorage.setItem(key,JSON.stringify(targets))}catch{}};
@@ -150,7 +150,7 @@ function openSymbolReference(){
   const counts={};for(const v of cells)counts[v.id]=(counts[v.id]||0)+1;
   for(const [id,v] of currentLabels){const t='目前 '+(counts[id]||0)+' 顆';if(v.textContent!==t)v.textContent=t;}
   const ids=Object.keys(boardSymbols).filter(id=>targets[id]>0);
-  const match=ids.length>0&&ids.every(id=>(counts[id]||0)>=targets[id]);
+  const match=ids.length>0&&ids.every(id=>(counts[id]||0)===targets[id]);
   status.textContent=!ids.length?'尚未設定條件':match?'✓ 已符合全部設定條件':'尚未符合全部條件';
   status.style.color=match?'#80dfb2':'#e0efff';
   if(match&&enable.checked&&!notified){banner.textContent='🔔 符號條件已全部達標';banner.style.display='block';clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{banner.style.display='none';},4000);}
