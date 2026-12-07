@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.94.5
+// @version      0.94.6
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -82,7 +82,27 @@ const dg=grip.cloneNode(true);q('dataPanel').style.position='relative';q('dataPa
 let guard=null,halt=null,warning=null,stopAttempted=false,stopAt=0,stopMethod=0,exitTimer=null;
 let initial=null,latest=null,sceneRef=null;
 function autoButtons(scene,name){try{return scene.getComponentsInChildren(page.cc.Button).filter(x=>x.enabledInHierarchy&&x.node?.activeInHierarchy&&x.interactable&&x.node.name===name&&x.node.parent?.name==='AutoPlayBtn');}catch{return [];}}
-function stopAuto(scene){const stops=autoButtons(scene,'AutoOff');if(stops.length!==1||autoButtons(scene,'AutoOn').length!==0)return;const button=stops[0],now=performance.now();if(stopMethod>=2||stopMethod===1&&now-stopAt<900)return;stopAt=now;try{if(stopMethod===0){stopMethod=1;stopAttempted=true;button.node.emit(page.cc.Button.EventType?.CLICK||'click',button);}else{stopMethod=2;const handlers=button.clickEvents;if(Array.isArray(handlers)&&handlers.length&&page.cc.Component?.EventHandler?.emitEvents){page.cc.Component.EventHandler.emitEvents(handlers,{target:button.node,currentTarget:button.node,type:'click'});}}}catch{}}
+function stopAuto(scene){
+  const stops=autoButtons(scene,'AutoOff');
+  // 加速模式也強制嘗試
+  const button=stops[0]||autoButtons(scene,'AutoOn')[0];
+  if(!button)return;
+  const now=performance.now();
+  if(stopMethod>=2||stopMethod===1&&now-stopAt<600)return;
+  stopAt=now;
+  try{
+    if(stopMethod===0){
+      stopMethod=1;stopAttempted=true;
+      button.node.emit(page.cc.Button.EventType?.CLICK||'click',button);
+    }else{
+      stopMethod=2;
+      const handlers=button.clickEvents;
+      if(Array.isArray(handlers)&&handlers.length&&page.cc.Component?.EventHandler?.emitEvents){
+        page.cc.Component.EventHandler.emitEvents(handlers,{target:button.node,currentTarget:button.node,type:'click'});
+      }
+    }
+  }catch{}
+}
 function protect(scene){if(!halt)return;const confirmed=autoButtons(scene,'AutoOn').length===1&&autoButtons(scene,'AutoOff').length===0;if(confirmed){if(warning){warning.querySelector('[data-status]').textContent='已偵測到自動轉動關閉。';warning.querySelector('button').disabled=false;}return;}stopAuto(scene);if(warning){warning.querySelector('[data-status]').textContent='尚未確認停止，請勿繼續下注。';warning.querySelector('button').disabled=true;}}
 function checkGuard(){if(halt){protect(sceneRef);return;}if(!guard||initial===null||latest===null)return;const delta=latest-initial;const reason=guard.loss>0&&delta<=-guard.loss?'止損':guard.gain>0&&delta>=guard.gain?'止盈':null;if(!reason)return;halt={reason,delta};guard=null;stopAttempted=false;stopMethod=0;stopAt=0;q('limitCheck').textContent='已達限額';q('limitCheck').disabled=true;q('limitStatus').textContent='已達'+reason+'限額';warning=document.createElement('div');warning.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;touch-action:none';const sr=warning.attachShadow({mode:'closed'});sr.innerHTML='<section role="alertdialog" aria-label="限額警告" style="box-sizing:border-box;width:min(360px,90vw);background:#0b192b;color:#e0efff;border:1px solid #79c8ff;border-radius:16px;padding:24px;text-align:center;font:16px system-ui"><h2 style="margin:0 0 16px">已達'+reason+'限額</h2><p>點數變化：'+fmt(delta)+'</p><p data-status>正在確認自動轉動停止狀態</p><button style="width:100%;padding:12px;background:#4389d5;color:white;border:0;border-radius:8px;font:inherit" disabled>確認</button></section>';sr.querySelector('button').onclick=()=>{if(autoButtons(page.cc?.director?.getScene(),'AutoOn').length!==1||autoButtons(page.cc?.director?.getScene(),'AutoOff').length!==0)return;sr.host.remove();warning=null;halt=null;q('limitCheck').disabled=false;q('limitCheck').textContent='啟用監控';q('limitStatus').textContent='已停止自動轉動';resizeUI(dataScale,false);};document.body.append(warning);warning=sr;protect(sceneRef);}
 let candidate=null,candidateSince=0;let freeCount=0,freeMode=null,baseSince=null,freeScene=null;let roundCount=0;let boundScene=null;let spinBindings=[];let pending=null,lastCredit=null,lastBet=null,lastAuto=null;
