@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.93.6
+// @version      0.93.7
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -215,16 +215,16 @@ function readBoard(){
  if(boardScene!==scene){boardScene=scene;boardGeometry=null;}
  const sprites=scene.getComponentsInChildren(c.Sprite).filter(v=>v.enabledInHierarchy&&v.node?.activeInHierarchy&&v.node.name==='img_symbol'&&v.spriteFrame);
  const cells=sprites.map(v=>({id:/^symbol_(\d+)$/.exec(v.node.parent?.name||'')?.[1],x:Math.round(v.node.worldPosition.x),y:Math.round(v.node.worldPosition.y)})).filter(v=>v.id&&Number.isFinite(v.x)&&Number.isFinite(v.y));
- if(cells.length<18) return null;
+ if(!cells.length) return null;
  const xs=[...new Set(cells.map(v=>v.x))].sort((a,b)=>a-b),ys=[...new Set(cells.map(v=>v.y))].sort((a,b)=>b-a);
- const regular=v=>v.length>1&&v.slice(1).every((x,i)=>Math.abs(Math.abs(x-v[i])-Math.abs(v[1]-v[0]))<=8)&&Math.abs(v[1]-v[0])>6;
- if(xs.length>=5&&ys.length>=4&&regular(xs)&&regular(ys)) boardGeometry={xs:xs.slice(0,6),ys:ys.slice(0,5)};
+ const regular=v=>v.length>1&&v.slice(1).every((x,i)=>Math.abs(Math.abs(x-v[i])-Math.abs(v[1]-v[0]))<=4)&&Math.abs(v[1]-v[0])>8;
+ if(cells.length>=20&&xs.length>=5&&ys.length>=4&&regular(xs)&&regular(ys)) boardGeometry={xs:xs.slice(0,6),ys:ys.slice(0,5)};
  if(!boardGeometry) return null;
  const {xs:gx,ys:gy}=boardGeometry,slots=new Map(),ambiguous=new Set();
  const nearest=(v,arr)=>arr.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(arr[best]-v)?i:best,0);
  for(const v of cells){
   const col=nearest(v.x,gx),row=nearest(v.y,gy);
-  if(Math.abs(v.x-gx[col])>10||Math.abs(v.y-gy[row])>10) continue;
+  if(Math.abs(v.x-gx[col])>6||Math.abs(v.y-gy[row])>6) continue;
   const k=row*6+col;
   if(slots.has(k)){ambiguous.add(k);continue;}
   slots.set(k,{id:v.id,x:gx[col],y:gy[row]});
