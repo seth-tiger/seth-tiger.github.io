@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.94.4
+// @version      0.94.5
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -147,7 +147,7 @@ function openSymbolReference(){
  document.body.append(banner);let bannerTimer=0;
  function updateReference(){
   if(document.hidden){seen='';since=0;return;}
-  let cells=readBoard()||lastFullBoard;if(cells&&cells.length===30&&!cells.some(v=>!boardSymbols[v.id])){/* full */}else if(!cells||cells.length<15){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取中…';status.style.color='#e0efff';return;}
+  let cells=lastFullBoard||readBoard();if(cells&&cells.length===30&&!cells.some(v=>!boardSymbols[v.id])){/* full */}else if(!cells||cells.length<15){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取中…';status.style.color='#e0efff';return;}
   const signature=cells.map(v=>v.id).join(',');
   if(signature!==seen){seen=signature;since=performance.now();return;}
   if(performance.now()-since<120)return;
@@ -161,14 +161,12 @@ function openSymbolReference(){
   if(match&&autoStop.checked&&!notified){
     try{
       const scene=page.cc?.director?.getScene();
-      if(scene&&typeof autoButtons==='function'&&typeof stopAuto==='function'){
-        if(autoButtons(scene,'AutoOff').length===1&&autoButtons(scene,'AutoOn').length===0){
-          stopAuto(scene);
-          banner.textContent='🔔 符號條件達標｜已嘗試停止自動轉動';
-          banner.style.display='block';
-          clearTimeout(bannerTimer);
-          bannerTimer=setTimeout(()=>{banner.style.display='none';},5000);
-        }
+      if(scene&&typeof stopAuto==='function'){
+        stopAuto(scene);
+        banner.textContent='🔔 符號條件達標｜已嘗試停止自動轉動';
+        banner.style.display='block';
+        clearTimeout(bannerTimer);
+        bannerTimer=setTimeout(()=>{banner.style.display='none';},5000);
       }
     }catch(e){}
   }
