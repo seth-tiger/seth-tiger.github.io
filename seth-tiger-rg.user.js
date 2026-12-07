@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.96.1
+// @version      0.96.2
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -69,7 +69,7 @@ if(location.hostname==='rgslotgame.com'){
  const observer=new MutationObserver(()=>{if(scheduled||!active)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;locate()})});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['alt']});locate();window.addEventListener('pagehide',clear,{once:true});return;
 }
 
-if(location.hostname.includes('rsg')||location.hostname.includes('seth-tiger')){
+if(location.hostname.includes('seth-tiger')||location.hostname.includes('rsg')){
   const style2=document.createElement('style');style2.textContent='.st-new-thor{outline:4px solid #ff6b00!important;outline-offset:3px!important;box-shadow:0 0 15px #ff8c00!important}';document.head.append(style2);
   const findNew=()=>{
     const all=[...document.querySelectorAll('img,div,a,button')];
