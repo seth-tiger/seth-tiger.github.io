@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.93.0
+// @version      0.93.1
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -147,7 +147,7 @@ function openSymbolReference(){
  document.body.append(banner);let bannerTimer=0;
  function updateReference(){
   if(document.hidden){seen='';since=0;return;}
-  const cells=readBoard();if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='等待完整盤面';status.style.color='#e0efff';return;}
+  const cells=readBoard();if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取盤面中…（'+ (cells?cells.length:0) +' 格）';status.style.color='#e0efff';return;}
   const signature=cells.map(v=>v.id).join(',');
   if(signature!==seen){seen=signature;since=performance.now();return;}
   if(performance.now()-since<1000)return;
@@ -215,15 +215,25 @@ function readBoard(){
  if(boardScene!==scene){boardScene=scene;boardGeometry=null;}
  const sprites=scene.getComponentsInChildren(c.Sprite).filter(v=>v.enabledInHierarchy&&v.node?.activeInHierarchy&&v.node.name==='img_symbol'&&v.spriteFrame);
  const cells=sprites.map(v=>({id:/^symbol_(\d+)$/.exec(v.node.parent?.name||'')?.[1],x:Math.round(v.node.worldPosition.x),y:Math.round(v.node.worldPosition.y)})).filter(v=>v.id&&Number.isFinite(v.x)&&Number.isFinite(v.y));
+ if(cells.length<20) return null; // 至少要有大部分格子
  const xs=[...new Set(cells.map(v=>v.x))].sort((a,b)=>a-b),ys=[...new Set(cells.map(v=>v.y))].sort((a,b)=>b-a);
- const regular=v=>v.length>1&&v.slice(1).every((x,i)=>Math.abs(Math.abs(x-v[i])-Math.abs(v[1]-v[0]))<=2)&&Math.abs(v[1]-v[0])>10;
- if(cells.length===30&&xs.length===6&&ys.length===5&&regular(xs)&&regular(ys)&&new Set(cells.map(v=>v.x+','+v.y)).size===30)boardGeometry={xs,ys};
- if(!boardGeometry)return null;
+ const regular=v=>v.length>1&&v.slice(1).every((x,i)=>Math.abs(Math.abs(x-v[i])-Math.abs(v[1]-v[0]))<=6)&&Math.abs(v[1]-v[0])>8;
+ if(xs.length>=5&&xs.length<=7&&ys.length>=4&&ys.length<=6&&regular(xs)&&regular(ys)){
+   boardGeometry={xs:xs.slice(0,6),ys:ys.slice(0,5)};
+ }
+ if(!boardGeometry) return null;
  const {xs:gx,ys:gy}=boardGeometry,slots=new Map(),ambiguous=new Set();
  const nearest=(v,arr)=>arr.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(arr[best]-v)?i:best,0);
- for(const v of cells){const col=nearest(v.x,gx),row=nearest(v.y,gy);if(Math.abs(v.x-gx[col])>2||Math.abs(v.y-gy[row])>2)continue;const k=row*6+col;if(slots.has(k)){ambiguous.add(k);continue;}slots.set(k,{id:v.id,x:gx[col],y:gy[row]});}
- for(const k of ambiguous)slots.delete(k);
- return [...slots.entries()].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ for(const v of cells){
+   const col=nearest(v.x,gx),row=nearest(v.y,gy);
+   if(Math.abs(v.x-gx[col])>8||Math.abs(v.y-gy[row])>8) continue;
+   const k=row*6+col;
+   if(slots.has(k)){ambiguous.add(k);continue;}
+   slots.set(k,{id:v.id,x:gx[col],y:gy[row]});
+ }
+ for(const k of ambiguous) slots.delete(k);
+ const result=[...slots.entries()].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ return result.length>=24 ? result : null; // 放寬到 24 格以上就接受
  }catch{return null}
 }
 let boardIndexValue=null,signalStop=null,cascadeScene=null,cascadeRound=null,cascadeAuto=null,cascadeCount=0,cascadeFull=false,cascadeEvent=null,cascadeLastWin=null;
