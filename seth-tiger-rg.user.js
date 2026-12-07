@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.94.2
+// @version      0.94.3
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -147,7 +147,7 @@ function openSymbolReference(){
  document.body.append(banner);let bannerTimer=0;
  function updateReference(){
   if(document.hidden){seen='';since=0;return;}
-  let cells=readBoard();if(cells&&cells.length===30&&!cells.some(v=>!boardSymbols[v.id])){/* full */}else if(!cells||cells.length<15){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取中…';status.style.color='#e0efff';return;}
+  let cells=lastFullBoard||readBoard();if(cells&&cells.length===30&&!cells.some(v=>!boardSymbols[v.id])){/* full */}else if(!cells||cells.length<15){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取中…';status.style.color='#e0efff';return;}
   const signature=cells.map(v=>v.id).join(',');
   if(signature!==seen){seen=signature;since=performance.now();return;}
   if(performance.now()-since<120)return;
@@ -226,7 +226,7 @@ function readBoard(){
  return [...slots.entries()].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  }catch{return null}
 }
-let boardIndexValue=null,signalStop=null,cascadeScene=null,cascadeRound=null,cascadeAuto=null,cascadeCount=0,cascadeFull=false,cascadeEvent=null,cascadeLastWin=null;
+let lastFullBoard=null;let boardIndexValue=null,signalStop=null,cascadeScene=null,cascadeRound=null,cascadeAuto=null,cascadeCount=0,cascadeFull=false,cascadeEvent=null,cascadeLastWin=null;
 function resetCascade(){resetIndex();cascadeScene=null;cascadeRound=null;cascadeAuto=null;cascadeCount=0;cascadeFull=false;cascadeEvent=null;cascadeLastWin=null;put('boardSignal','本輪連消估計 —');}
 function resetIndex(){boardIndexValue=null;put('boardIndex','盤面分析 —');q('boardIndexBar').value=0;}
 function calculateIndex(cells){if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){resetIndex();return;}const counts=new Map();for(const cell of cells)counts.set(cell.id,(counts.get(cell.id)||0)+1);const pairs=[...counts.values()].reduce((sum,n)=>sum+n*(n-1),0);const displayScore=Math.max(50,Math.min(100,Math.round(50+50*(pairs-36)/134)));boardIndexValue=displayScore;put('boardIndex','盤面分析 '+displayScore+' 分');q('boardIndexBar').value=displayScore;}
@@ -248,7 +248,7 @@ function updateBoardSignal(cells){
 function verifySignalStop(){if(!signalStop)return;const scene=page.cc?.director?.getScene();if(halt){signalStop=null;put('boardPauseStatus','已交由止盈止損監控處理');return;}if(scene===signalStop.scene&&autoButtons(scene,'AutoOn').length===1&&autoButtons(scene,'AutoOff').length===0){signalStop=null;put('boardPauseStatus','已確認自動轉動停止；監控已關閉');return;}if(scene!==signalStop.scene||performance.now()-signalStop.at>3500){signalStop=null;put('boardPauseStatus','未確認停止，請手動停止自動轉動');return;}stopAuto(scene);}
 function refreshBoard(){verifySignalStop();
  if(q('boardPanel').hidden||document.hidden){if(cascadeScene)resetCascade();return;}
- const cells=readBoard();calculateIndex(cells);updateBoardSignal(cells);
+ const cells=readBoard();if(cells&&cells.length===30)lastFullBoard=cells;calculateIndex(cells);updateBoardSignal(cells);
  if(!cells||!cells.length){put('boardState','● 等待可辨識畫面');q('boardState').style.color='#a9dbff';put('boardCoverage','目前無法確認格數');q('boardProgress').value=0;if(boardRendered){q('boardGrid').style.opacity='.45';q('boardGrid').setAttribute('aria-label','上一個已讀取盤面');}return;}
  const key=cells.map(v=>v.id+':'+v.x+':'+v.y).join('|');if(boardConsent){if(key!==boardKey){boardKey=key;boardSince=performance.now();}else collectSettledBoard(cells,key);}
  const counts=new Map();for(const v of cells)counts.set(v.id,(counts.get(v.id)||0)+1);
