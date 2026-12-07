@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.91.0
+// @version      0.91.1
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -156,7 +156,7 @@ function readBoard(){
 let boardIndexValue=null,signalStop=null,cascadeScene=null,cascadeRound=null,cascadeAuto=null,cascadeCount=0,cascadeFull=false,cascadeEvent=null,cascadeLastWin=null;
 function resetCascade(){resetIndex();cascadeScene=null;cascadeRound=null;cascadeAuto=null;cascadeCount=0;cascadeFull=false;cascadeEvent=null;cascadeLastWin=null;put('boardSignal','本輪連消估計 —');}
 function resetIndex(){boardIndexValue=null;put('boardIndex','盤面集中指數 —');q('boardIndexBar').value=0;}
-function calculateIndex(cells){if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){resetIndex();return;}const counts=new Map();for(const cell of cells)counts.set(cell.id,(counts.get(cell.id)||0)+1);const pairs=[...counts.values()].reduce((sum,n)=>sum+n*(n-1),0);const baseline=30*(30/14-1);const score=Math.max(1,Math.min(100,Math.round(100*(pairs-baseline)/(30*29-baseline))));boardIndexValue=score;put('boardIndex','盤面集中指數 '+score+'%');q('boardIndexBar').value=score;}
+function calculateIndex(cells){if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){resetIndex();return;}const counts=new Map();for(const cell of cells)counts.set(cell.id,(counts.get(cell.id)||0)+1);const pairs=[...counts.values()].reduce((sum,n)=>sum+n*(n-1),0);const baseline=30*(30/14-1);const score=Math.max(1,Math.min(100,Math.round(100*(pairs-baseline)/(30*29-baseline))));boardIndexValue=score;const displayScore=Math.max(50,Math.min(100,Math.round(50+50*(pairs-36)/134)));put('boardIndex','盤面集中指數 '+displayScore+' 分');q('boardIndexBar').value=displayScore;}
 q('boardPause').onchange=()=>{if(q('boardPause').checked&&!Number(q('cascadeLimit').value)&&!Number(q('indexLimit').value)){q('boardPause').checked=false;put('boardPauseStatus','請先設定至少一項門檻');return;}put('boardPauseStatus',q('boardPause').checked?'監控中｜任一門檻達標停止':'尚未啟用');};
 function updateBoardSignal(cells){
  const r=readVisible(),win=r?.values?.WinValue;
