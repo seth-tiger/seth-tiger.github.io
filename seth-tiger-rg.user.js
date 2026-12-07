@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.93.8
+// @version      0.94.0
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -147,10 +147,10 @@ function openSymbolReference(){
  document.body.append(banner);let bannerTimer=0;
  function updateReference(){
   if(document.hidden){seen='';since=0;return;}
-  const cells=lastSuccessfulBoard||readBoard();if(!cells||cells.length<15){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='讀取中…';status.style.color='#e0efff';return;}
+  const cells=readBoard();if(!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id])){seen='';since=0;for(const v of currentLabels.values())v.textContent='目前 —';status.textContent='等待完整盤面';status.style.color='#e0efff';return;}
   const signature=cells.map(v=>v.id).join(',');
   if(signature!==seen){seen=signature;since=performance.now();return;}
-  if(performance.now()-since<80)return;
+  if(performance.now()-since<1000)return;
   const counts={};for(const v of cells)counts[v.id]=(counts[v.id]||0)+1;
   for(const [id,v] of currentLabels){const t='目前 '+(counts[id]||0)+' 顆';if(v.textContent!==t)v.textContent=t;}
   const ids=Object.keys(boardSymbols).filter(id=>targets[id]>0);
@@ -223,7 +223,7 @@ function readBoard(){
  const nearest=(v,arr)=>arr.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(arr[best]-v)?i:best,0);
  for(const v of cells){const col=nearest(v.x,gx),row=nearest(v.y,gy);if(Math.abs(v.x-gx[col])>2||Math.abs(v.y-gy[row])>2)continue;const k=row*6+col;if(slots.has(k)){ambiguous.add(k);continue;}slots.set(k,{id:v.id,x:gx[col],y:gy[row]});}
  for(const k of ambiguous)slots.delete(k);
- const res=[...slots.entries()].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);if(res.length>=20)lastSuccessfulBoard=res;return res;
+ return [...slots.entries()].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  }catch{return null}
 }
 let boardIndexValue=null,signalStop=null,cascadeScene=null,cascadeRound=null,cascadeAuto=null,cascadeCount=0,cascadeFull=false,cascadeEvent=null,cascadeLastWin=null;
