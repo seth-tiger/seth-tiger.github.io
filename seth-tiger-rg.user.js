@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.97.7
+// @version      0.97.8
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -28,14 +28,15 @@ if(location.hostname==='rggo5269.com'){
       const els=[...document.querySelectorAll('div,a,img,span')];
       const t=els.find(e=>{
         const s=(e.alt||e.textContent||'').replace(/\s+/g,'');
-        return /雷神之錘/.test(s)&&(/雷霆|風暴|II|2/.test(s));
+        // 只匹配第二款，排除純「雷神之錘」
+        return (/雷神之錘.*雷霆|雷神之錘.*風暴|雷神之錘II|雷神之錘2|PowerOfThor2/.test(s)) && !/^雷神之錘$/.test(s);
       });
       if(t&&!t.classList.contains('st-thor2-hl')){
         t.classList.add('st-thor2-hl');
         let lb=document.getElementById('st-t2-lb');
         if(!lb){
           lb=document.createElement('div');lb.id='st-t2-lb';
-          lb.textContent='▼ 雷神之錘 II：雷霆風暴';
+          lb.textContent='▼ 雷神之錘 II（雷霆風暴）';
           lb.style.cssText='position:fixed;z-index:2147483646;background:#3a1800;color:#ffe0b2;border:2px solid #ff8c00;border-radius:8px;padding:6px 12px;font:bold 15px system-ui;pointer-events:none';
           document.body.append(lb);
         }
