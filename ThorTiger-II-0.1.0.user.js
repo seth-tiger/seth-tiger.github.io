@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 II｜雷霆風暴專用
 // @namespace    https://seth-tiger.github.io/thor2/
-// @version      0.1.8
+// @version      0.1.9
 // @description  第二款獨立工具測試版；本機可見資料監測與限額提醒
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
@@ -198,23 +198,23 @@ function openSymbolReference(){
  panel.append(header,note,enableLabel,autoStopLabel,status,grid,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.append(panel);document.body.append(wrap);show();
 }
 const boardPreloaded=new Map();for(const [id,url] of Object.entries(boardIcons)){const image=new Image();image.decoding='async';image.src=url;boardPreloaded.set(id,image);if(image.decode)image.decode().catch(()=>{});}let boardKey='',boardSince=0,boardRendered='';const boardTiles=new Map();
-const boardConsentKey='thor_tiger_ii_board_consent_v1';
+const boardConsentKey='thor_tiger_ii_board_consent_v2';
 const boardCollectUrl='https://thor-tiger-api.love06270430.workers.dev/collect/board';
-let boardConsent=false,boardLastSent='',boardSendBusy=false;
+let boardConsent=false,boardLastSent='',boardSendBusy=false,boardRetryAfter=0;
 try{boardConsent=localStorage.getItem(boardConsentKey)==='yes'}catch{}
 function paintBoardConsent(){const b=q('boardConsent');if(!b)return;b.textContent=boardConsent?'已同意收集｜點此關閉':'尚未同意｜點此啟用';q('boardConsentStatus').textContent=boardConsent?'已啟用：只回傳完整且穩定的盤面':'資料回傳關閉';}
 q('boardConsent').onclick=()=>{boardConsent=!boardConsent;try{localStorage.setItem(boardConsentKey,boardConsent?'yes':'no')}catch{}if(!boardConsent)boardLastSent='';paintBoardConsent();};
-boardConsent=false;q('boardConsent').disabled=true;q('boardConsent').textContent='第二款資料回傳尚未啟用';q('boardConsentStatus').textContent='本機監測｜不回傳至第一款後台';
+q('boardConsent').disabled=false;paintBoardConsent();
 async function collectSettledBoard(cells,key){
- if(!boardConsent||boardSendBusy||!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id]))return;
+ if(!boardConsent||boardSendBusy||performance.now()<boardRetryAfter||!cells||cells.length!==30||cells.some(v=>!boardSymbols[v.id]))return;
  const signature=cells.map(v=>v.id).join(',');
  if(key!==boardKey){boardKey=key;boardSince=performance.now();return;}
  if(performance.now()-boardSince<1200||signature===boardLastSent)return;
  const counts={};for(const cell of cells)counts[cell.id]=(counts[cell.id]||0)+1;
  const payload={event_id:crypto.randomUUID(),game:'thor-hammer-ii',symbols:cells.map(v=>String(v.id)),symbol_counts:counts,bonus_count:cells.filter(v=>v.id==='1').length,multiplier_count:cells.filter(v=>['15','16','17','18'].includes(v.id)).length,board_index:boardIndexValue};
  boardSendBusy=true;
- try{const r=await fetch(boardCollectUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true});if(r.ok){boardLastSent=signature;put('boardConsentStatus','已回傳一筆匿名盤面紀錄');}else{put('boardConsentStatus','回傳尚未完成，請稍後重試');}}
- catch{put('boardConsentStatus','回傳連線失敗，請稍後重試');}
+ try{const r=await fetch(boardCollectUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true});if(r.ok){boardLastSent=signature;if(boardConsent)put('boardConsentStatus','已回傳一筆第二款盤面紀錄');}else{boardRetryAfter=performance.now()+(r.status===429?60000:30000);if(boardConsent)put('boardConsentStatus',r.status===429?'已達收集上限，暫緩回傳':'回傳尚未完成，稍後重試');}}
+ catch{boardRetryAfter=performance.now()+30000;if(boardConsent)put('boardConsentStatus','回傳連線失敗，稍後重試');}
  finally{boardSendBusy=false;}
 }
 let boardGeometry=null,boardScene=null;
