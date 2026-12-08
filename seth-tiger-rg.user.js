@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.97.3
+// @version      0.97.5
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -19,6 +19,23 @@
 (() => {
 'use strict';
 if(window.top!==window.self || document.getElementById('seth-tiger-assistant'))return;
+if(location.hostname==='seth-tiger.github.io'){
+  document.addEventListener('click',function(e){
+    let n=e.target;
+    while(n&&n!==document.body){
+      const t=(n.getAttribute&&n.getAttribute('alt')||n.textContent||'').replace(/\s+/g,'');
+      if(/雷神之錘/.test(t)&&/雷霆|風暴|II|2/.test(t)){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        location.href='https://rggo5269.com/zh-tw';
+        return;
+      }
+      n=n.parentElement;
+    }
+  },true);
+  return;
+}
+
 if(location.hostname==='seth-tiger.github.io'&&location.pathname.includes('rsg')){
   document.addEventListener('click',e=>{
     const el=e.target.closest('a,div,button,img');
@@ -27,6 +44,12 @@ if(location.hostname==='seth-tiger.github.io'&&location.pathname.includes('rsg')
     if(/雷神之錘.*雷霆|雷霆風暴|雷神之錘II/.test(txt)){
       e.preventDefault();e.stopPropagation();
       location.href='https://rggo5269.com/zh-tw';
+
+if(!location.hostname.startsWith('gameweb.rsgaming')){
+  // 選擇頁只做跳轉，不顯示工具面板
+  if(location.hostname==='seth-tiger.github.io')return;
+}
+
     }
   },true);
 }
