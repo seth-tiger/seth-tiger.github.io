@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.95.2
+// @version      0.95.3
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -40,7 +40,7 @@ if(stGameHost&&stGameDir==='PowerOfThor2'){
  stChooseGuide('thor1');
  return;
 }
-if(stGameHost&&location.hostname==='gameweb.rsgaming955.com'&&stGameDir!=='PowerOfThor')return;
+// Preserve the original SlotGame5 mounting behavior on all three known RSG hosts. Thor II is excluded above.
 
 function highlight(target){
  if(!document.getElementById('seth-tiger-guide-style')){
