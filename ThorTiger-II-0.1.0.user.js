@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 II｜雷霆風暴專用
 // @namespace    https://seth-tiger.github.io/thor2/
-// @version      0.1.6
+// @version      0.1.7
 // @description  第二款獨立工具測試版；本機可見資料監測與限額提醒
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
@@ -35,15 +35,41 @@ function bindSpin(scene){if(boundScene!==scene){clearSpinBindings();boundScene=s
 const page=typeof unsafeWindow!=='undefined'?unsafeWindow:window;
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6}):'—';
 function put(id,value){const e=q(id);if(e&&e.textContent!==value)e.textContent=value}
+// Thor II: count observed free-game sessions, not individual free spins.
 function observeFree(scene){
-if(!scene)return;
-if(freeScene!==scene){freeScene=scene;freeCount=0;freeMode=null;baseSince=null;put('freeCount','0');}
-let spins=false,bg=false,base=false;
-try{const stack=[scene];while(stack.length){const node=stack.pop();if(!node.activeInHierarchy)continue;const parent=node.parent?.name;if(node.name==='free-spins'&&parent==='MainLayout')spins=true;if(node.name==='free-bg'&&parent==='BgLayout')bg=true;if(node.name==='base-buy-feature'&&parent==='featureUnActive')base=true;for(const child of node.children||[])stack.push(child);}}catch{return;}
-const now=performance.now();
-if(spins&&bg){baseSince=null;if(freeMode!==true){freeCount++;freeMode=true;put('freeCount',String(freeCount));}}
-else if(base&&!spins&&!bg){if(baseSince===null)baseSince=now;if(now-baseSince>=600)freeMode=false;}
-else baseSince=null;
+ if(!scene)return;
+ if(freeScene!==scene){freeScene=scene;baseSince=null;put('freeCount',String(freeCount));}
+ let entry=false,remaining=false,settlement=false,base=false;
+ let credit=null,bet=null,auto=null;
+ try{
+  const c=page.cc;
+  for(const label of scene.getComponentsInChildren(c.Label)){
+   if(!label.enabledInHierarchy||!label.node?.activeInHierarchy)continue;
+   const name=label.node.name,parent=label.node.parent?.name,raw=String(label.string).trim();
+   if(name==='free_times'&&parent==='content'&&/^\d+$/.test(raw)&&Number(raw)>0)entry=true;
+   if(parent==='FreeTimes'&&/^lbRemainingTi/i.test(name)&&/^\d+$/.test(raw))remaining=true;
+   if(name==='RollingScore'&&parent==='content'&&raw!=='')settlement=true;
+   const n=Number(raw.replace(/,/g,''));
+   if(raw!==''&&Number.isFinite(n)){
+    if(name==='CreditValue'&&parent==='CreditValue')credit=n;
+    if(name==='BetValue'&&parent==='BetValue')bet=n;
+    if(name==='AutoPlayCount'&&parent==='SpinBtn')auto=n;
+   }
+  }
+  const stack=[scene];while(stack.length){const node=stack.pop();if(!node.activeInHierarchy)continue;if(node.name==='base-buy-feature'&&node.parent?.name==='featureUnActive')base=true;for(const child of node.children||[])stack.push(child);}
+ }catch{return;}
+ const now=performance.now();
+ if(entry||remaining){
+  baseSince=null;
+  if(freeMode!==true){freeCount++;freeMode=true;put('freeCount',String(freeCount));}
+  return;
+ }
+ if(settlement){baseSince=null;return;}
+ // Do not end a session just because a label vanishes during animation.
+ const paidRound=(Number.isFinite(auto)&&Number.isFinite(lastAuto)&&auto<lastAuto)||(Number.isFinite(credit)&&Number.isFinite(lastCredit)&&Number.isFinite(bet)&&bet>0&&Math.abs(lastCredit-credit-bet)<=Math.max(0.000001,bet*0.000001));
+ if(paidRound){freeMode=false;baseSince=null;return;}
+ if(base){if(baseSince===null)baseSince=now;if(now-baseSince>=1200)freeMode=false;}
+ else baseSince=null;
 }
 function readVisible(){try{const c=page.cc,scene=c?.director?.getScene();if(!scene||!c.Label)return null;const values={};const serials=new Set();const autos=new Set();const wanted=new Set(['CreditValue','WinValue','BetValue']);for(const label of scene.getComponentsInChildren(c.Label)){if(!label.enabledInHierarchy||!label.node?.activeInHierarchy)continue;if(label.node.name==='AutoPlayCount'&&label.node.parent?.name==='SpinBtn'){const raw=String(label.string).trim();if(/^\d{1,6}$/.test(raw))autos.add(Number(raw));continue;}if(label.node.name==='SerialNumber'&&label.node.parent?.name==='GameInfoH'){const serial=String(label.string).trim();if(/^\d{10,15}$/.test(serial))serials.add(serial);continue;}if(!wanted.has(label.node.name)||label.node.parent?.name!==label.node.name)continue;const raw=String(label.string).trim();if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(raw))continue;const n=Number(raw.replace(/,/g,''));if(!Number.isFinite(n))continue;const name=label.node.name;if(Object.prototype.hasOwnProperty.call(values,name)&&values[name]!==n)values[name]=NaN;else values[name]=n;}return {scene,values,auto:autos.size===1?[...autos][0]:null,serial:serials.size===1?[...serials][0]:null}}catch{return null}}
 function refreshVisible(){if(halt){try{protect(page.cc?.director?.getScene());}catch{}}if(document.hidden&&!guard)return;try{observeFree(page.cc?.director?.getScene());}catch{}const result=readVisible();const v=result?.values;if(!v||!Number.isFinite(v.CreditValue)){latest=null;if(initial===null){candidate=null;candidateSince=0;}put('readState','● 等待畫面數據');put('miniState','數據：等待畫面');messages.result[1]='等待畫面數據（非提前預測）';if(!q('detail').hidden&&q('detail').querySelector('h3').textContent==='即時戰果')q('detail').querySelector('p').textContent=messages.result[1];for(const id of ['currentCredit','creditDelta','miniDelta','currentWin','currentBet','liveSpoiler'])put(id,'—');return;}if(sceneRef!==result.scene){sceneRef=result.scene;initial=null;candidate=null;candidateSince=0;clearSpinBindings();pending=null;lastCredit=null;lastBet=null;lastAuto=null;roundCount=0;put('roundCount','0');}bindSpin(result.scene);const nowRound=performance.now();const auto=result.auto;if(auto!==null||lastAuto!==null){pending=null;if(freeMode!==true&&auto!==null&&lastAuto!==null&&auto<lastAuto){roundCount+=lastAuto-auto;put('roundCount',String(roundCount));}lastAuto=auto;}else if(freeMode===true){pending=null;}else if(pending){const debit=pending.credit-v.CreditValue;const tolerance=Math.max(0.000001,pending.bet*0.000001);if(Math.abs(debit-pending.bet)<=tolerance){roundCount++;put('roundCount',String(roundCount));pending=null;}else if(nowRound-pending.at>3000){pending=null;}}lastCredit=v.CreditValue;lastBet=Number.isFinite(v.BetValue)?v.BetValue:null;latest=v.CreditValue;
