@@ -1,9 +1,11 @@
 // ==UserScript==
 // @name         雷神之虎 II｜雷霆風暴專用
 // @namespace    https://seth-tiger.github.io/thor2/
-// @version      0.1.1
+// @version      0.1.2
 // @description  第二款獨立工具測試版；本機可見資料監測與限額提醒
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
+// @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
+// @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
 // @grant        unsafeWindow
 // @run-at       document-idle
 // ==/UserScript==
