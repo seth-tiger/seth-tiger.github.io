@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 II｜雷霆風暴專用
 // @namespace    https://seth-tiger.github.io/thor2/
-// @version      0.1.4
+// @version      0.1.5
 // @description  第二款獨立工具測試版；本機可見資料監測與限額提醒
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
@@ -82,9 +82,9 @@ function openSymbolReference(){
  const enable=document.createElement('input');enable.type='checkbox';enable.checked=true;
  const enableLabel=document.createElement('label');enableLabel.append(enable,document.createTextNode(' 顯示達標提醒'));
  const autoStop=document.createElement('input');autoStop.type='checkbox';
- autoStop.checked=false;autoStop.disabled=true;
- const autoStopLabel=document.createElement('label');autoStopLabel.style.cssText='display:block;margin-top:6px';autoStopLabel.append(autoStop,document.createTextNode(' 達標時自動停止轉動（待驗證，暫停）'));
- autoStop.onchange=()=>{try{localStorage.setItem('thor_tiger_ii_symbol_autostop',autoStop.checked?'yes':'no')}catch{}};
+ autoStop.checked=false;
+ const autoStopLabel=document.createElement('label');autoStopLabel.style.cssText='display:block;margin-top:6px';autoStopLabel.append(autoStop,document.createTextNode(' 達標時自動停止轉動（測試版）'));
+ autoStop.onchange=()=>{notified=false;};
  let seen='',since=0,notified=false;
  const show=()=>{seen='';since=0;notified=false;status.textContent='等待完整盤面｜已設定 '+Object.keys(boardSymbols).filter(id=>Number(targets[id])>0).length+' 種符號';status.style.color='#e0efff';};
  enable.onchange=show;
@@ -104,20 +104,44 @@ function openSymbolReference(){
   status.style.color=match?'#80dfb2':'#e0efff';
   if(match&&enable.checked&&!notified){banner.textContent='🔔 符號條件已全部達標';banner.style.display='block';clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{banner.style.display='none';},4000);}
   if(match&&autoStop.checked&&!notified){
+    // Only request a stop when the existing auto-play state and its exact stop button agree.
+    // Never press AutoOn, SpinBtn, or issue repeated clicks.
+    const showStopMessage=(message)=>{banner.textContent=message;banner.style.display='block';clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{banner.style.display='none';},5000);};
     try{
-      const scene=page.cc?.director?.getScene();
-      if(scene&&typeof stopAuto==='function'){
-        stopAuto(scene);
-        banner.textContent='🔔 符號條件達標｜已嘗試停止自動轉動';
-        banner.style.display='block';
-        clearTimeout(bannerTimer);
-        bannerTimer=setTimeout(()=>{banner.style.display='none';},5000);
+      const r=readVisible(),scene=r?.scene;
+      const stops=scene?autoButtons(scene,'AutoOff'):[],starts=scene?autoButtons(scene,'AutoOn'):[];
+      if(!scene||!Number.isFinite(r.auto)||r.auto<=0||stops.length!==1||starts.length!==0){
+        showStopMessage('🔔 符號達標｜未確認自動轉動中，請手動停止');
+      }else{
+        const button=stops[0],cc=page.cc;
+        const handlers=button.clickEvents;
+        const event=cc.Button.EventType?.CLICK||'click';
+        // Disarm before dispatch. Use one event mechanism only.
+        autoStop.checked=false;
+        if(Array.isArray(handlers)&&handlers.length===1&&typeof cc.Component?.EventHandler?.emitEvents==='function'){
+          cc.Component.EventHandler.emitEvents(handlers,{target:button.node,currentTarget:button.node,type:'click'});
+        }else if(typeof button.node.hasEventListener==='function'&&button.node.hasEventListener(event)&&(!handlers||handlers.length===0)){
+          button.node.emit(event,button);
+        }else{
+          showStopMessage('🔔 符號達標｜停止按鈕結構待確認，請手動停止');
+          notified=match;
+          return;
+        }
+        showStopMessage('🔔 符號達標｜正在確認是否已停止');
+        const checkStart=performance.now();
+        const verify=()=>{
+          if(page.cc?.director?.getScene()!==scene){showStopMessage('停止狀態未確認，請手動檢查');return;}
+          if(autoButtons(scene,'AutoOff').length===0&&autoButtons(scene,'AutoOn').length===1){showStopMessage('🔔 已確認自動轉動停止');return;}
+          if(performance.now()-checkStart>3000){showStopMessage('未確認停止，請手動停止自動轉動');return;}
+          setTimeout(verify,200);
+        };
+        setTimeout(verify,200);
       }
-    }catch(e){}
+    }catch{autoStop.checked=false;showStopMessage('🔔 停止狀態未確認，請手動停止');}
   }
   notified=match;
  }
- const referenceTimer=setInterval(()=>{if(!wrap.hidden||enable.checked)updateReference();},200);
+ const referenceTimer=setInterval(()=>{if(!wrap.hidden||enable.checked||autoStop.checked)updateReference();},200);
  window.addEventListener('pagehide',()=>{clearInterval(referenceTimer);clearTimeout(bannerTimer);banner.remove();},{once:true});
  for(const [id,info] of Object.entries(boardSymbols)){
   const tile=document.createElement('div');tile.style.cssText='background:#15283e;border:1px solid #345778;border-radius:9px;padding:7px;min-width:0';
