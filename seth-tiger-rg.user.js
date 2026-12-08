@@ -1,12 +1,13 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.97.1
+// @version      0.97.2
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
 // @match        https://rggo5269.com/*
 // @match        https://lobby.rsghub.io/*
+// @match        https://seth-tiger.github.io/*
 // @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
 // @resource     tigerWordmark https://seth-tiger.github.io/a7c3056f-89d1-4007-ae09-2f6d51c40548.webp
