@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.97.5
+// @version      0.97.7
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -19,6 +19,36 @@
 (() => {
 'use strict';
 if(window.top!==window.self || document.getElementById('seth-tiger-assistant'))return;
+if(location.hostname==='rggo5269.com'){
+  setTimeout(()=>{
+    const style=document.createElement('style');
+    style.textContent='.st-thor2-hl{outline:4px solid #ff8c00!important;outline-offset:4px!important;box-shadow:0 0 20px #ff6b00!important;animation:stT2 1.2s infinite}@keyframes stT2{50%{box-shadow:0 0 30px #ff8c00}}';
+    document.head.append(style);
+    function hl(){
+      const els=[...document.querySelectorAll('div,a,img,span')];
+      const t=els.find(e=>{
+        const s=(e.alt||e.textContent||'').replace(/\s+/g,'');
+        return /雷神之錘/.test(s)&&(/雷霆|風暴|II|2/.test(s));
+      });
+      if(t&&!t.classList.contains('st-thor2-hl')){
+        t.classList.add('st-thor2-hl');
+        let lb=document.getElementById('st-t2-lb');
+        if(!lb){
+          lb=document.createElement('div');lb.id='st-t2-lb';
+          lb.textContent='▼ 雷神之錘 II：雷霆風暴';
+          lb.style.cssText='position:fixed;z-index:2147483646;background:#3a1800;color:#ffe0b2;border:2px solid #ff8c00;border-radius:8px;padding:6px 12px;font:bold 15px system-ui;pointer-events:none';
+          document.body.append(lb);
+        }
+        const b=t.getBoundingClientRect();
+        lb.style.left=Math.max(8,b.left)+'px';
+        lb.style.top=Math.max(8,b.top-40)+'px';
+      }
+    }
+    hl();
+    new MutationObserver(hl).observe(document.body,{childList:true,subtree:true});
+  },1200);
+}
+
 if(location.hostname==='seth-tiger.github.io'){
   document.addEventListener('click',function(e){
     let n=e.target;
@@ -47,7 +77,7 @@ if(location.hostname==='seth-tiger.github.io'&&location.pathname.includes('rsg')
 
 if(!location.hostname.startsWith('gameweb.rsgaming')){
   // 選擇頁只做跳轉，不顯示工具面板
-  if(location.hostname==='seth-tiger.github.io')return;
+  
 }
 
     }
