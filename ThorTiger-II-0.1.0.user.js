@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 II｜雷霆風暴專用
 // @namespace    https://seth-tiger.github.io/thor2/
-// @version      0.1.0
+// @version      0.1.1
 // @description  第二款獨立工具測試版；本機可見資料監測與限額提醒
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @grant        unsafeWindow
@@ -32,7 +32,7 @@ function clearSpinBindings(){for(const [node,event,fn] of spinBindings){try{node
 function bindSpin(scene){if(boundScene!==scene){clearSpinBindings();boundScene=scene;}try{const c=page.cc;const event=c.Button.EventType?.CLICK||'click';for(const button of scene.getComponentsInChildren(c.Button)){const node=button.node;if(node?.name!=='TouchRect'||node.parent?.name!=='SpinBtn'||spinBindings.some(x=>x[0]===node))continue;const fn=()=>{if(!button.enabledInHierarchy||!node.activeInHierarchy||lastCredit===null||!Number.isFinite(lastBet)||lastBet<=0)return;if(!pending&&lastAuto===null&&freeMode!==true)pending={at:performance.now(),credit:lastCredit,bet:lastBet};};node.on(event,fn);spinBindings.push([node,event,fn]);}}catch{}}
 const page=typeof unsafeWindow!=='undefined'?unsafeWindow:window;
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6}):'—';
-function put(id,value){const e=q(id);if(e.textContent!==value)e.textContent=value}
+function put(id,value){const e=q(id);if(e&&e.textContent!==value)e.textContent=value}
 function observeFree(scene){
 if(!scene)return;
 if(freeScene!==scene){freeScene=scene;freeCount=0;freeMode=null;baseSince=null;put('freeCount','0');}
