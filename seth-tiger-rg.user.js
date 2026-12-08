@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎 RG 助手（測試版）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.97.2
+// @version      0.97.3
 // @description  本機遊戲紀錄與自訂限額提醒；不讀取登入資料
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -26,7 +26,7 @@ if(location.hostname==='seth-tiger.github.io'&&location.pathname.includes('rsg')
     const txt=(el.alt||el.textContent||'').replace(/\s+/g,'');
     if(/雷神之錘.*雷霆|雷霆風暴|雷神之錘II/.test(txt)){
       e.preventDefault();e.stopPropagation();
-      location.href='https://gameweb.rsgaming977.com/Web/SlotGame5?dir=PowerOfThor2&wspath=RewardableSlotUser&m=4&c=vnNAWep6lo6J--KAVukbEg==&s=BqhL4HCqKl1jslXgI8J14w==&w=ADlDQSXTEZ_ShVDkbk5SfQ==';
+      location.href='https://rggo5269.com/zh-tw';
     }
   },true);
 }
