@@ -3449,6 +3449,47 @@
 #loginSuccessOverlay .success-loading{color:#d4dce1}
 #loginSuccessOverlay .success-dots i{background:#eac471}
 </style>
+<style id="thor539-app-gold">
+/* Presentation only: black-gold member view. */
+#appView,#historyModal,#personalModal{--brown:#e7edf0;--soft:#b6c3c9;--danger:#ffb0a5;--gold:#edc56f;color:#e7edf0}
+#appView .card{background:linear-gradient(145deg,rgba(24,35,41,.88),rgba(8,15,20,.91))!important;border:1px solid rgba(218,184,109,.65)!important;box-shadow:0 12px 34px #0005!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#appView .personal-analysis-card::before,#appView .personal-analysis-card::after,#appView .data-center-card::before{display:none}
+#appView .thor539-brand-heading>span,#appView .result-title,#appView .personal-title,#appView .data-center-title,#appView .analysis-title,#appView .dc-panel-title,#appView .draw-review-title,#appView .block-notice-title,#appView .wg-section-title{color:#f3d590!important;text-shadow:none}
+#appView .thor539-brand-heading>span{text-shadow:0 2px 5px #000!important}
+#appView :is(.result,.draw-review-box,.personal-content,.data-center-content,.wg-section,.block-system-card,.block-detail,.missing-range-row,.draw-review-section,.block-hero){background:rgba(5,13,18,.65)!important;border:1px solid rgba(218,184,109,.36)!important;box-shadow:none!important;color:#e7edf0}
+#appView :is(.data-info,.personal-note,.block-notice-source,.block-third-party-note,.draw-review-loading){background:rgba(218,184,109,.10)!important;color:#e7edf0!important;border-color:#776643!important;box-shadow:none!important}
+#appView :is(.result.empty,.analysis-label,.personal-row-label,.personal-empty,.personal-subtitle,.data-center-placeholder,.dc-subnote,.repeat-date,.distribution-count,.distribution-legend,.missing-range-empty,.missing-range-count,.block-label,.block-detail,.block-system-name,.wg-other-note,.wg-update-status,.block-notice-loading,.draw-review-label,.draw-review-empty,.draw-review-hit-text.none,.loading-text,.footer){color:#c4cfd6!important}
+#appView :is(.data-row,.card label,.personal-note strong,.distribution-number,.repeat-count,.block-detail strong,.block-system-status){color:#f1d18b!important}
+#appView :is(select){background:#101b22;color:#f1f4f5;border-color:#89764d;color-scheme:dark}
+#appView select:focus{border-color:#eac471;box-shadow:0 0 0 3px #eac47130}
+#appView :is(#analyzeBtn,.bet-now-btn,.data-tool-btn.active,.personal-edit-btn){background:linear-gradient(110deg,#b98a37,#f1d18b 52%,#d5a649)!important;color:#211708!important;border:1px solid #e9c77e!important;box-shadow:0 7px 18px #0004!important;text-shadow:none!important}
+#appView .data-tool-btn:not(.active){background:rgba(14,24,30,.92);border:1px solid #827049;color:#e9d4a5;box-shadow:none}
+#appView :is(.member-chip,.top-btn,.text-pill,.personal-date-badge,.personal-tail-pill,.data-center-status,.repeat-chip,.block-notice-date,.block-refresh-btn,.wg-rule-badge,.wg-other,.review-tail-chip:not(.hit),.draw-review-status:not(.hit),.draw-review-mini-status:not(.hit)){background:rgba(38,38,29,.95)!important;color:#f0d18a!important;border:1px solid #8b7546!important;box-shadow:none!important}
+#appView .personal-ribbon{background:linear-gradient(100deg,#a87727,#f1d18b)!important;color:#211708;border-color:#f0d18b;box-shadow:none}
+#appView :is(.number-ball,.review-ball,.wg-number,.block-ball){background:radial-gradient(circle at 30% 25%,#fff5b0,#ebc458 45%,#b68527 100%)!important;color:#322107!important;border-color:#fff0ab;box-shadow:0 4px 11px #0005!important}
+#appView .review-ball.hit{border-color:#e8343e!important;box-shadow:0 0 0 3px #e8343e40!important}
+#appView .review-draw-ball{background:#544321;color:#ffe4a4;border-color:#ba9450}
+#appView .loading-ball,#appView .repeat-bar-fill{background:linear-gradient(180deg,#f5d582,#b68a36)}
+#appView .repeat-bar-track{background:rgba(225,183,94,.10)}
+#appView .distribution-cell{border-color:#827049;color:#f4dfb0}
+#appView .missing-range-label{color:#f1d18b}
+#appView .missing-range-number{background:linear-gradient(145deg,#e7c875,#b58a38);color:#271c0b;border-color:#e9cb83}
+#appView .draw-review-hit-text:not(.none){color:#ffaaa4}
+#appView .wg-update-status.live{color:#a5d6aa!important}
+#appView :is(button,a):focus-visible{outline-color:#f1d18b}
+.history-modal,.personal-modal{background:rgba(3,10,15,.78)}
+.history-panel,.personal-modal-panel{background:linear-gradient(145deg,#182329,#091116)!important;color:#e7edf0;border-color:#b69a61!important;box-shadow:0 20px 45px #0007!important}
+.history-head,.personal-modal-head{border-color:#67563b!important}
+.history-card,.history-result,.personal-modal-tip{background:#101b22!important;border-color:#776643!important;color:#e7edf0!important;box-shadow:none!important}
+.history-title,.history-card-title,.personal-modal-title{color:#f3d590!important}
+.history-meta,.history-empty,.personal-field label,.personal-field-hint{color:#c4cfd6!important}
+.history-action,.personal-modal-close{background:#3e3523!important;color:#f1d18b!important;border:1px solid #827049}
+.personal-field :is(input,select,textarea){background:#0d171d!important;color:#edf1f3!important;border-color:#827049!important;color-scheme:dark}
+.personal-save-btn{background:linear-gradient(110deg,#b98a37,#f1d18b 52%,#d5a649)!important;color:#211708!important}
+.history-panel .number-ball{background:radial-gradient(circle at 30% 25%,#fff5b0,#ebc458 45%,#b68527 100%)!important;color:#322107!important;border-color:#fff0ab}
+.history-panel :is(.analysis-title,.analysis-label,.data-row){color:#f1d18b!important}
+.history-panel .data-info,.history-panel .text-pill{background:#342c1c!important;color:#f1d18b!important}
+</style>
 </head>
 
 <body>
