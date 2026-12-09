@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>雷神之虎539管理中心</title>
+  <meta name="theme-color" content="#FFF1CE">
+
+  <style>
+    :root{
+      --orange:#3e89e8;
+      --orange-dark:#2674d3;
+      --gold:#5a9bf4;
+      --cream:#e4eefd;
+      --brown:#2c3d51;
+      --soft:#526b89;
+      --danger:#C6533F;
+      --green:#429B62;
+      --shadow:0 14px 38px rgba(155,89,23,.11);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;min-height:100%;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;
+      color:var(--brown);
+      background:
+        radial-gradient(circle at 12% 7%,rgba(255,213,97,.45),transparent 26%),
+        radial-gradient(circle at 92% 34%,rgba(244,154,50,.20),transparent 28%),
+        linear-gradient(180deg,#ebf3fe,#cce1fc 52%,#e9f2fe);
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .shell{width:min(94%,980px);margin:auto;padding:24px 0 70px}
+
+    .top{
+      position:sticky;top:0;z-index:20;
+      margin:0 -3.2% 18px;padding:12px 3.2%;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:rgba(255,248,232,.88);
+      backdrop-filter:blur(15px);
+      border-bottom:1px solid rgba(233,157,56,.20);
+    }
+
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .brand-icon{
+      width:42px;height:42px;display:grid;place-items:center;
+      border-radius:14px;color:white;font-size:20px;
+      background:linear-gradient(145deg,#62a0f5,#2b7bde);
+    }
+    .brand-title{font-weight:950;font-size:16px;white-space:nowrap}
+    .brand-sub{margin-top:2px;color:var(--soft);font-size:10px}
+    .top-actions{display:flex;gap:7px}
+    .mini-btn{
+      min-height:36px;padding:0 11px;border:0;border-radius:12px;
+      color:#25538b;background:#b2d1fa;font-size:11px;font-weight:900;
+    }
+
+    .hero{
+      margin-bottom:16px;padding:23px 21px;border-radius:26px;
+      background:linear-gradient(135deg,#eaf2fe,#b3d1fa);
+      border:1px solid rgba(238,166,62,.36);
+      box-shadow:var(--shadow);
+    }
+    .eyebrow{color:#2d74cb;font-size:11px;font-weight:950;letter-spacing:1px}
+    .hero h1{margin:7px 0 5px;font-size:27px}
+    .hero p{margin:0;color:#526a88;font-size:12px;line-height:1.7}
+
+    .nav{
+      position:sticky;top:66px;z-index:15;
+      margin-bottom:17px;display:flex;gap:8px;overflow-x:auto;
+      padding:5px 0 9px;scrollbar-width:none;
+    }
+    .nav::-webkit-scrollbar{display:none}
+    .nav-btn{
+      flex:0 0 auto;min-height:39px;padding:0 13px;
+      border:1px solid #a2c1eb;border-radius:999px;
+      color:#375a85;background:rgba(255,255,255,.80);
+      font-size:11px;font-weight:900;
+    }
+    .nav-btn.active{
+      color:white;border-color:transparent;
+      background:linear-gradient(110deg,#2679dd,#448eeb,#62a1f5);
+    }
+
+    .section{display:none}
+    .section.active{display:block}
+
+    .card{
+      margin-bottom:15px;padding:20px;border-radius:24px;
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(239,202,143,.65);
+      box-shadow:var(--shadow);
+    }
+
+    .card-head{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin-bottom:15px;
+    }
+    .card-title{font-size:17px;font-weight:950}
+    .card-note{color:var(--soft);font-size:10px;line-height:1.55}
+
+    .stats{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+    }
+    .stat{
+      min-height:110px;padding:16px;border-radius:20px;
+      background:linear-gradient(145deg,#FFFEFA,#dbe9fd);
+      border:1px solid #a3c2ec;
+    }
+    .stat-label{color:#587496;font-size:11px;font-weight:800}
+    .stat-value{margin-top:8px;color:#2977d7;font-size:31px;font-weight:1000}
+    .stat-foot{margin-top:9px;color:#7186a1;font-size:9px}
+
+    .summary-row{
+      margin-top:11px;display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+    }
+    .summary-pill{
+      padding:12px;border-radius:16px;text-align:center;
+      background:#e1edfd;border:1px solid #aac6ec;
+      color:#3d597c;font-size:11px;font-weight:850;
+    }
+
+    .field{margin-bottom:13px}
+    .field label{
+      display:block;margin-bottom:6px;color:#425a76;
+      font-size:11px;font-weight:900;
+    }
+    .input,.select,.textarea{
+      width:100%;border:1px solid #a9c5ea;border-radius:14px;
+      outline:none;color:#2f3f53;background:#FFFEFB;
+    }
+    .input,.select{height:47px;padding:0 13px}
+    .textarea{min-height:140px;padding:12px 13px;resize:vertical;line-height:1.65}
+
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+    .search{flex:1 1 210px}
+    .primary,.soft-btn,.danger-btn{
+      min-height:44px;border:0;border-radius:14px;padding:0 15px;
+      font-size:12px;font-weight:950;
+    }
+    .primary{
+      color:white;background:linear-gradient(110deg,#2578dc,#468eea,#5c9df5);
+    }
+    .soft-btn{color:#2c5a92;background:#bed8fb}
+    .danger-btn{color:white;background:linear-gradient(110deg,#C95C43,#E4795E)}
+
+    .members{display:grid;gap:10px}
+    .member{
+      padding:15px;border-radius:18px;
+      background:linear-gradient(145deg,#FFFEFA,#e8f1fe);
+      border:1px solid #adc8ec;
+    }
+    .member-top{display:flex;justify-content:space-between;gap:10px}
+    .member-name{font-size:14px;font-weight:950}
+    .member-account{margin-top:2px;color:#607b9c;font-size:10px}
+
+    .badge{
+      display:inline-flex;align-items:center;min-height:26px;padding:0 9px;
+      border-radius:999px;font-size:9px;font-weight:950;
+    }
+    .badge.active{color:#287745;background:#E3F4E8}
+    .badge.suspended{color:#A54F3C;background:#FBE4DE}
+    .badge.expired{color:#2b568f;background:#cde1fc}
+
+    .member-meta{
+      margin-top:10px;display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+    }
+    .meta{
+      padding:8px;border-radius:11px;background:#d3e4fc;
+      color:#4b627e;font-size:9px;line-height:1.45;
+    }
+
+    .member-actions{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap}
+    .member-actions button{
+      min-height:34px;border:0;border-radius:11px;padding:0 10px;
+      font-size:10px;font-weight:900;
+    }
+    .detail-btn{color:#2e598d;background:#b0d0fa}
+    .suspend-btn{color:#A14937;background:#FBE1DB}
+    .resume-btn{color:#287745;background:#DFF2E5}
+
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .number-input{text-align:center;font-weight:900}
+
+    .system-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+    }
+    .system-item{
+      padding:14px;border-radius:16px;background:#e1edfd;
+      border:1px solid #a8c5eb;
+    }
+    .system-key{color:#5e7796;font-size:9px;font-weight:850}
+    .system-val{margin-top:5px;color:#364e6a;font-size:12px;font-weight:950;word-break:break-word}
+
+    .wg-form-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .wg-paste{
+      width:100%;
+      min-height:82px;
+      resize:vertical;
+      padding:13px 14px;
+      border:1px solid #97bae9;
+      border-radius:15px;
+      background:#f8fbff;
+      color:#32455c;
+      font:inherit;
+      font-size:11px;
+      font-weight:750;
+      line-height:1.55;
+      outline:none;
+    }
+
+    .wg-paste:focus{
+      border-color:#3e89e8;
+      box-shadow:0 0 0 3px rgba(244,154,50,.10);
+    }
+
+    .wg-tip{
+      margin-top:6px;
+      color:#5e7897;
+      font-size:9px;
+      line-height:1.55;
+    }
+
+    .wg-current-box{
+      margin-top:13px;
+      padding:14px;
+      border:1px solid #a5c3eb;
+      border-radius:18px;
+      background:linear-gradient(145deg,#f8fbff,#dae9fd);
+    }
+
+    .wg-current-title{
+      font-size:12px;
+      font-weight:1000;
+      color:#2d4869;
+      margin-bottom:8px;
+    }
+
+    .wg-current-row{
+      margin-top:7px;
+      color:#415b7a;
+      font-size:10px;
+      font-weight:800;
+      line-height:1.55;
+      word-break:break-word;
+    }
+
+    .record-form-grid{
+      display:grid;grid-template-columns:1.1fr .9fr;gap:12px;
+    }
+    .record-number-grid{
+      display:grid;gap:8px;
+    }
+    .record-number-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .record-number-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .record-options{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:12px 13px;border-radius:15px;background:#e1edfd;
+      border:1px solid #a8c5eb;margin-bottom:13px;
+    }
+    .record-switch{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900}
+    .record-switch input{width:18px;height:18px;accent-color:#3e89e8}
+    .record-list{display:grid;gap:11px}
+    .record-item{
+      padding:15px;border-radius:19px;
+      background:linear-gradient(145deg,#FFFEFA,#e5effd);
+      border:1px solid #a7c4eb;
+    }
+    .record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .record-date{font-size:15px;font-weight:1000}
+    .record-status{
+      display:inline-flex;align-items:center;min-height:27px;padding:0 9px;
+      border-radius:999px;font-size:9px;font-weight:950;
+    }
+    .record-status.public{color:#287745;background:#E3F4E8}
+    .record-status.hidden-record{color:#2f598f;background:#cde1fc}
+    .record-block{margin-top:11px}
+    .record-label{margin-bottom:6px;color:#506a89;font-size:10px;font-weight:950}
+    .record-balls{display:flex;gap:7px;flex-wrap:wrap}
+    .record-ball{
+      min-width:35px;height:35px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;
+      border-radius:999px;background:linear-gradient(145deg,#64a2f5,#3181e6);
+      color:white;font-size:11px;font-weight:1000;box-shadow:0 5px 12px rgba(214,120,30,.13);
+    }
+    .record-draw-ball{
+      min-width:32px;height:32px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;
+      border-radius:999px;background:#cfe2fc;border:1px solid #7aa9e8;
+      color:#2c507d;font-size:10px;font-weight:950;
+    }
+    .record-ball.hit{
+      background:#FF6D67;box-shadow:0 0 0 3px #FFD0CD;color:white;
+    }
+    .record-result{
+      margin-top:10px;padding:9px 11px;border-radius:13px;
+      background:#d3e4fc;color:#365a85;font-size:10px;font-weight:900;line-height:1.5;
+    }
+    .record-result.hit{background:#FFE1DE;color:#B84338}
+    .record-note{margin-top:8px;color:#546b86;font-size:10px;line-height:1.55}
+    .record-actions{margin-top:11px;display:flex;gap:7px;flex-wrap:wrap}
+    .record-actions button{
+      min-height:34px;border:0;border-radius:11px;padding:0 11px;font-size:10px;font-weight:900;
+    }
+    .record-edit-btn{color:#2e598d;background:#b0d0fa}
+    .record-toggle-btn{color:#385477;background:#cce0fc}
+    .record-delete-btn{color:#A14937;background:#FBE1DB}
+
+    .logs{display:grid;gap:9px}
+    .log{
+      padding:13px;border-radius:15px;background:#e8f1fe;
+      border:1px solid #b3cbeb;
+    }
+    .log-top{display:flex;justify-content:space-between;gap:10px;font-size:10px}
+    .log-action{color:#2972cc;font-weight:950}
+    .log-time{color:#71869f}
+    .log-detail{margin-top:5px;color:#455a73;font-size:10px;line-height:1.55}
+
+    .empty{padding:35px 10px;text-align:center;color:#667e9a;font-size:12px}
+
+    .modal{
+      position:fixed;inset:0;z-index:80;display:flex;align-items:center;
+      justify-content:center;padding:16px;background:rgba(72,46,26,.42);
+      opacity:0;visibility:hidden;transition:.2s;
+    }
+    .modal.open{opacity:1;visibility:visible}
+    .modal-panel{
+      width:min(100%,520px);max-height:88vh;overflow:auto;padding:20px;
+      border-radius:26px;background:linear-gradient(180deg,#FFFEFA,#d8e8fd);
+      border:1px solid #84afe7;
+    }
+    .modal-head{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin-bottom:15px;
+    }
+    .close{
+      width:35px;height:35px;border:0;border-radius:50%;
+      color:#315d94;background:#b3d1fa;font-weight:950;
+    }
+
+    .login-shell{min-height:100vh;display:grid;place-items:center;padding:22px}
+    .login-card{
+      width:min(100%,420px);padding:25px;border-radius:28px;text-align:center;
+      background:rgba(255,255,255,.93);border:1px solid #98bbe9;
+      box-shadow:0 20px 55px rgba(126,72,17,.15);
+    }
+    .login-icon{
+      width:82px;height:82px;margin:0 auto 13px;display:grid;place-items:center;
+      border-radius:25px;color:white;font-size:35px;
+      background:linear-gradient(145deg,#6aa5f5,#2577dc);
+    }
+    .login-title{font-size:22px;font-weight:1000}
+    .login-sub{margin:6px 0 18px;color:#637a96;font-size:11px;line-height:1.6}
+    .message{min-height:20px;margin-top:9px;color:var(--danger);font-size:10px;line-height:1.5}
+
+    .toast{
+      position:fixed;left:50%;bottom:22px;z-index:100;
+      transform:translate(-50%,15px);padding:11px 15px;border-radius:999px;
+      color:white;background:#314762;font-size:11px;font-weight:850;
+      opacity:0;pointer-events:none;transition:.22s;
+    }
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(max-width:760px){
+      .shell{width:min(94%,560px)}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .summary-row,.grid2,.grid3,.system-grid{grid-template-columns:1fr}
+      .member-meta{grid-template-columns:1fr}
+      .record-form-grid{grid-template-columns:1fr}
+      .record-number-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+      .record-number-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .record-number-grid .input{padding:0 4px}
+      .hero h1{font-size:24px}
+    }
+  </style>
+<style>body{background:radial-gradient(circle at 18% 0%,#194b85,#0b1b35 55%,#070f20)!important}.shell{padding-top:14px}.top{border-radius:14px}.login-sub{line-height:1.6}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #64baff;outline-offset:3px}</style></head>
+<body>
+
+<div id="loginView" class="login-shell">
+  <div class="login-card">
+    <div class="login-icon">🛠</div>
+    <div class="login-title">雷神之虎539管理中心</div>
+    <div class="login-sub">雷神之虎統一管理後台｜539 專區</div>
+
+    <form id="adminLoginForm">
+      <div class="field">
+        <input id="adminAccount" class="input" autocomplete="username" placeholder="管理員帳號">
+      </div>
+      <div class="field">
+        <input id="adminPassword" class="input" type="password" autocomplete="current-password" placeholder="管理員密碼">
+      </div>
+
+      <button class="primary" style="width:100%" type="submit">
+        進入管理中心
+      </button>
+
+      <div id="loginMessage" class="message"></div>
+    </form>
+  </div>
+</div>
+
+<main id="adminView" class="shell hidden">
+  <div class="top">
+    <div class="brand">
+      <div class="brand-icon">🎱</div>
+      <div>
+        <div class="brand-title">雷神之虎539管理中心</div>
+        <div id="adminIdentity" class="brand-sub">ADMIN CENTER</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="refreshAllBtn" class="mini-btn">↻ 整理</button>
+      <button id="logoutBtn" class="mini-btn">登出</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">THOR TIGER 539 ADMIN CENTER</div>
+    <h1>會員與分析管理後台</h1>
+    <p>會員、權限、個人分析與系統狀態集中管理。</p>
+  </section>
+
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="overview">總覽</button>
+    <button class="nav-btn" data-tab="members">會員管理</button>
+    <button class="nav-btn" data-tab="batch">批次新增</button>
+    <button class="nav-btn" data-tab="personal">個人分析</button>
+    <button class="nav-btn" data-tab="records">539戰績</button>
+    <button class="nav-btn" data-tab="wg">WG擋牌</button>
+    <button class="nav-btn" data-tab="system">系統狀態</button>
+    <button class="nav-btn" data-tab="logs">操作紀錄</button>
+  </nav>
+
+  <section id="tab-overview" class="section active">
+    <div class="card">
+      <div class="card-title">📊 總覽儀表板</div>
+      <div class="stats" style="margin-top:15px">
+        <div class="stat"><div class="stat-label">會員總數</div><div id="statTotal" class="stat-value">—</div><div class="stat-foot">全部會員</div></div>
+        <div class="stat"><div class="stat-label">正常使用</div><div id="statActive" class="stat-value">—</div><div class="stat-foot">目前可登入</div></div>
+        <div class="stat"><div class="stat-label">目前在線</div><div id="statOnline" class="stat-value">—</div><div class="stat-foot">8 分鐘內有活動</div></div>
+        <div class="stat"><div class="stat-label">今日活躍</div><div id="statTodayActive" class="stat-value">—</div><div class="stat-foot">今天有操作的會員</div></div>
+        <div class="stat"><div class="stat-label">今日登入</div><div id="statTodayLogin" class="stat-value">—</div><div class="stat-foot">今天登入次數</div></div>
+        <div class="stat"><div class="stat-label">今日分析</div><div id="statTodayAnalysis" class="stat-value">—</div><div class="stat-foot">今天執行分析次數</div></div>
+        <div class="stat"><div class="stat-label">已停權</div><div id="statSuspended" class="stat-value">—</div><div class="stat-foot">人工停權</div></div>
+        <div class="stat"><div class="stat-label">已到期</div><div id="statExpired" class="stat-value">—</div><div class="stat-foot">期限已結束</div></div>
+      </div>
+      <div class="summary-row">
+        <div class="summary-pill">登入 Session：<strong id="statSessions">—</strong></div>
+        <div class="summary-pill">累積分析次數：<strong id="statAnalysis">—</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-members" class="section">
+    <div class="card">
+      <div class="card-title">👥 會員管理</div>
+      <div class="grid2" style="margin-top:15px">
+        <div class="field"><label>會員帳號</label><input id="addAccount" class="input" placeholder="例如：member001"></div>
+        <div class="field"><label>會員名稱</label><input id="addName" class="input" placeholder="可留空"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>使用期限</label>
+          <select id="addExpiryType" class="select">
+            <option value="permanent">永久使用</option>
+            <option value="7">7 天</option>
+            <option value="30">30 天</option>
+            <option value="90">90 天</option>
+            <option value="custom">自訂日期</option>
+          </select>
+        </div>
+        <div id="addCustomExpiryWrap" class="field hidden">
+          <label>到期日期</label>
+          <input id="addCustomExpiry" class="input" type="date">
+        </div>
+      </div>
+      <button id="addMemberBtn" class="primary" style="width:100%">＋ 新增會員</button><div style="border-top:1px solid #a7c5e7;margin-top:16px;padding-top:12px"><label for="issueAccessAccount">會員登入驗證碼</label><input id="issueAccessAccount" class="input" placeholder="已新增的會員帳號"><button id="issueAccessBtn" class="soft-btn" type="button">核發／重設登入碼</button><p id="issueAccessResult" role="status" style="overflow-wrap:anywhere"></p><small>請私下交付會員。重設後舊登入碼與舊登入狀態失效。</small></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input id="memberSearch" class="input search" placeholder="搜尋會員帳號或名稱">
+        <button id="memberSearchBtn" class="soft-btn">搜尋</button>
+        <button id="memberReloadBtn" class="soft-btn">重新整理</button>
+      </div>
+      <div id="memberList" class="members"><div class="empty">正在讀取會員資料…</div></div>
+    </div>
+  </section>
+
+  <section id="tab-batch" class="section">
+    <div class="card">
+      <div class="card-title">⚡ 批次新增會員</div>
+      <div class="card-note" style="margin:6px 0 15px">每行一個帳號，也可輸入「帳號,名稱」。最多 200 位。</div>
+      <div class="field">
+        <textarea id="batchMembers" class="textarea" placeholder="member001&#10;member002,王小明"></textarea>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>共同使用期限</label>
+          <select id="batchExpiryType" class="select">
+            <option value="permanent">永久使用</option>
+            <option value="7">7 天</option>
+            <option value="30">30 天</option>
+            <option value="90">90 天</option>
+            <option value="custom">自訂日期</option>
+          </select>
+        </div>
+        <div id="batchCustomExpiryWrap" class="field hidden">
+          <label>到期日期</label>
+          <input id="batchCustomExpiry" class="input" type="date">
+        </div>
+      </div>
+      <button id="batchAddBtn" class="primary" style="width:100%">批次新增</button>
+      <div id="batchResult" class="message"></div>
+    </div>
+  </section>
+
+  <section id="tab-personal" class="section">
+    <div class="card">
+      <div class="card-title">💕 芯瑤今日個人分析管理</div>
+      <div id="personalTarget" class="card-note" style="margin:5px 0 15px">正在讀取…</div>
+
+      <div class="field">
+        <label>🎯 分析目標日期（可手動修改）</label>
+        <input id="personalTargetDate" class="input" type="date">
+        <div class="card-note" style="margin-top:6px">
+          這個日期會直接顯示在前台「分析目標」與「編輯分享」上，不再由系統自動跳到隔天。
+        </div>
+      </div>
+
+      <div class="field">
+        <label>主選 5 顆</label>
+        <div class="grid3">
+          <input class="input number-input personal-main" maxlength="2">
+          <input class="input number-input personal-main" maxlength="2">
+          <input class="input number-input personal-main" maxlength="2">
+          <input class="input number-input personal-main" maxlength="2">
+          <input class="input number-input personal-main" maxlength="2">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>全車 3 顆</label>
+        <div class="grid3">
+          <input class="input number-input personal-fullcar" maxlength="2">
+          <input class="input number-input personal-fullcar" maxlength="2">
+          <input class="input number-input personal-fullcar" maxlength="2">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>主尾</label>
+        <input id="personalTail" class="input" maxlength="1" placeholder="0～9">
+      </div>
+
+      <div class="field">
+        <label>備註</label>
+        <textarea id="personalNote" class="textarea" style="min-height:90px"></textarea>
+      </div>
+
+      <button id="savePersonalBtn" class="primary" style="width:100%">發布／更新個人分析</button>
+      <div id="personalMessage" class="message"></div>
+    </div>
+  </section>
+
+  <section id="tab-records" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">🏆 芯瑤539戰績管理</div>
+          <div class="card-note">只管理你要公開展示的全車戰績；日期可自行選擇，公開／隱藏可隨時切換。</div>
+        </div>
+        <button id="recordClearBtn" class="soft-btn" type="button">清空表單</button>
+      </div>
+
+      <div class="record-form-grid">
+        <div class="field">
+          <label>戰績日期</label>
+          <input id="recordDate" class="input" type="date">
+        </div>
+        <div class="field">
+          <label>備註（選填）</label>
+          <input id="recordNote" class="input" maxlength="120" placeholder="例如：全車命中 2 顆">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>全車 3 顆</label>
+        <div class="record-number-grid three">
+          <input class="input number-input record-fullcar" maxlength="2" inputmode="numeric" placeholder="01">
+          <input class="input number-input record-fullcar" maxlength="2" inputmode="numeric" placeholder="02">
+          <input class="input number-input record-fullcar" maxlength="2" inputmode="numeric" placeholder="03">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>當日開獎 5 顆</label>
+        <div class="record-number-grid five">
+          <input class="input number-input record-draw" maxlength="2" inputmode="numeric" placeholder="01">
+          <input class="input number-input record-draw" maxlength="2" inputmode="numeric" placeholder="02">
+          <input class="input number-input record-draw" maxlength="2" inputmode="numeric" placeholder="03">
+          <input class="input number-input record-draw" maxlength="2" inputmode="numeric" placeholder="04">
+          <input class="input number-input record-draw" maxlength="2" inputmode="numeric" placeholder="05">
+        </div>
+      </div>
+
+      <div class="record-options">
+        <div>
+          <div style="font-size:11px;font-weight:950">公開這筆戰績</div>
+          <div class="card-note" style="margin-top:2px">關閉後仍保留資料，但未登入的人不會看到。</div>
+        </div>
+        <label class="record-switch">
+          <input id="recordVisible" type="checkbox" checked>
+          <span>公開</span>
+        </label>
+      </div>
+
+      <button id="recordSaveBtn" class="primary" style="width:100%" type="button">💾 儲存539戰績</button>
+      <div id="recordMessage" class="message"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">📚 已建立戰績</div>
+          <div class="card-note">點「編輯」可把該日期資料帶回上方表單。</div>
+        </div>
+        <button id="recordsReloadBtn" class="soft-btn" type="button">重新整理</button>
+      </div>
+      <div id="recordList" class="record-list">
+        <div class="empty">正在讀取戰績…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-wg" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">🛑 WG 擋牌同步管理</div>
+          <div class="card-note">
+            自動來源正常時仍會自動抓取；如果來源暫時卡住，可在這裡同步最新 WG 資料。之後自動來源出現更晚日期會自動接回。
+          </div>
+        </div>
+        <button id="wgReloadBtn" class="soft-btn" type="button">重新整理</button>
+      </div>
+
+      <div class="field">
+        <label>擋牌日期</label>
+        <input id="wgDate" class="input" type="date">
+      </div>
+
+      <div class="wg-form-grid">
+        <div class="field">
+          <label>二星擋牌號碼</label>
+          <textarea id="wgTwo" class="wg-paste" placeholder="例如：08 10 14 15 26 27 28 33 36 38"></textarea>
+          <div class="wg-tip">可用空格、逗號、頓號或 x 分隔，系統會自動整理成 01～39。</div>
+        </div>
+
+        <div class="field">
+          <label>三星擋牌號碼</label>
+          <textarea id="wgThree" class="wg-paste" placeholder="例如：08 09 10 14 15 22 26 27 28 33 36 38 39"></textarea>
+        </div>
+
+        <div class="field">
+          <label>四星擋牌號碼</label>
+          <textarea id="wgFour" class="wg-paste" placeholder="例如：08 09 10 14 15 22 26 27 28 33 36 38 39"></textarea>
+        </div>
+      </div>
+
+      <button id="wgSaveBtn" class="primary" type="button" style="width:100%">
+        💾 同步最新 WG 擋牌
+      </button>
+
+      <button id="wgClearBtn" class="soft-btn" type="button" style="width:100%;margin-top:9px">
+        ↩ 清除手動同步，恢復完全自動
+      </button>
+
+      <div id="wgMessage" class="message"></div>
+
+      <div id="wgCurrentBox" class="wg-current-box">
+        <div class="wg-current-title">目前後台同步狀態</div>
+        <div class="wg-current-row">正在讀取…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-system" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🧩 系統狀態</div>
+        <button id="systemReloadBtn" class="soft-btn">重新整理</button>
+      </div>
+      <div id="systemGrid" class="system-grid"><div class="empty">正在檢查…</div></div>
+    </div>
+  </section>
+
+  <section id="tab-logs" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">📝 操作紀錄</div>
+          <div class="card-note">會員操作與管理員操作分開顯示。</div>
+        </div>
+        <button id="logsReloadBtn" class="soft-btn">重新整理</button>
+      </div>
+
+      <div class="toolbar" style="margin-top:4px">
+        <button id="memberActivityTabBtn" class="primary" type="button">👤 會員操作</button>
+        <button id="adminLogTabBtn" class="soft-btn" type="button">🛠 管理員操作</button>
+      </div>
+
+      <div id="memberActivityWrap">
+        <div id="memberActivityList" class="logs">
+          <div class="empty">正在讀取會員操作…</div>
+        </div>
+      </div>
+
+      <div id="adminLogWrap" class="hidden">
+        <div id="logList" class="logs">
+          <div class="empty">正在讀取管理員操作…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="memberModal" class="modal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="card-title">👤 會員詳細資料</div>
+      <button id="memberModalClose" class="close">×</button>
+    </div>
+
+    <input id="detailAccount" type="hidden">
+
+    <div class="field">
+      <label>會員帳號</label>
+      <input id="detailAccountShow" class="input" disabled>
+    </div>
+    <div class="field">
+      <label>會員名稱</label>
+      <input id="detailName" class="input">
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>狀態</label>
+        <select id="detailStatus" class="select">
+          <option value="active">正常使用</option>
+          <option value="suspended">停權</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>期限類型</label>
+        <select id="detailPermanent" class="select">
+          <option value="true">永久使用</option>
+          <option value="false">設定到期日</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="detailExpiryWrap" class="field hidden">
+      <label>到期日期</label>
+      <input id="detailExpiry" class="input" type="date">
+    </div>
+
+    <div id="detailInfo" class="system-grid" style="margin-bottom:14px"></div>
+
+    <div class="grid2">
+      <button id="detailSaveBtn" class="primary">儲存會員資料</button>
+      <button id="forceLogoutBtn" class="danger-btn">強制登出</button>
+    </div>
+
+    <div id="detailMessage" class="message"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const WORKER_URL = "https://thor-tiger-api.love06270430.workers.dev/api/539/admin";
+const TOKEN_KEY = "thor_tiger_539_admin_ephemeral";
+
+const loginView=document.getElementById("loginView");
+const adminView=document.getElementById("adminView");
+const loginForm=document.getElementById("adminLoginForm");
+const adminAccount=document.getElementById("adminAccount");
+const adminPassword=document.getElementById("adminPassword");
+const loginMessage=document.getElementById("loginMessage");
+const adminIdentity=document.getElementById("adminIdentity");
+const toast=document.getElementById("toast");
+
+let currentAdmin="";
+let memberCache=[];
+
+let adminCredential="";function getToken(){return adminCredential}function saveToken(token){adminCredential=token}function clearToken(){adminCredential=""}
+
+function escapeHtml(text){
+  return String(text??"")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function showToast(message){
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer=setTimeout(()=>toast.classList.remove("show"),2200);
+}
+
+function formatDateTime(value){
+  if(!value)return"—";
+  try{
+    return new Intl.DateTimeFormat("zh-TW",{
+      timeZone:"Asia/Taipei",
+      year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit"
+    }).format(new Date(value));
+  }catch{
+    return String(value);
+  }
+}
+
+function expiryDateOnly(value){
+  if(!value)return"";
+  const match=String(value).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match?match[1]:"";
+}
+
+function daysFromNow(days){
+  const date=new Date();
+  date.setDate(date.getDate()+Number(days));
+  const parts=new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Taipei",
+    year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(date);
+  const map={};
+  parts.forEach(p=>{
+    if(["year","month","day"].includes(p.type))map[p.type]=p.value;
+  });
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function resolveExpiry(type,custom){
+  if(type==="permanent")return{permanent:true,expires_at:""};
+  if(type==="custom"){
+    if(!custom)throw new Error("請選擇到期日期");
+    return{permanent:false,expires_at:custom};
+  }
+  return{permanent:false,expires_at:daysFromNow(type)};
+}
+
+async function api(body,auth=true){
+  const headers={"Content-Type":"application/json"};
+  if(body.action==="admin_login"){const credential="Basic "+btoa(unescape(encodeURIComponent(body.account+":"+body.password)));const response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:credential},body:JSON.stringify({action:"admin_session"}),cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"登入失敗");return {...data,token:credential};}
+  if(auth){const token=getToken();if(token)headers.Authorization=token;}
+
+  const response=await fetch(WORKER_URL,{
+    method:"POST",
+    headers,
+    body:JSON.stringify(body),
+    cache:"no-store"
+  });
+
+  let data={};
+  try{data=await response.json()}catch{}
+
+  if(!response.ok){
+    const error=new Error(data?.error||`HTTP ${response.status}`);
+    error.status=response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+async function verifySession(){
+  const token=getToken();
+  if(!token)return false;
+
+  try{
+    const data=await api({action:"admin_session"});
+    currentAdmin=data.account;
+    showAdmin();
+    return true;
+  }catch{
+    clearToken();
+    loginMessage.textContent="";
+    return false;
+  }
+}
+
+function showAdmin(){
+  loginView.classList.add("hidden");
+  adminView.classList.remove("hidden");
+  adminIdentity.textContent=`管理員：${currentAdmin}`;
+  refreshAll();
+}
+
+function showLogin(){
+  adminView.classList.add("hidden");
+  loginView.classList.remove("hidden");
+}
+
+loginForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const account=adminAccount.value.trim().toLowerCase();
+  const password=adminPassword.value;
+
+  if(!account||!password){
+    loginMessage.textContent="請輸入管理員帳號與密碼";
+    return;
+  }
+
+  // 每次按登入都先清除舊 Session，避免舊 token 干擾。
+  clearToken();
+  loginMessage.textContent="登入中…";
+
+  try{
+    const data=await api({
+      action:"admin_login",
+      account,
+      password
+    },false);
+
+    if(!data?.token){
+      throw new Error("登入成功但沒有取得 Session，請重新整理後再試");
+    }
+
+    saveToken(data.token);
+
+    // v6 簽章 Session 可立即驗證。
+    // 這一步成功才真正進管理中心。
+    const session=await api({
+      action:"admin_session"
+    },true);
+
+    currentAdmin=session.account||data.account||account;
+    adminPassword.value="";
+    loginMessage.textContent="";
+    showAdmin();
+
+  }catch(error){
+    clearToken();
+    loginMessage.textContent=error.message||"登入失敗";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  try{await api({action:"admin_logout"})}catch{}
+  clearToken();
+  location.reload();
+});
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const tab=btn.dataset.tab;
+    document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x===btn));
+    document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===`tab-${tab}`));
+
+    if(tab==="members")loadMembers();
+    if(tab==="personal")loadPersonal();
+    if(tab==="records")loadRecords();
+    if(tab==="wg")loadWGOverride();
+    if(tab==="system")loadSystem();
+    if(tab==="logs"){
+      showMemberActivityTab();
+      loadMemberActivity();
+      loadLogs();
+    }
+  });
+});
+
+async function loadOverview(){
+  try{
+    const data=await api({action:"admin_overview"});
+    const t=data.totals||{};
+    document.getElementById("statTotal").textContent=t.total??0;
+    document.getElementById("statActive").textContent=t.active??0;
+    document.getElementById("statOnline").textContent=t.online_members??0;
+    document.getElementById("statTodayActive").textContent=t.today_active_members??0;
+    document.getElementById("statTodayLogin").textContent=t.today_login??0;
+    document.getElementById("statTodayAnalysis").textContent=t.today_analysis??0;
+    document.getElementById("statSuspended").textContent=t.suspended??0;
+    document.getElementById("statExpired").textContent=t.expired??0;
+    document.getElementById("statSessions").textContent=t.active_sessions??0;
+    document.getElementById("statAnalysis").textContent=t.total_analysis??0;
+  }catch(error){showToast(error.message)}
+}
+
+function statusLabel(status){
+  if(status==="suspended")return"已停權";
+  if(status==="expired")return"已到期";
+  return"正常使用";
+}
+
+function renderMembers(members){
+  const list=document.getElementById("memberList");
+
+  if(!members.length){
+    list.innerHTML='<div class="empty">找不到會員資料</div>';
+    return;
+  }
+
+  list.innerHTML=members.map(member=>{
+    const status=member.effective_status||"active";
+
+    return `
+      <div class="member">
+        <div class="member-top">
+          <div>
+            <div class="member-name">${escapeHtml(member.name||member.account)}</div>
+            <div class="member-account">${escapeHtml(member.account)}</div>
+          </div>
+          <span class="badge ${status}">${statusLabel(status)}</span>
+        </div>
+
+        <div class="member-meta">
+          <div class="meta">使用期限<br><strong>${member.permanent?"永久":escapeHtml(expiryDateOnly(member.expires_at)||"未設定")}</strong></div>
+          <div class="meta">最後登入<br><strong>${escapeHtml(formatDateTime(member.last_login_at))}</strong></div>
+          <div class="meta">最後活動<br><strong>${escapeHtml(formatDateTime(member.last_activity_at))}</strong></div>
+          <div class="meta">最後分析<br><strong>${escapeHtml(formatDateTime(member.last_analysis_at))}</strong></div>
+          <div class="meta">分析次數<br><strong>${Number(member.analysis_count||0)}</strong></div>
+        </div>
+
+        <div class="member-actions">
+          <button class="detail-btn" data-detail="${escapeHtml(member.account)}">詳細資料</button>
+          ${
+            status==="suspended"
+            ? `<button class="resume-btn" data-status-account="${escapeHtml(member.account)}" data-next-status="active">恢復使用</button>`
+            : `<button class="suspend-btn" data-status-account="${escapeHtml(member.account)}" data-next-status="suspended">停權</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-detail]").forEach(btn=>{
+    btn.addEventListener("click",()=>openMemberDetail(btn.dataset.detail));
+  });
+
+  list.querySelectorAll("[data-status-account]").forEach(btn=>{
+    btn.addEventListener("click",()=>quickStatus(
+      btn.dataset.statusAccount,
+      btn.dataset.nextStatus
+    ));
+  });
+}
+
+async function loadMembers(keyword=""){
+  const list=document.getElementById("memberList");
+  list.innerHTML='<div class="empty">正在讀取會員資料…</div>';
+
+  try{
+    const data=await api({action:"admin_members",keyword});
+    memberCache=data.members||[];
+    renderMembers(memberCache);
+  }catch(error){
+    list.innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+async function quickStatus(account,status){
+  const member=memberCache.find(x=>x.account===account);
+  if(!member)return;
+
+  if(!confirm(`確定要${status==="suspended"?"停權":"恢復"} ${account}？`))return;
+
+  try{
+    await api({
+      action:"admin_update_member",
+      account,
+      name:member.name,
+      status,
+      permanent:member.permanent,
+      expires_at:member.expires_at
+    });
+    showToast("更新完成");
+    await Promise.all([loadMembers(),loadOverview()]);
+  }catch(error){showToast(error.message)}
+}
+
+document.getElementById("memberSearchBtn").addEventListener("click",()=>loadMembers(document.getElementById("memberSearch").value.trim()));
+document.getElementById("memberReloadBtn").addEventListener("click",()=>{document.getElementById("memberSearch").value="";loadMembers()});
+
+function bindExpiryToggle(selectId,wrapId){
+  document.getElementById(selectId).addEventListener("change",e=>{
+    document.getElementById(wrapId).classList.toggle("hidden",e.target.value!=="custom");
+  });
+}
+bindExpiryToggle("addExpiryType","addCustomExpiryWrap");
+bindExpiryToggle("batchExpiryType","batchCustomExpiryWrap");
+
+document.getElementById("addMemberBtn").addEventListener("click",async()=>{
+  try{
+    const expiry=resolveExpiry(
+      document.getElementById("addExpiryType").value,
+      document.getElementById("addCustomExpiry").value
+    );
+
+    await api({
+      action:"admin_add_member",
+      account:document.getElementById("addAccount").value.trim().toLowerCase(),
+      name:document.getElementById("addName").value.trim(),
+      ...expiry
+    });
+
+    document.getElementById("addAccount").value="";
+    document.getElementById("addName").value="";
+    showToast("新增會員成功");
+    await Promise.all([loadMembers(),loadOverview()]);
+  }catch(error){showToast(error.message)}
+});
+
+const memberModal=document.getElementById("memberModal");
+document.getElementById("memberModalClose").addEventListener("click",()=>memberModal.classList.remove("open"));
+memberModal.addEventListener("click",e=>{if(e.target===memberModal)memberModal.classList.remove("open")});
+document.getElementById("detailPermanent").addEventListener("change",e=>{
+  document.getElementById("detailExpiryWrap").classList.toggle("hidden",e.target.value==="true");
+});
+
+async function openMemberDetail(account){
+  try{
+    const data=await api({action:"admin_member_detail",account});
+    const m=data.member;
+
+    document.getElementById("detailAccount").value=m.account;
+    document.getElementById("detailAccountShow").value=m.account;
+    document.getElementById("detailName").value=m.name||m.account;
+    document.getElementById("detailStatus").value=m.status==="suspended"?"suspended":"active";
+    document.getElementById("detailPermanent").value=m.permanent?"true":"false";
+    document.getElementById("detailExpiry").value=expiryDateOnly(m.expires_at);
+    document.getElementById("detailExpiryWrap").classList.toggle("hidden",m.permanent);
+
+    document.getElementById("detailInfo").innerHTML=`
+      <div class="system-item"><div class="system-key">建立時間</div><div class="system-val">${escapeHtml(formatDateTime(m.created_at))}</div></div>
+      <div class="system-item"><div class="system-key">最後登入</div><div class="system-val">${escapeHtml(formatDateTime(m.last_login_at))}</div></div>
+      <div class="system-item"><div class="system-key">最後活動</div><div class="system-val">${escapeHtml(formatDateTime(m.last_activity_at))}</div></div>
+      <div class="system-item"><div class="system-key">最後分析</div><div class="system-val">${escapeHtml(formatDateTime(m.last_analysis_at))}</div></div>
+      <div class="system-item"><div class="system-key">分析次數</div><div class="system-val">${Number(m.analysis_count||0)}</div></div>
+      <div class="system-item"><div class="system-key">目前 Session</div><div class="system-val">${Number(m.active_sessions||0)}</div></div>
+      <div class="system-item"><div class="system-key">分析紀錄筆數</div><div class="system-val">${Number(m.history_count||0)}</div></div>
+    `;
+
+    document.getElementById("detailMessage").textContent="";
+    memberModal.classList.add("open");
+  }catch(error){showToast(error.message)}
+}
+
+document.getElementById("detailSaveBtn").addEventListener("click",async()=>{
+  const permanent=document.getElementById("detailPermanent").value==="true";
+  const expiresAt=permanent?"":document.getElementById("detailExpiry").value;
+
+  if(!permanent&&!expiresAt){
+    document.getElementById("detailMessage").textContent="請選擇到期日期";
+    return;
+  }
+
+  try{
+    await api({
+      action:"admin_update_member",
+      account:document.getElementById("detailAccount").value,
+      name:document.getElementById("detailName").value.trim(),
+      status:document.getElementById("detailStatus").value,
+      permanent,
+      expires_at:expiresAt
+    });
+
+    memberModal.classList.remove("open");
+    showToast("會員資料已更新");
+    await Promise.all([loadMembers(),loadOverview()]);
+  }catch(error){
+    document.getElementById("detailMessage").textContent=error.message;
+  }
+});
+
+document.getElementById("forceLogoutBtn").addEventListener("click",async()=>{
+  const account=document.getElementById("detailAccount").value;
+  if(!confirm(`確定強制登出 ${account}？`))return;
+
+  try{
+    const data=await api({action:"admin_force_logout",account});
+    document.getElementById("detailMessage").textContent=`已移除 ${data.removed||0} 個登入 Session`;
+    showToast("強制登出完成");
+  }catch(error){
+    document.getElementById("detailMessage").textContent=error.message;
+  }
+});
+
+document.getElementById("batchAddBtn").addEventListener("click",async()=>{
+  const raw=document.getElementById("batchMembers").value.trim();
+  if(!raw){
+    document.getElementById("batchResult").textContent="請輸入會員清單";
+    return;
+  }
+
+  const members=raw.split(/\r?\n/)
+    .map(x=>x.trim())
+    .filter(Boolean)
+    .map(line=>{
+      const [account,name]=line.split(",").map(v=>v.trim());
+      return{account:(account||"").toLowerCase(),name:name||account};
+    });
+
+  try{
+    const expiry=resolveExpiry(
+      document.getElementById("batchExpiryType").value,
+      document.getElementById("batchCustomExpiry").value
+    );
+
+    const data=await api({
+      action:"admin_batch_add",
+      members,
+      ...expiry
+    });
+
+    const r=data.result||{};
+    document.getElementById("batchResult").textContent=
+      `新增 ${r.added?.length||0}｜略過 ${r.skipped?.length||0}｜失敗 ${r.failed?.length||0}`;
+
+    showToast("批次新增完成");
+    await Promise.all([loadMembers(),loadOverview()]);
+  }catch(error){
+    document.getElementById("batchResult").textContent=error.message;
+  }
+});
+
+async function loadPersonal(){
+  const target=document.getElementById("personalTarget");
+  try{
+    const data=await api({action:"admin_personal_analysis"});
+    const p=data.personal;
+
+    if(!p){
+      target.textContent="目前尚未發布";
+      document.getElementById("personalTargetDate").value=
+        new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Taipei"});
+      return;
+    }
+
+    target.textContent=`目前分析目標：${p.target_display_date||p.display_date||"—"}`;
+
+    const dateInput=document.getElementById("personalTargetDate");
+    dateInput.value=p.target_date||new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Taipei"});
+
+    const mains=document.querySelectorAll(".personal-main");
+    const cars=document.querySelectorAll(".personal-fullcar");
+
+    (p.main_numbers||[]).forEach((n,i)=>{if(mains[i])mains[i].value=n});
+    (p.fullcar_numbers||[]).forEach((n,i)=>{if(cars[i])cars[i].value=n});
+
+    document.getElementById("personalTail").value=String(p.main_tail||"").replace("尾","");
+    document.getElementById("personalNote").value=p.note||"";
+  }catch(error){target.textContent=error.message}
+}
+
+function collectNumbers(selector){
+  return Array.from(document.querySelectorAll(selector))
+    .map(x=>String(x.value||"").trim().padStart(2,"0"));
+}
+
+document.getElementById("savePersonalBtn").addEventListener("click",async()=>{
+  const msg=document.getElementById("personalMessage");
+  msg.textContent="正在儲存…";
+
+  try{
+    await api({
+      action:"admin_save_personal_analysis",
+      target_date:document.getElementById("personalTargetDate").value,
+      main_numbers:collectNumbers(".personal-main"),
+      fullcar_numbers:collectNumbers(".personal-fullcar"),
+      main_tail:document.getElementById("personalTail").value.trim(),
+      note:document.getElementById("personalNote").value.trim()
+    });
+
+    const targetDate=document.getElementById("personalTargetDate").value;
+    const displayTarget=targetDate ? targetDate.slice(5).replace("-","/") : "";
+    msg.textContent=`✓ 已發布 ${displayTarget}`;
+    showToast(`個人分析已更新 ${displayTarget}`);
+    loadPersonal();
+  }catch(error){msg.textContent=error.message}
+});
+
+function collectRecordNumbers(selector){
+  return Array.from(document.querySelectorAll(selector))
+    .map(input=>String(input.value||"").trim())
+    .map(value=>value?value.padStart(2,"0"):"");
+}
+
+function setRecordInputs(selector,numbers){
+  const inputs=Array.from(document.querySelectorAll(selector));
+  inputs.forEach((input,index)=>{
+    input.value=(numbers&&numbers[index])||"";
+  });
+}
+
+function clearRecordForm(){
+  document.getElementById("recordDate").value="";
+  document.getElementById("recordNote").value="";
+  document.getElementById("recordVisible").checked=true;
+  setRecordInputs(".record-fullcar",[]);
+  setRecordInputs(".record-draw",[]);
+  document.getElementById("recordMessage").textContent="";
+  document.getElementById("recordSaveBtn").textContent="💾 儲存539戰績";
+}
+
+function recordBallHtml(number,hits=[]){
+  const hitSet=new Set((hits||[]).map(String));
+  const value=String(number||"").padStart(2,"0");
+  return `<span class="record-ball${hitSet.has(value)?" hit":""}">${escapeHtml(value)}</span>`;
+}
+
+function recordDrawBallHtml(number){
+  return `<span class="record-draw-ball">${escapeHtml(String(number||"").padStart(2,"0"))}</span>`;
+}
+
+function renderRecords(records){
+  const list=document.getElementById("recordList");
+
+  if(!records.length){
+    list.innerHTML='<div class="empty">目前還沒有戰績。<br>先在上方新增第一筆全車戰績。</div>';
+    return;
+  }
+
+  list.innerHTML=records.map(record=>{
+    const hitCount=Number(record.hit_count||0);
+    const hitNumbers=record.hit_numbers||[];
+    const visible=record.visible!==false;
+
+    return `
+      <div class="record-item" data-record-date="${escapeHtml(record.date||"")}">
+        <div class="record-top">
+          <div>
+            <div class="record-date">🏆 ${escapeHtml(record.display_date||record.date||"—")} 芯瑤539戰績</div>
+            <div class="card-note" style="margin-top:3px">資料日期：${escapeHtml(record.date||"—")}</div>
+          </div>
+          <span class="record-status ${visible?"public":"hidden-record"}">${visible?"公開中":"已隱藏"}</span>
+        </div>
+
+        <div class="record-block">
+          <div class="record-label">全車 3 顆</div>
+          <div class="record-balls">
+            ${(record.fullcar_numbers||[]).map(number=>recordBallHtml(number,hitNumbers)).join("")}
+          </div>
+        </div>
+
+        <div class="record-block">
+          <div class="record-label">當日開獎</div>
+          <div class="record-balls">
+            ${(record.draw_numbers||[]).map(recordDrawBallHtml).join("")}
+          </div>
+        </div>
+
+        <div class="record-result${hitCount>0?" hit":""}">
+          ${hitCount>0
+            ? `🔥 全車命中 ${hitCount} 顆：${escapeHtml(hitNumbers.join("、"))}`
+            : "本期全車未命中"}
+        </div>
+
+        ${record.note?`<div class="record-note">📝 ${escapeHtml(record.note)}</div>`:""}
+
+        <div class="record-actions">
+          <button class="record-edit-btn" data-record-action="edit" data-date="${escapeHtml(record.date||"")}">編輯</button>
+          <button class="record-toggle-btn" data-record-action="toggle" data-date="${escapeHtml(record.date||"")}" data-visible="${visible?"true":"false"}">${visible?"隱藏":"公開"}</button>
+          <button class="record-delete-btn" data-record-action="delete" data-date="${escapeHtml(record.date||"")}">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-record-action]").forEach(button=>{
+    button.addEventListener("click",()=>handleRecordAction(button,records));
+  });
+}
+
+async function loadRecords(){
+  const list=document.getElementById("recordList");
+  list.innerHTML='<div class="empty">正在讀取戰績…</div>';
+
+  try{
+    const data=await api({action:"admin_records"});
+    renderRecords(data.records||[]);
+  }catch(error){
+    list.innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+async function handleRecordAction(button,records){
+  const action=button.dataset.recordAction;
+  const date=button.dataset.date;
+  const record=records.find(item=>item.date===date);
+
+  if(!record)return;
+
+  if(action==="edit"){
+    document.getElementById("recordDate").value=record.date||"";
+    document.getElementById("recordNote").value=record.note||"";
+    document.getElementById("recordVisible").checked=record.visible!==false;
+    setRecordInputs(".record-fullcar",record.fullcar_numbers||[]);
+    setRecordInputs(".record-draw",record.draw_numbers||[]);
+    document.getElementById("recordSaveBtn").textContent=`💾 更新 ${record.display_date||record.date} 戰績`;
+    document.getElementById("recordMessage").textContent="已載入這筆戰績，可直接修改後儲存。";
+    window.scrollTo({top:document.getElementById("tab-records").offsetTop-70,behavior:"smooth"});
+    return;
+  }
+
+  if(action==="toggle"){
+    const nextVisible=button.dataset.visible!=="true";
+    try{
+      await api({
+        action:"admin_record_toggle",
+        record_date:date,
+        visible:nextVisible
+      });
+      showToast(nextVisible?"戰績已公開":"戰績已隱藏");
+      await loadRecords();
+      await loadLogs();
+    }catch(error){
+      showToast(error.message);
+    }
+    return;
+  }
+
+  if(action==="delete"){
+    if(!confirm(`確定刪除 ${record.display_date||date} 的戰績？`))return;
+
+    try{
+      await api({
+        action:"admin_record_delete",
+        record_date:date
+      });
+      showToast("戰績已刪除");
+      if(document.getElementById("recordDate").value===date)clearRecordForm();
+      await loadRecords();
+      await loadLogs();
+    }catch(error){
+      showToast(error.message);
+    }
+  }
+}
+
+document.getElementById("recordSaveBtn").addEventListener("click",async()=>{
+  const msg=document.getElementById("recordMessage");
+  const date=document.getElementById("recordDate").value;
+  const fullcar=collectRecordNumbers(".record-fullcar");
+  const draw=collectRecordNumbers(".record-draw");
+
+  if(!date){
+    msg.textContent="請選擇戰績日期";
+    return;
+  }
+
+  if(fullcar.some(x=>!x)||draw.some(x=>!x)){
+    msg.textContent="請完整輸入全車 3 顆與開獎 5 顆";
+    return;
+  }
+
+  msg.textContent="正在儲存…";
+
+  try{
+    const data=await api({
+      action:"admin_record_save",
+      record_date:date,
+      fullcar_numbers:fullcar,
+      draw_numbers:draw,
+      visible:document.getElementById("recordVisible").checked,
+      note:document.getElementById("recordNote").value.trim()
+    });
+
+    const record=data.record||{};
+    msg.textContent=`✓ 已儲存｜命中 ${Number(record.hit_count||0)} 顆${record.hit_numbers?.length?`：${record.hit_numbers.join("、")}`:""}`;
+    showToast("539戰績已儲存");
+    document.getElementById("recordSaveBtn").textContent=`💾 更新 ${record.display_date||date} 戰績`;
+    await Promise.all([loadRecords(),loadLogs()]);
+  }catch(error){
+    msg.textContent=error.message;
+  }
+});
+
+document.getElementById("recordClearBtn").addEventListener("click",clearRecordForm);
+document.getElementById("recordsReloadBtn").addEventListener("click",loadRecords);
+
+function normalizeWGTextForInput(numbers){
+  return Array.isArray(numbers)
+    ? numbers.join(" ")
+    : "";
+}
+
+function renderWGCurrent(record){
+  const box=document.getElementById("wgCurrentBox");
+
+  if(!record){
+    box.innerHTML=`
+      <div class="wg-current-title">目前後台同步狀態</div>
+      <div class="wg-current-row">沒有手動同步資料，目前完全使用自動來源。</div>
+    `;
+    return;
+  }
+
+  const wg=record.wg||{};
+
+  box.innerHTML=`
+    <div class="wg-current-title">
+      ✅ 已同步 ${escapeHtml(record.display_date||record.date||"—")}
+    </div>
+    <div class="wg-current-row">
+      二星：${escapeHtml((wg.two_star?.numbers||[]).join("、"))}
+    </div>
+    <div class="wg-current-row">
+      三星：${escapeHtml((wg.three_star?.numbers||[]).join("、"))}
+    </div>
+    <div class="wg-current-row">
+      四星：${escapeHtml((wg.four_star?.numbers||[]).join("、"))}
+    </div>
+    <div class="wg-current-row">
+      自動來源若出現比 ${escapeHtml(record.display_date||record.date||"—")} 更晚的資料，前台會自動改回自動來源。
+    </div>
+  `;
+}
+
+async function loadWGOverride(){
+  const msg=document.getElementById("wgMessage");
+  msg.textContent="";
+
+  try{
+    const data=await api({
+      action:"admin_wg_override_get"
+    });
+
+    const record=data.record||null;
+
+    renderWGCurrent(record);
+
+    if(record){
+      document.getElementById("wgDate").value=record.date||"";
+      document.getElementById("wgTwo").value=normalizeWGTextForInput(record.wg?.two_star?.numbers);
+      document.getElementById("wgThree").value=normalizeWGTextForInput(record.wg?.three_star?.numbers);
+      document.getElementById("wgFour").value=normalizeWGTextForInput(record.wg?.four_star?.numbers);
+    }
+
+  }catch(error){
+    msg.textContent=error.message;
+  }
+}
+
+document.getElementById("wgSaveBtn").addEventListener("click",async()=>{
+  const msg=document.getElementById("wgMessage");
+
+  const date=document.getElementById("wgDate").value;
+  const two=document.getElementById("wgTwo").value.trim();
+  const three=document.getElementById("wgThree").value.trim();
+  const four=document.getElementById("wgFour").value.trim();
+
+  if(!date||!two||!three||!four){
+    msg.textContent="請完整填寫日期、二星、三星、四星資料。";
+    return;
+  }
+
+  msg.textContent="正在同步…";
+
+  try{
+    const data=await api({
+      action:"admin_wg_override_save",
+      date,
+      two_star:two,
+      three_star:three,
+      four_star:four
+    });
+
+    msg.textContent=`✓ 已同步 ${data.record?.display_date||date} WG 擋牌`;
+    showToast("WG 擋牌已同步");
+    renderWGCurrent(data.record||null);
+    await loadLogs();
+
+  }catch(error){
+    msg.textContent=error.message;
+  }
+});
+
+document.getElementById("wgClearBtn").addEventListener("click",async()=>{
+  if(!confirm("確定清除後台同步資料，恢復完全自動抓取？"))return;
+
+  const msg=document.getElementById("wgMessage");
+  msg.textContent="正在清除…";
+
+  try{
+    await api({
+      action:"admin_wg_override_clear"
+    });
+
+    document.getElementById("wgDate").value="";
+    document.getElementById("wgTwo").value="";
+    document.getElementById("wgThree").value="";
+    document.getElementById("wgFour").value="";
+
+    renderWGCurrent(null);
+    msg.textContent="✓ 已恢復完全自動抓取";
+    showToast("已恢復自動抓取");
+    await loadLogs();
+
+  }catch(error){
+    msg.textContent=error.message;
+  }
+});
+
+document.getElementById("wgReloadBtn").addEventListener("click",loadWGOverride);
+
+
+async function loadSystem(){
+  const grid=document.getElementById("systemGrid");
+  grid.innerHTML='<div class="empty">正在檢查…</div>';
+
+  try{
+    const data=await api({action:"admin_system_status"});
+    const s=data.status||{};
+
+    const entries=[
+      ["Worker狀態",s.worker],
+      ["Worker版本",s.worker_version],
+      ["MEMBERS_KV",s.members_kv?"正常":"異常"],
+      ["RESULTS_KV",s.results_kv?"正常":"異常"],
+      ["RECORDS_KV",s.records_kv?"正常":"異常"],
+      ["會員數",s.member_count],
+      ["登入 Session",s.active_sessions],
+      ["最新數據日期",s.latest_dashboard_date||"尚無"],
+      ["數據更新時間",formatDateTime(s.dashboard_updated_at)],
+      ["個人分析",s.personal_analysis?"已發布":"未發布"],
+      ["檢查時間",formatDateTime(s.checked_at)]
+    ];
+
+    grid.innerHTML=entries.map(([k,v])=>`
+      <div class="system-item">
+        <div class="system-key">${escapeHtml(k)}</div>
+        <div class="system-val">${escapeHtml(v??"—")}</div>
+      </div>
+    `).join("");
+  }catch(error){
+    grid.innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+document.getElementById("systemReloadBtn").addEventListener("click",loadSystem);
+
+function memberActivityLabel(type,action){
+  if(type==="login")return"會員登入";
+  if(type==="logout")return"會員登出";
+  if(type==="analyze")return"執行系統分析";
+  if(type==="view_personal")return"查看芯瑤個人分析";
+  return action||"會員操作";
+}
+
+async function loadMemberActivity(){
+  const list=document.getElementById("memberActivityList");
+  list.innerHTML='<div class="empty">正在讀取會員操作…</div>';
+
+  try{
+    const data=await api({
+      action:"admin_member_activity",
+      limit:150
+    });
+
+    const activities=data.activities||[];
+
+    if(!activities.length){
+      list.innerHTML='<div class="empty">目前還沒有會員操作紀錄。<br>會員重新開啟 539、登入或進行分析後就會開始累積。</div>';
+      return;
+    }
+
+    list.innerHTML=activities.map(item=>{
+      const label=memberActivityLabel(item.event_type,item.action);
+      const account=item.account||"—";
+      const name=item.member_name||account;
+      const detail=item.detail||"";
+
+      return `
+        <div class="log">
+          <div class="log-top">
+            <div class="log-action">👤 ${escapeHtml(label)}</div>
+            <div class="log-time">${escapeHtml(formatDateTime(item.created_at))}</div>
+          </div>
+          <div class="log-detail">
+            會員：<strong>${escapeHtml(name)}</strong>
+            ${name!==account?`（${escapeHtml(account)}）`:""}
+            ${detail?`<br>內容：${escapeHtml(detail)}`:""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  }catch(error){
+    list.innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+function showMemberActivityTab(){
+  document.getElementById("memberActivityWrap").classList.remove("hidden");
+  document.getElementById("adminLogWrap").classList.add("hidden");
+
+  document.getElementById("memberActivityTabBtn").className="primary";
+  document.getElementById("adminLogTabBtn").className="soft-btn";
+}
+
+function showAdminLogTab(){
+  document.getElementById("memberActivityWrap").classList.add("hidden");
+  document.getElementById("adminLogWrap").classList.remove("hidden");
+
+  document.getElementById("memberActivityTabBtn").className="soft-btn";
+  document.getElementById("adminLogTabBtn").className="primary";
+}
+
+document.getElementById("memberActivityTabBtn").addEventListener("click",()=>{
+  showMemberActivityTab();
+  loadMemberActivity();
+});
+
+document.getElementById("adminLogTabBtn").addEventListener("click",()=>{
+  showAdminLogTab();
+  loadLogs();
+});
+
+async function loadLogs(){
+  const list=document.getElementById("logList");
+  list.innerHTML='<div class="empty">正在讀取…</div>';
+
+  try{
+    const data=await api({action:"admin_logs",limit:100});
+    const logs=data.logs||[];
+
+    if(!logs.length){
+      list.innerHTML='<div class="empty">目前沒有操作紀錄</div>';
+      return;
+    }
+
+    list.innerHTML=logs.map(log=>`
+      <div class="log">
+        <div class="log-top">
+          <div class="log-action">${escapeHtml(log.action||"操作")}</div>
+          <div class="log-time">${escapeHtml(formatDateTime(log.created_at))}</div>
+        </div>
+        <div class="log-detail">
+          ${log.target?`對象：${escapeHtml(log.target)}<br>`:""}
+          ${escapeHtml(log.detail||"")}
+        </div>
+      </div>
+    `).join("");
+  }catch(error){
+    list.innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;
+  }
+}
+
+document.getElementById("logsReloadBtn").addEventListener("click",async()=>{
+  await Promise.all([
+    loadMemberActivity(),
+    loadLogs()
+  ]);
+});
+
+async function refreshAll(){
+  await Promise.all([
+    loadOverview(),
+    loadMembers(),
+    loadPersonal(),
+    loadRecords(),
+    loadWGOverride(),
+    loadSystem(),
+    loadMemberActivity(),
+    loadLogs()
+  ]);
+}
+
+document.getElementById("refreshAllBtn").addEventListener("click",async()=>{
+  showToast("正在重新整理");
+  await refreshAll();
+  showToast("資料已更新");
+});
+
+document.getElementById("issueAccessBtn").onclick=async()=>{const account=document.getElementById("issueAccessAccount").value.trim().toLowerCase(),out=document.getElementById("issueAccessResult");if(!account){out.textContent="請輸入帳號";return;}if(!confirm("核發新登入碼會使該會員舊登入狀態失效，確定嗎？"))return;try{const d=await api({action:"admin_issue_access",account});out.textContent="新登入碼："+d.access_code+"（請私下交付）";}catch(e){out.textContent=e.message;}};
+window.addEventListener("message",async e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=="thor539-admin-auth"||typeof e.data.authorization!=="string"||!e.data.authorization.startsWith("Basic "))return;saveToken(e.data.authorization);if(!await verifySession())showLogin();});
+(async()=>{if(window.parent!==window)window.parent.postMessage({type:"thor539-admin-ready"},location.origin);const ok=await verifySession();if(!ok)showLogin();})();
+</script>
+</body>
+</html>
