@@ -3472,7 +3472,7 @@
             <span class="input-icon">👤</span>
           </div>
 
-          <label class="login-label" for="memberAccessCode">登入驗證碼</label><div class="input-wrap"><input id="memberAccessCode" type="password" autocomplete="current-password" placeholder="請輸入管理員提供的登入碼" required></div>
+          
           <button
             id="loginBtn"
             class="shine-btn"
@@ -3543,7 +3543,7 @@
 
         <a class="register-btn" href="./index.html">返回雷神之虎首頁</a>
 
-        <div class="register-note">會員帳號與登入驗證碼由管理員提供。</div>
+        <div class="register-note">會員帳號由管理員開通。</div>
       </div>
 
     </div>
@@ -5380,8 +5380,7 @@
           const data=
             await callAPI({
               action:"login",
-              account,
-              access_code:document.getElementById("memberAccessCode").value.trim()
+              account
             });
 
           saveToken(
@@ -7445,7 +7444,7 @@
 
     (async()=>{ const status=document.getElementById("migrationStatus");loginBtn.disabled=true;
       try{const r=await fetch(WORKER_URL,{cache:"no-store"}),d=await r.json();if(!r.ok||d.thor539_ready!==true)throw Error("not ready");
-      status.textContent="539 專區｜請使用本系統核發的登入碼";loginBtn.disabled=false;await restoreSession();}
+      status.textContent="539 專區｜請輸入已開通的會員帳號";loginBtn.disabled=false;await restoreSession();}
       catch{status.textContent="539 專區移植預覽｜後台尚未完成部署，暫不開放登入";loginBtn.disabled=true;}
     })();
   </script>
