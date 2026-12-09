@@ -252,7 +252,7 @@
       color:#fff;
       font-size:12px;
       font-weight:900;
-      background:radial-gradient(circle at 30% 25%,#8ebaf8,#418beb 45%,#2573d2);
+      background:radial-gradient(circle at 30% 25%,#fff6b1,#ffda53 45%,#dca520);
       border:2px solid #fff;
       box-shadow:0 6px 13px rgba(195,92,13,.22);
       animation:orbitFloat 3s ease-in-out infinite;
@@ -3425,6 +3425,8 @@
 #loginView #memberAccount::placeholder{color:#aeb8bd}
 #loginView #memberAccount:focus{border-color:#eac471;box-shadow:0 0 0 3px rgba(234,196,113,.18)}
 #loginView .input-icon{color:#ebc577}
+#loginView .orbit-ball{color:#392400;border-color:#fff2ac;box-shadow:0 5px 14px rgba(220,165,32,.27)}
+#loginView #migrationStatus[hidden]{display:none!important}
 #loginView #loginBtn,#loginView .public-record-btn,#loginView .register-btn{background:linear-gradient(110deg,#b98a37,#f1d18b 52%,#d5a649);color:#211708;text-shadow:none;border:1px solid #e9c77e;box-shadow:0 7px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.26)}
 #loginView .public-record-btn:hover{box-shadow:0 10px 22px rgba(0,0,0,.36)}
 #loginView .public-record-free-badge{background:#252821;border:1px solid #9d8147;color:#f2d28a;box-shadow:none}
@@ -7474,8 +7476,8 @@
 
     (async()=>{ const status=document.getElementById("migrationStatus");loginBtn.disabled=true;
       try{const r=await fetch(WORKER_URL,{cache:"no-store"}),d=await r.json();if(!r.ok||d.thor539_ready!==true)throw Error("not ready");
-      status.textContent="539 專區｜請輸入已開通的會員帳號";loginBtn.disabled=false;await restoreSession();}
-      catch{status.textContent="539 專區移植預覽｜後台尚未完成部署，暫不開放登入";loginBtn.disabled=true;}
+      status.textContent="";status.hidden=true;loginBtn.disabled=false;await restoreSession();}
+      catch{status.hidden=false;status.textContent="539 專區移植預覽｜後台尚未完成部署，暫不開放登入";loginBtn.disabled=true;}
     })();
   </script>
 
