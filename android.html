@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1b31">
+<title>Android 下載｜雷神之虎</title>
+<link rel="icon" href="./logo-128.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#123f80,#08182f 45%,#040b18);color:#e0efff;font:16px system-ui,sans-serif;color-scheme:dark}main{max-width:540px;margin:auto;padding:24px 16px}header{display:flex;align-items:center;gap:12px;margin-bottom:20px}header img{width:60px;height:60px;border-radius:14px}h1{font-size:22px;margin:0 0 4px}small,p,footer{color:#b4cce7;line-height:1.7}a{color:inherit;text-decoration:none}.back{display:inline-block;border:1px solid #3979b8;border-radius:10px;padding:10px 16px;margin-bottom:16px;background:#102b4b}.panel{margin-bottom:18px;padding:20px;border:1px solid #5288bd;border-radius:18px;background:linear-gradient(145deg,#122f50,#0b1b31);box-shadow:0 8px 24px #0004}.platform{display:flex;align-items:center;gap:9px}h2{font-size:20px;margin:0 0 8px}.platform svg{width:29px;height:29px;flex:none}.download{display:block;width:100%;text-align:center;padding:14px 12px;margin-top:14px;border:1px solid #83bfff;border-radius:13px;background:linear-gradient(#347dd8,#1855b4);color:#fff;font-weight:800}.download:not([href]){opacity:.55;cursor:not-allowed}#state{font-size:13px;margin:10px 0 0;text-align:center}ol{margin:10px 0 0;padding-left:24px;line-height:1.8}li{padding:5px 0}footer{text-align:center;font-size:12px}a:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<header><img src="./logo-128.png" alt=""><div><h1>雷神之虎</h1><small>THOR TIGER</small></div></header>
+<a class="back" href="./">‹ 返回首頁</a>
+<section class="panel">
+<h2 class="platform"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M14 15 10 8M34 15l4-7" stroke="#a4d978" stroke-width="2.5" stroke-linecap="round"/><path d="M4 32a20 20 0 0 1 40 0v5H4Z" fill="#a4d978"/><circle cx="15" cy="24" r="2" fill="#0b192b"/><circle cx="33" cy="24" r="2" fill="#0b192b"/></svg>Android 專屬下載</h2>
+<p>雷神之虎 Android APP 安裝檔（APK）</p>
+<a id="download" class="download" aria-disabled="true">下載 Android APP</a>
+<p id="state" role="status">正在確認安裝檔是否已發布…</p>
+</section>
+<section class="panel"><h2>安裝方式</h2><ol><li>使用 Android 手機開啟此頁面，點擊下載 Android APP。</li><li>下載完成後開啟 APK，確認來源為本官方下載頁面，依照手機的安裝提示操作。</li><li>安裝完成後，從手機桌面開啟雷神之虎。</li></ol><p>若 LINE 內建瀏覽器無法下載，可選擇使用外部瀏覽器開啟此頁面。若系統顯示安全性警告，請先確認檔案來源，不要略過安全警告。</p></section>
+<footer>© 2026 THOR TIGER</footer>
+</main>
+<script>
+(async()=>{const link=document.getElementById('download'),state=document.getElementById('state'),url=new URL('./ThorTiger.apk',location.href);try{const res=await fetch(url,{method:'HEAD',cache:'no-cache'});const type=res.headers.get('content-type')||'';if(!res.ok||/text\/html/i.test(type))throw Error('unavailable');link.href=url.href;link.setAttribute('download','ThorTiger.apk');link.removeAttribute('aria-disabled');state.textContent='Android 安裝檔已提供下載。';}catch{state.textContent='安裝檔尚未發布或暫時無法連線。';}})();
+</script></body></html>
