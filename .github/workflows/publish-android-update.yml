@@ -1,0 +1,71 @@
+name: Publish Android script update
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ThorTiger.user.js'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: thor-android-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Check script syntax
+        run: node --check ThorTiger.user.js
+      - name: Sign update using existing APK key
+        env:
+          THOR_SIGNING_XML: ${{ secrets.THOR_SIGNING_XML }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const xml = process.env.THOR_SIGNING_XML || '';
+          if (!xml) throw Error('Configure THOR_SIGNING_XML repository secret first.');
+          const fields = {n:'Modulus',e:'Exponent',d:'D',p:'P',q:'Q',dp:'DP',dq:'DQ',qi:'InverseQ'};
+          const jwk = {kty:'RSA'};
+          for (const [name,tag] of Object.entries(fields)) {
+            const value = xml.match(new RegExp('<'+tag+'>([A-Za-z0-9+/=]+)</'+tag+'>'));
+            if (!value) throw Error('Invalid signing key format.');
+            jwk[name] = Buffer.from(value[1],'base64').toString('base64url');
+          }
+          const key = crypto.createPrivateKey({key:jwk,format:'jwk'});
+          const pub = crypto.createPublicKey(key);
+          const path = 'thor-android-update.json';
+          const previous = JSON.parse(fs.readFileSync(path,'utf8'));
+          const previousPayload = Buffer.from(previous.payload,'base64');
+          if (!crypto.verify('sha256',previousPayload,pub,Buffer.from(previous.signature,'base64'))) throw Error('Key does not match previously published APK update.');
+          const prev = JSON.parse(previousPayload.toString('utf8'));
+          if (prev.format !== 'thor-android-script-v1' || !Number.isSafeInteger(prev.version)) throw Error('Previous update is invalid.');
+          const script = fs.readFileSync('ThorTiger.user.js','utf8').replace(/^\uFEFF/,'');
+          if (!script.startsWith('// ==UserScript==') || script.length < 1000 || script.length > 800000) throw Error('Invalid script size or format.');
+          if (script === prev.script) { console.log('Already signed.'); process.exit(0); }
+          const payload = Buffer.from(JSON.stringify({format:'thor-android-script-v1',version:Math.max(Date.now(),prev.version+1),script}),'utf8');
+          const sig = crypto.sign('sha256',payload,key);
+          const envelope = JSON.stringify({payload:payload.toString('base64'),signature:sig.toString('base64')});
+          if (Buffer.byteLength(envelope)>2000000 || !crypto.verify('sha256',payload,pub,sig)) throw Error('Update validation failed.');
+          fs.writeFileSync(path,envelope,'utf8');
+          console.log('Signed update prepared.');
+          NODE
+      - name: Commit signed update
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- thor-android-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish signed Android script update"
+            git push origin HEAD:main
+          fi
+      - name: Request GitHub Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent
