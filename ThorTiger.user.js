@@ -201,6 +201,43 @@ function openSymbolReference(){
  const shadow=wrap.attachShadow({mode:'closed'});
  const panel=document.createElement('section');
  panel.style.cssText='box-sizing:border-box;width:min(340px,calc(100vw - 24px));height:min(570px,calc(100dvh - 24px));min-width:220px;min-height:200px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);resize:both;overflow:auto;background:#0b192bf5;color:#e0efff;border:1px solid #79c8ff;border-radius:15px;padding:12px;font:12px system-ui;position:relative';
+  // Android: keep vertical scrolling inside the settings panel, independent of the game canvas.
+  if (/Android/i.test(navigator.userAgent)) {
+    wrap.style.setProperty('touch-action','pan-y','important');
+    panel.style.overflowX='hidden';
+    panel.style.overflowY='auto';
+    panel.style.overscrollBehavior='contain';
+    panel.style.touchAction='pan-y';
+    panel.style.webkitOverflowScrolling='touch';
+    panel.style.resize='none';
+    panel.style.minHeight='0';
+    const fitPanel=()=>{const h=window.visualViewport?.height||window.innerHeight;panel.style.maxHeight=Math.max(80,h-24)+'px';};
+    fitPanel();
+    window.addEventListener('resize',fitPanel,{passive:true});
+    window.visualViewport?.addEventListener('resize',fitPanel,{passive:true});
+    let touch=null;
+    panel.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1){touch=null;return;}
+      const t=e.touches[0];touch={id:t.identifier,x:t.clientX,y:t.clientY,lastY:t.clientY,dragging:false};
+      e.stopPropagation();
+    },{passive:true});
+    panel.addEventListener('touchmove',e=>{
+      if(!touch||e.touches.length!==1)return;
+      const t=e.touches[0];if(t.identifier!==touch.id)return;
+      if(!touch.dragging){
+        const dx=Math.abs(t.clientX-touch.x),dy=Math.abs(t.clientY-touch.y);
+        if(dy<6||dy<dx)return;
+        touch.dragging=true;
+      }
+      if(e.cancelable)e.preventDefault();
+      panel.scrollTop+=touch.lastY-t.clientY;
+      touch.lastY=t.clientY;
+      e.stopPropagation();
+    },{passive:false});
+    const endTouch=e=>{if(touch)e.stopPropagation();touch=null;};
+    panel.addEventListener('touchend',endTouch,{passive:true});
+    panel.addEventListener('touchcancel',endTouch,{passive:true});
+  }
  const header=document.createElement('div');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';
  const title=document.createElement('strong');title.textContent='🔔 雷神之虎｜符號訊號設定';
  const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#10243b;color:#e0efff;border:1px solid #79c8ff;border-radius:6px;padding:5px 9px;cursor:pointer';b.onclick=fn;return b;};
@@ -562,6 +599,43 @@ function openSymbolReference(){
  const shadow=wrap.attachShadow({mode:'closed'});
  const panel=document.createElement('section');
  panel.style.cssText='box-sizing:border-box;width:min(340px,calc(100vw - 24px));height:min(570px,calc(100dvh - 24px));min-width:220px;min-height:200px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);resize:both;overflow:auto;background:#0b192bf5;color:#e0efff;border:1px solid #79c8ff;border-radius:15px;padding:12px;font:12px system-ui;position:relative';
+  // Android: keep vertical scrolling inside the settings panel, independent of the game canvas.
+  if (/Android/i.test(navigator.userAgent)) {
+    wrap.style.setProperty('touch-action','pan-y','important');
+    panel.style.overflowX='hidden';
+    panel.style.overflowY='auto';
+    panel.style.overscrollBehavior='contain';
+    panel.style.touchAction='pan-y';
+    panel.style.webkitOverflowScrolling='touch';
+    panel.style.resize='none';
+    panel.style.minHeight='0';
+    const fitPanel=()=>{const h=window.visualViewport?.height||window.innerHeight;panel.style.maxHeight=Math.max(80,h-24)+'px';};
+    fitPanel();
+    window.addEventListener('resize',fitPanel,{passive:true});
+    window.visualViewport?.addEventListener('resize',fitPanel,{passive:true});
+    let touch=null;
+    panel.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1){touch=null;return;}
+      const t=e.touches[0];touch={id:t.identifier,x:t.clientX,y:t.clientY,lastY:t.clientY,dragging:false};
+      e.stopPropagation();
+    },{passive:true});
+    panel.addEventListener('touchmove',e=>{
+      if(!touch||e.touches.length!==1)return;
+      const t=e.touches[0];if(t.identifier!==touch.id)return;
+      if(!touch.dragging){
+        const dx=Math.abs(t.clientX-touch.x),dy=Math.abs(t.clientY-touch.y);
+        if(dy<6||dy<dx)return;
+        touch.dragging=true;
+      }
+      if(e.cancelable)e.preventDefault();
+      panel.scrollTop+=touch.lastY-t.clientY;
+      touch.lastY=t.clientY;
+      e.stopPropagation();
+    },{passive:false});
+    const endTouch=e=>{if(touch)e.stopPropagation();touch=null;};
+    panel.addEventListener('touchend',endTouch,{passive:true});
+    panel.addEventListener('touchcancel',endTouch,{passive:true});
+  }
  const header=document.createElement('div');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';
  const title=document.createElement('strong');title.textContent='🔔 雷神之虎 II｜符號訊號設定';
  const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#10243b;color:#e0efff;border:1px solid #79c8ff;border-radius:6px;padding:5px 9px;cursor:pointer';b.onclick=fn;return b;};
