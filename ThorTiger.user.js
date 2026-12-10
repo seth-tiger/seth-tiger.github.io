@@ -209,9 +209,40 @@ function openSymbolReference(){
     panel.style.overscrollBehavior='contain';
     panel.style.touchAction='pan-y';
     panel.style.webkitOverflowScrolling='touch';
+    // Native CSS resize is unreliable on Android; use an independent corner handle.
     panel.style.resize='none';
     panel.style.minHeight='0';
-    const fitPanel=()=>{const h=window.visualViewport?.height||window.innerHeight;panel.style.maxHeight=Math.max(80,h-24)+'px';};
+    panel.style.minWidth='0';
+    panel.style.paddingBottom='44px';
+    const bounds=()=>({w:Math.max(80,(window.visualViewport?.width||window.innerWidth)-24),h:Math.max(80,(window.visualViewport?.height||window.innerHeight)-24)});
+    const fitPanel=()=>{const {w,h}=bounds();panel.style.maxWidth=w+'px';panel.style.maxHeight=h+'px';};
+    const resizeHandle=document.createElement('button');
+    resizeHandle.type='button';
+    resizeHandle.textContent='↘';
+    resizeHandle.title='拖曳調整視窗大小';
+    resizeHandle.setAttribute('aria-label','拖曳調整訊號設定視窗大小');
+    resizeHandle.style.cssText='position:absolute;right:3px;bottom:3px;width:36px;height:36px;display:grid;place-items:center;z-index:5;background:#10243b;color:#8bd5ff;border:1px solid #79c8ff;border-radius:8px;font:20px system-ui;touch-action:none;user-select:none;-webkit-user-select:none;cursor:nwse-resize;padding:0';
+    let resizing=null;
+    resizeHandle.addEventListener('pointerdown',e=>{
+      if(resizing||e.button!==0)return;
+      e.preventDefault();e.stopPropagation();
+      const rect=panel.getBoundingClientRect();
+      resizing={id:e.pointerId,x:e.clientX,y:e.clientY,w:rect.width,h:rect.height};
+      resizeHandle.setPointerCapture(e.pointerId);
+    });
+    resizeHandle.addEventListener('pointermove',e=>{
+      if(!resizing||e.pointerId!==resizing.id)return;
+      e.preventDefault();e.stopPropagation();
+      const {w,h}=bounds();
+      panel.style.width=Math.round(Math.max(Math.min(220,w),Math.min(w,resizing.w+e.clientX-resizing.x)))+'px';
+      panel.style.height=Math.round(Math.max(Math.min(160,h),Math.min(h,resizing.h+e.clientY-resizing.y)))+'px';
+    });
+    const stopResize=e=>{if(!resizing||e.pointerId!==resizing.id)return;e.stopPropagation();resizing=null;};
+    resizeHandle.addEventListener('pointerup',stopResize);
+    resizeHandle.addEventListener('pointercancel',stopResize);
+    resizeHandle.addEventListener('lostpointercapture',stopResize);
+    for(const type of ['touchstart','touchmove','touchend','touchcancel','click'])resizeHandle.addEventListener(type,e=>e.stopPropagation(),{passive:true});
+    shadow.append(resizeHandle);
     fitPanel();
     window.addEventListener('resize',fitPanel,{passive:true});
     window.visualViewport?.addEventListener('resize',fitPanel,{passive:true});
@@ -298,7 +329,7 @@ function openSymbolReference(){
   const change=d=>{targets[id]=Math.max(0,Math.min(30,targets[id]+d));value.textContent=String(targets[id]);persist();show();};
   controls.append(makeButton('−',()=>change(-1)),value,makeButton('＋',()=>change(1)));const current=document.createElement('div');current.textContent='目前 —';current.style.cssText='color:#a9dbff;font-size:11px;margin-top:4px';currentLabels.set(id,current);tile.append(name,current,controls);grid.append(tile);
  }
- panel.append(header,note,enableLabel,autoStopLabel,status,grid,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.append(panel);document.body.append(wrap);show();
+ panel.append(header,note,enableLabel,autoStopLabel,status,grid,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.prepend(panel);document.body.append(wrap);show();
 }
 const boardPreloaded=new Map();for(const [id,url] of Object.entries(boardIcons)){const image=new Image();image.decoding='async';image.src=url;boardPreloaded.set(id,image);if(image.decode)image.decode().catch(()=>{});}let boardKey='',boardSince=0,boardRendered='';const boardTiles=new Map();
 const boardConsentKey='thor_tiger_board_consent_v1';
@@ -607,9 +638,40 @@ function openSymbolReference(){
     panel.style.overscrollBehavior='contain';
     panel.style.touchAction='pan-y';
     panel.style.webkitOverflowScrolling='touch';
+    // Native CSS resize is unreliable on Android; use an independent corner handle.
     panel.style.resize='none';
     panel.style.minHeight='0';
-    const fitPanel=()=>{const h=window.visualViewport?.height||window.innerHeight;panel.style.maxHeight=Math.max(80,h-24)+'px';};
+    panel.style.minWidth='0';
+    panel.style.paddingBottom='44px';
+    const bounds=()=>({w:Math.max(80,(window.visualViewport?.width||window.innerWidth)-24),h:Math.max(80,(window.visualViewport?.height||window.innerHeight)-24)});
+    const fitPanel=()=>{const {w,h}=bounds();panel.style.maxWidth=w+'px';panel.style.maxHeight=h+'px';};
+    const resizeHandle=document.createElement('button');
+    resizeHandle.type='button';
+    resizeHandle.textContent='↘';
+    resizeHandle.title='拖曳調整視窗大小';
+    resizeHandle.setAttribute('aria-label','拖曳調整訊號設定視窗大小');
+    resizeHandle.style.cssText='position:absolute;right:3px;bottom:3px;width:36px;height:36px;display:grid;place-items:center;z-index:5;background:#10243b;color:#8bd5ff;border:1px solid #79c8ff;border-radius:8px;font:20px system-ui;touch-action:none;user-select:none;-webkit-user-select:none;cursor:nwse-resize;padding:0';
+    let resizing=null;
+    resizeHandle.addEventListener('pointerdown',e=>{
+      if(resizing||e.button!==0)return;
+      e.preventDefault();e.stopPropagation();
+      const rect=panel.getBoundingClientRect();
+      resizing={id:e.pointerId,x:e.clientX,y:e.clientY,w:rect.width,h:rect.height};
+      resizeHandle.setPointerCapture(e.pointerId);
+    });
+    resizeHandle.addEventListener('pointermove',e=>{
+      if(!resizing||e.pointerId!==resizing.id)return;
+      e.preventDefault();e.stopPropagation();
+      const {w,h}=bounds();
+      panel.style.width=Math.round(Math.max(Math.min(220,w),Math.min(w,resizing.w+e.clientX-resizing.x)))+'px';
+      panel.style.height=Math.round(Math.max(Math.min(160,h),Math.min(h,resizing.h+e.clientY-resizing.y)))+'px';
+    });
+    const stopResize=e=>{if(!resizing||e.pointerId!==resizing.id)return;e.stopPropagation();resizing=null;};
+    resizeHandle.addEventListener('pointerup',stopResize);
+    resizeHandle.addEventListener('pointercancel',stopResize);
+    resizeHandle.addEventListener('lostpointercapture',stopResize);
+    for(const type of ['touchstart','touchmove','touchend','touchcancel','click'])resizeHandle.addEventListener(type,e=>e.stopPropagation(),{passive:true});
+    shadow.append(resizeHandle);
     fitPanel();
     window.addEventListener('resize',fitPanel,{passive:true});
     window.visualViewport?.addEventListener('resize',fitPanel,{passive:true});
@@ -720,7 +782,7 @@ function openSymbolReference(){
   const change=d=>{targets[id]=Math.max(0,Math.min(30,targets[id]+d));value.textContent=String(targets[id]);persist();show();};
   controls.append(makeButton('−',()=>change(-1)),value,makeButton('＋',()=>change(1)));const current=document.createElement('div');current.textContent='目前 —';current.style.cssText='color:#a9dbff;font-size:11px;margin-top:4px';currentLabels.set(id,current);tile.append(name,current,controls);grid.append(tile);
  }
- panel.append(header,note,enableLabel,autoStopLabel,status,grid,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.append(panel);document.body.append(wrap);show();
+ panel.append(header,note,enableLabel,autoStopLabel,status,grid,makeButton('重置全部條件',()=>{for(const [id,label] of labels){targets[id]=0;label.textContent='0';}persist();show();}));shadow.prepend(panel);document.body.append(wrap);show();
 }
 const boardPreloaded=new Map();for(const [id,url] of Object.entries(boardIcons)){const image=new Image();image.decoding='async';image.src=url;boardPreloaded.set(id,image);if(image.decode)image.decode().catch(()=>{});}let boardKey='',boardSince=0,boardRendered='';const boardTiles=new Map();
 const boardConsentKey='thor_tiger_ii_board_consent_v2';
