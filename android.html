@@ -23,5 +23,5 @@
 <footer>© 2026 THOR TIGER</footer>
 </main>
 <script>
-(async()=>{const link=document.getElementById('download'),state=document.getElementById('state'),url=new URL('./ThorTiger.apk',location.href);try{const res=await fetch(url,{method:'HEAD',cache:'no-cache'});const type=res.headers.get('content-type')||'';if(!res.ok||/text\/html/i.test(type))throw Error('unavailable');link.href=url.href;link.setAttribute('download','ThorTiger.apk');link.removeAttribute('aria-disabled');state.textContent='Android 安裝檔已提供下載。';}catch{state.textContent='安裝檔尚未發布或暫時無法連線。';}})();
+(async()=>{const link=document.getElementById('download'),state=document.getElementById('state'),url=new URL('./app-release.apk',location.href);try{const res=await fetch(url,{method:'HEAD',cache:'no-cache'});const type=res.headers.get('content-type')||'';if(!res.ok||/text\/html/i.test(type))throw Error('unavailable');link.href=url.href;link.setAttribute('download','ThorTiger.apk');link.removeAttribute('aria-disabled');state.textContent='Android 安裝檔已提供下載。';}catch{state.textContent='安裝檔尚未發布或暫時無法連線。';}})();
 </script></body></html>
