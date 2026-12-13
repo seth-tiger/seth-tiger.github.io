@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.9.1
+// @version      0.9.2
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -168,13 +168,18 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.9.1');
+    badge = el('div', null, '🔍 劇透已載入 v0.9.2');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
     badge.onclick = function () {
+      if (!host || !host.isConnected) { host = null; els = {}; }
       ensurePanel();
-      if (host) host.style.display = host.style.display === 'none' ? 'block' : 'none';
+      if (host) {
+        if (!host.isConnected && document.body) document.body.append(host);
+        host.style.display = host.style.display === 'none' ? 'block' : 'none';
+        if (host.style.display === 'block') showView(view || 'main');
+      }
     };
     document.body.append(badge);
   }
@@ -429,7 +434,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.2｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
@@ -501,7 +506,11 @@
   // 遊戲若重建畫面把工具清掉，自動補回來
   setInterval(function () {
     if (!document.body) return;
-    ensurePanel();
+    if (host && !host.isConnected) { host = null; els = {}; }
+    try { ensurePanel(); } catch (e) {
+      host = null; els = {};
+      if (badge) badge.textContent = '🔍 劇透錯誤：' + e.message;
+    }
     ensureBadge();
     if (host && !host.isConnected) document.body.append(host);
     if (badge && !badge.isConnected) document.body.append(badge);
