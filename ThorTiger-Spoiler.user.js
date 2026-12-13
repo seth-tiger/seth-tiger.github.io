@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.4.0
+// @version      1.5.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -150,10 +150,11 @@
 
   function showView(name) {
     view = name;
-    ['main', 'data', 'board', 'result', 'signal'].forEach(function (key) {
+    ['main', 'data', 'board', 'result', 'signal', 'room'].forEach(function (key) {
       if (els[key]) els[key].hidden = key !== name;
     });
     if (name === 'signal') renderSignal();
+    if (name === 'room') renderRoom();
     render();
   }
 
@@ -217,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.4');
+    badge = el('div', null, '🔍 劇透已載入 v1.5');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -250,7 +251,8 @@
     main.append(els.miniDelta);
     var tools = el('div', 'tt-tools');
     [['data', '📋', '數據'], ['board', '🎯', '盤面'],
-     ['result', '🔍', '劇透'], ['home', '🏠', '首頁']].forEach(function (tool) {
+     ['result', '🔍', '劇透'], ['room', '🏆', '房號'],
+     ['home', '🏠', '首頁']].forEach(function (tool) {
       var btn = el('button', 'tt-btn');
       btn.innerHTML = '<b>' + tool[1] + '</b>' + tool[2];
       btn.onclick = function () {
@@ -442,6 +444,28 @@
     signalPanel.append(signalGrip);
     els.signal = signalPanel;
 
+    // 房號分析（固定面板，不受縮放影響）
+    var roomPanel = el('section', 'tt-panel');
+    roomPanel.style.width = 'min(94vw, 440px)';
+    roomPanel.style.position = 'fixed';
+    roomPanel.style.right = '10px';
+    roomPanel.style.top = '10px';
+    roomPanel.style.zIndex = '2147483647';
+    roomPanel.style.maxHeight = 'calc(100dvh - 24px)';
+    roomPanel.style.overflowY = 'scroll';
+    roomPanel.style.overscrollBehavior = 'contain';
+    roomPanel.style.touchAction = 'pan-y';
+    roomPanel.hidden = true;
+    var roomBack = topline('×', function () { showView('main'); });
+    roomPanel.append(roomBack);
+    var roomTitle = el('div', null, '🏆 雷神之虎｜房號分析');
+    roomTitle.style.cssText = 'font-size:17px;font-weight:900;color:#7ee2ff;margin:6px 0';
+    roomPanel.append(roomTitle);
+    els.roomBody = el('div', null, '等待選房資料…請停在選房畫面');
+    els.roomBody.style.cssText = 'font-size:14px;line-height:1.6';
+    roomPanel.append(els.roomBody);
+    els.room = roomPanel;
+
     // 劇透（270px）
     var resultPanel = el('section', 'tt-panel');
     resultPanel.style.width = '270px';
@@ -462,6 +486,7 @@
 
     host.append(main, dataPanel, boardPanel, resultPanel);
     document.body.append(signalPanel);
+    document.body.append(roomPanel);
     document.body.append(host);
     applyScale();
     render();
@@ -695,6 +720,47 @@
     }
   }
 
+  var roomData = null;
+  var roomPrev = null;
+  try { roomPrev = JSON.parse(localStorage.getItem('thor-room-prev') || 'null'); } catch (e) {}
+  var roomSavedAt = 0;
+
+  function renderRoom() {
+    if (!els.roomBody) return;
+    if (!roomData) {
+      els.roomBody.textContent = '等待選房資料…請停在選房畫面';
+      return;
+    }
+    var rows = Object.keys(roomData).map(function (id) {
+      var m = roomData[id] || {};
+      var pct = m.Bet > 0 ? m.Win / m.Bet * 100 : 0;
+      var prev = roomPrev && roomPrev[id];
+      var delta = prev ? pct - prev : null;
+      return { id: id, pct: pct, bet: m.Bet || 0, win: m.Win || 0,
+        occupied: !!m.Occupied, live: !!m.Anchor, delta: delta };
+    }).sort(function (a, b) { return b.pct - a.pct; });
+    var top = rows.filter(function (r) { return r.pct > 100; }).slice(0, 3);
+    var html = '<div style="background:#0a2438;border:1px solid #ffd75e;border-radius:12px;' +
+      'padding:8px 10px;margin-bottom:8px">⭐ 推薦關注：' +
+      (top.length ? top.map(function (r) {
+        return '<b style="color:#ffd75e">' + r.id + ' 號 ' + r.pct.toFixed(1) + '%</b>';
+      }).join('、') : '目前沒有超過 100% 的房號') +
+      '<br><small style="color:#b9d4eb">百分比＝該台累計贏分÷下注，過去紀錄不代表下一局</small></div>';
+    html += rows.map(function (r, i) {
+      var arrow = r.delta === null ? '' : r.delta > 0.05
+        ? ' <span style="color:#7ee2a0">▲' + r.delta.toFixed(1) + '</span>'
+        : r.delta < -0.05 ? ' <span style="color:#ff9d9d">▼' + Math.abs(r.delta).toFixed(1) + '</span>' : '';
+      return '<div style="display:flex;justify-content:space-between;gap:6px;' +
+        'padding:6px 8px;border-bottom:1px solid #1d4a6b">' +
+        '<span>' + (i + 1) + '. <b style="font-size:16px">' + r.id + ' 號</b>' +
+        (r.live ? ' <span style="color:#ff9d9d">Live</span>' : '') +
+        (r.occupied ? '' : ' <span style="color:#7ee2a0">空台</span>') + '</span>' +
+        '<span><b style="color:' + (r.pct >= 100 ? '#7ee2a0' : '#dff3ff') + '">' +
+        r.pct.toFixed(2) + '%</b>' + arrow + '</span></div>';
+    }).join('');
+    els.roomBody.innerHTML = html;
+  }
+
   // 一進遊戲就抓餘額（登入回傳裡的 Balance），不用等轉一次
   function captureBalance(obj, depth) {
     if (!obj || typeof obj !== 'object' || depth > 4) return false;
@@ -717,6 +783,21 @@
   function handleData(data) {
     if (!enabled || !data) return;
     if (session.initial === null && !('TotalWin' in data)) captureBalance(data, 0);
+    if (data.MachineState && typeof data.MachineState === 'object') {
+      roomData = data.MachineState;
+      var now = Date.now();
+      if (now - roomSavedAt > 60000) {
+        roomSavedAt = now;
+        var snap = {};
+        Object.keys(roomData).forEach(function (id) {
+          var m = roomData[id] || {};
+          if (m.Bet > 0) snap[id] = m.Win / m.Bet * 100;
+        });
+        try { localStorage.setItem('thor-room-prev', JSON.stringify(snap)); } catch (e) {}
+      }
+      ensurePanel();
+      if (view === 'room') renderRoom();
+    }
     if (('TotalWin' in data) && Array.isArray(data.Turns)) {
       if (data.BetID && data.BetID === lastBetID) return;
       lastBetID = data.BetID || null;
@@ -732,7 +813,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.4｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.5｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
