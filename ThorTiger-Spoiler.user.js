@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.1
+// @version      1.3.2
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.1');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.2');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -369,7 +369,11 @@
     var signalPanel = el('section', 'tt-panel');
     signalPanel.style.width = '280px';
     signalPanel.style.maxHeight = 'calc(100dvh - 24px)';
-    signalPanel.style.overflowY = 'auto';
+    signalPanel.style.overflowY = 'scroll';
+    signalPanel.style.overscrollBehavior = 'contain';
+    signalPanel.style.touchAction = 'pan-y';
+    signalPanel.style.scrollbarWidth = 'thin';
+    signalPanel.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
     signalPanel.hidden = true;
     var signalLine = el('div', 'tt-topline');
     signalLine.append(el('strong', null, '🔔 雷神之虎｜符號訊號設定'));
@@ -440,7 +444,7 @@
       var key = s[0];
       var target = signalTargets[key] || 0;
       var current = signalCounts[key] || 0;
-      var hit = target > 0 && current >= target;
+      var hit = target > 0 && current === target;
       return '<div style="background:#0a2438;border:1px solid ' + (hit ? '#7ee2a0' : '#2b6ea8') +
         ';border-radius:12px;padding:8px">' +
         '<div style="display:flex;align-items:center;gap:6px">' + signalIcon(key) +
@@ -469,7 +473,7 @@
     var active = SIGNAL_SYMBOLS.filter(function (s) { return (signalTargets[s[0]] || 0) > 0; });
     if (!active.length) { status.textContent = '尚未設定條件'; return; }
     status.textContent = '監控中：' + active.map(function (s) {
-      return s[1] + ' ≥ ' + signalTargets[s[0]] + ' 顆';
+      return s[1] + ' = ' + signalTargets[s[0]] + ' 顆';
     }).join('、');
   }
 
@@ -479,7 +483,7 @@
     var remind = els.signal.querySelector('#tt-signal-remind').checked;
     var autoStop = els.signal.querySelector('#tt-signal-stop').checked;
     var hits = SIGNAL_SYMBOLS.filter(function (s) {
-      return (signalTargets[s[0]] || 0) > 0 && (signalCounts[s[0]] || 0) >= signalTargets[s[0]];
+      return (signalTargets[s[0]] || 0) > 0 && (signalCounts[s[0]] || 0) === signalTargets[s[0]];
     });
     if (!hits.length) { updateSignalStatus(); return; }
     var names = hits.map(function (s) { return s[1] + ' ' + signalCounts[s[0]] + ' 顆'; }).join('、');
@@ -664,7 +668,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.2｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
