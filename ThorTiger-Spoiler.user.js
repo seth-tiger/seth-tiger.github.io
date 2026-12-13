@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.2.1
+// @version      1.3.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -53,6 +53,16 @@
   var view = 'main';
   var bannerOn = false;
   var stopSentFor = null;
+  var signalTargets = {};
+  var signalCounts = {};
+  var signalStopFor = null;
+  var SIGNAL_SYMBOLS = [
+    ['10', 'SCATTER'], ['11', '特殊SCATTER'], ['12', '男賽特'], ['13', '女賽特'],
+    ['1', '眼睛'], ['2', '蛇'], ['3', '弓箭'], ['4', '彎刀'],
+    ['5', '黃寶石'], ['6', '紅寶石'], ['7', '紫寶石'], ['8', '藍寶石'], ['9', '綠寶石'],
+    ['ball_1', '綠色倍數球'], ['ball_2', '藍色倍數球'],
+    ['ball_3', '紫色倍數球'], ['ball_4', '紅色倍數球']
+  ];
   var banner = null;
   var els = {};
   var session = { initial: null, current: null, spins: 0, freeCount: 0 };
@@ -140,9 +150,10 @@
 
   function showView(name) {
     view = name;
-    ['main', 'data', 'board', 'result'].forEach(function (key) {
+    ['main', 'data', 'board', 'result', 'signal'].forEach(function (key) {
       if (els[key]) els[key].hidden = key !== name;
     });
+    if (name === 'signal') renderSignal();
     render();
   }
 
@@ -197,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.2.1');
+    badge = el('div', null, '🔍 劇透已載入 v1.3');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -334,6 +345,10 @@
       '<input id="tt-board-pause" type="checkbox">達任一門檻停止自動轉動</label>' +
       '<div id="tt-board-pause-status" style="font-size:10px;color:#a9dbff;margin-top:4px">尚未啟用</div>';
     boardPanel.append(meter);
+    var signalBtn = el('button', 'tt-btn', '🔔 符號訊號設定');
+    signalBtn.style.cssText += ';width:100%;margin:2px 0 8px';
+    signalBtn.onclick = function () { showView('signal'); };
+    boardPanel.append(signalBtn);
     els.boardGrid = el('div');
     boardPanel.append(els.boardGrid);
     addGrip(boardPanel);
@@ -349,6 +364,37 @@
       }
       status.textContent = e.target.checked ? '監控中｜任一門檻達標自動停止' : '尚未啟用';
     };
+
+    // 符號訊號設定（280px）
+    var signalPanel = el('section', 'tt-panel');
+    signalPanel.style.width = '280px';
+    signalPanel.style.maxHeight = 'calc(100dvh - 24px)';
+    signalPanel.style.overflowY = 'auto';
+    signalPanel.hidden = true;
+    var signalLine = el('div', 'tt-topline');
+    signalLine.append(el('strong', null, '🔔 雷神之虎｜符號訊號設定'));
+    var signalBack = el('button', 'tt-btn', '×');
+    signalBack.onclick = function () { showView('board'); };
+    signalLine.append(signalBack);
+    signalPanel.append(signalLine);
+    var warn = el('div', null, '建議不要使用加速模式效果更好');
+    warn.style.cssText = 'border:1px solid #d4af37;color:#ffd75e;border-radius:8px;' +
+      'padding:7px;text-align:center;font-size:11px;margin:8px 0';
+    signalPanel.append(warn);
+    var signalOpts = el('div');
+    signalOpts.innerHTML =
+      '<label style="display:block;font-size:12px;margin:4px 0">' +
+      '<input id="tt-signal-remind" type="checkbox" checked> 顯示達標提醒</label>' +
+      '<label style="display:block;font-size:12px;margin:4px 0">' +
+      '<input id="tt-signal-stop" type="checkbox"> 達標時自動停止轉動</label>' +
+      '<div id="tt-signal-status" style="border:1px solid #345778;border-radius:8px;' +
+      'padding:7px;text-align:center;font-size:11px;color:#a9dbff;margin:8px 0">尚未設定條件</div>';
+    signalPanel.append(signalOpts);
+    els.signalList = el('div');
+    els.signalList.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:7px';
+    signalPanel.append(els.signalList);
+    addGrip(signalPanel);
+    els.signal = signalPanel;
 
     // 劇透（270px）
     var resultPanel = el('section', 'tt-panel');
@@ -368,7 +414,7 @@
     addGrip(resultPanel);
     els.result = resultPanel;
 
-    host.append(main, dataPanel, boardPanel, resultPanel);
+    host.append(main, dataPanel, boardPanel, signalPanel, resultPanel);
     document.body.append(host);
     applyScale();
     render();
@@ -377,6 +423,81 @@
   function changeValue() {
     return (session.initial !== null && session.current !== null)
       ? session.current - session.initial : null;
+  }
+
+  function signalIcon(key) {
+    var xy = null;
+    if (key.indexOf('ball_') === 0) xy = BALL_ATLAS[14][key.split('_')[1]];
+    else xy = ATLAS_3045[key];
+    if (!xy) return '<span style="font-size:22px">🎰</span>';
+    return '<div style="width:34px;height:34px;background-image:url(' + ATLAS_URL + ');' +
+      'background-size:386.7px 386.7px;background-position:-' + ((xy[0] + 10) * 0.1889) +
+      'px -' + ((xy[1] + 10) * 0.1889) + 'px;background-repeat:no-repeat"></div>';
+  }
+
+  function renderSignal() {
+    if (!els.signalList) return;
+    els.signalList.innerHTML = SIGNAL_SYMBOLS.map(function (s) {
+      var key = s[0];
+      var target = signalTargets[key] || 0;
+      var current = signalCounts[key] || 0;
+      var hit = target > 0 && current >= target;
+      return '<div style="background:#0a2438;border:1px solid ' + (hit ? '#7ee2a0' : '#2b6ea8') +
+        ';border-radius:12px;padding:8px">' +
+        '<div style="display:flex;align-items:center;gap:6px">' + signalIcon(key) +
+        '<b style="font-size:12px">' + s[1] + '</b></div>' +
+        '<div style="font-size:11px;color:#a9dbff;margin:4px 0">目前 ' + current + ' 顆</div>' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+        '<button class="tt-btn" data-signal="' + key + '" data-delta="-1" style="flex:1">−</button>' +
+        '<b style="min-width:20px;text-align:center">' + target + '</b>' +
+        '<button class="tt-btn" data-signal="' + key + '" data-delta="1" style="flex:1">+</button>' +
+        '</div></div>';
+    }).join('');
+    els.signalList.querySelectorAll('[data-signal]').forEach(function (btn) {
+      btn.onclick = function () {
+        var key = btn.dataset.signal;
+        var next = (signalTargets[key] || 0) + Number(btn.dataset.delta);
+        signalTargets[key] = Math.max(0, Math.min(30, next));
+        renderSignal();
+        updateSignalStatus();
+      };
+    });
+  }
+
+  function updateSignalStatus() {
+    if (!els.signal) return;
+    var status = els.signal.querySelector('#tt-signal-status');
+    var active = SIGNAL_SYMBOLS.filter(function (s) { return (signalTargets[s[0]] || 0) > 0; });
+    if (!active.length) { status.textContent = '尚未設定條件'; return; }
+    status.textContent = '監控中：' + active.map(function (s) {
+      return s[1] + ' ≥ ' + signalTargets[s[0]] + ' 顆';
+    }).join('、');
+  }
+
+  function checkSignal(data) {
+    renderSignal();
+    if (!els.signal) return;
+    var remind = els.signal.querySelector('#tt-signal-remind').checked;
+    var autoStop = els.signal.querySelector('#tt-signal-stop').checked;
+    var hits = SIGNAL_SYMBOLS.filter(function (s) {
+      return (signalTargets[s[0]] || 0) > 0 && (signalCounts[s[0]] || 0) >= signalTargets[s[0]];
+    });
+    if (!hits.length) { updateSignalStatus(); return; }
+    var names = hits.map(function (s) { return s[1] + ' ' + signalCounts[s[0]] + ' 顆'; }).join('、');
+    var status = els.signal.querySelector('#tt-signal-status');
+    status.textContent = '✅ 達標：' + names;
+    if (remind) {
+      ensureBanner();
+      if (banner) {
+        banner.innerHTML = '<div style="color:#7ee2a0;font-weight:900;font-size:18px">🔔 符號達標</div>' +
+          '<div style="font-size:14px">' + names + '</div>';
+        banner.style.display = 'block';
+      }
+    }
+    if (autoStop && signalStopFor !== data.BetID) {
+      signalStopFor = data.BetID;
+      setTimeout(clickStopAuto, 800);
+    }
   }
 
   function render() {
@@ -422,6 +543,16 @@
       });
       var sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
       // 與 RSG 版相同公式：pairs = Σ n(n-1)，分數 50–100
+      signalCounts = {};
+      Object.keys(counts).forEach(function (k) {
+        var parts = String(k).split('_');
+        if ((parts[0] === '14' || parts[0] === '15') && parts[1]) {
+          signalCounts['ball_' + parts[1]] = (signalCounts['ball_' + parts[1]] || 0) + counts[k];
+        } else {
+          signalCounts[parts[0]] = (signalCounts[parts[0]] || 0) + counts[k];
+        }
+      });
+      checkSignal(data);
       var pairs = sorted.reduce(function (sum, id) { return sum + counts[id] * (counts[id] - 1); }, 0);
       var score = Math.max(50, Math.min(100, Math.round(50 + 50 * (pairs - 36) / 134)));
       var cascade = Math.max(0, turns.length - 1);
@@ -534,7 +665,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.2.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
