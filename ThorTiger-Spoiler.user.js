@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.7.0
+// @version      0.8.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -32,6 +32,8 @@
   var lastBetID = null;
   var lastData = null;
   var view = 'main';
+  var bannerOn = false;
+  var banner = null;
   var els = {};
   var session = { initial: null, current: null, spins: 0, freeCount: 0 };
   var limitGain = null;
@@ -124,9 +126,37 @@
     render();
   }
 
+  function ensureBanner() {
+    if (banner || !document.body) return;
+    banner = el('div');
+    banner.style.cssText = 'position:fixed;top:36px;left:50%;transform:translateX(-50%);' +
+      'z-index:2147483646;background:rgba(20,16,8,.92);border:1.5px solid #d4af37;' +
+      'border-radius:14px;padding:8px 26px;text-align:center;color:#fff;' +
+      'font:14px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55);display:none;' +
+      'pointer-events:none;white-space:nowrap';
+    document.body.append(banner);
+  }
+
+  function renderBanner() {
+    ensureBanner();
+    if (!banner) return;
+    if (!bannerOn) { banner.style.display = 'none'; return; }
+    var amount = lastData ? fmt(lastData.TotalWin) : '等待轉動';
+    var extra = '';
+    if (lastData && lastData.Feature && lastData.Feature.FreeSpinRound) {
+      extra = '<div style="font-size:13px;color:#7ee2a0">🎰 進免費遊戲 ' +
+        fmt(lastData.Feature.FreeSpinRound) + ' 局</div>';
+    } else if (lastData && lastData.Multiple) {
+      extra = '<div style="font-size:13px;color:#a9dbff">總倍率 ' + fmt(lastData.Multiple) + 'x</div>';
+    }
+    banner.innerHTML = '<div style="color:#ffb3c7;font-weight:700">📢 下輪開獎結果</div>' +
+      '<div style="color:#ffd75e;font-size:26px;font-weight:900;line-height:1.2">' + amount + '</div>' + extra;
+    banner.style.display = 'block';
+  }
+
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.7');
+    badge = el('div', null, '🔍 劇透已載入 v0.8');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -159,6 +189,13 @@
       btn.innerHTML = '<b>' + tool[1] + '</b>' + tool[2];
       btn.onclick = function () {
         if (tool[0] === 'home') { location.href = 'https://seth-tiger.github.io/'; return; }
+        if (tool[0] === 'result') {
+          bannerOn = !bannerOn;
+          btn.style.borderColor = bannerOn ? '#ffd75e' : '#79c8ff';
+          btn.style.background = bannerOn ? '#1a4a7a' : '#071522';
+          renderBanner();
+          return;
+        }
         showView(tool[0]);
       };
       tools.append(btn);
@@ -354,11 +391,12 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.7｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.8｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
       render();
+      renderBanner();
     }
   }
 
