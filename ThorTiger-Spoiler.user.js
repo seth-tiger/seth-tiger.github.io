@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.1
+// @version      1.6.2
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.1');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.2');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -810,13 +810,9 @@
         (r.occupied ? '' : ' <span style="color:#7ee2a0">空台</span>') + '</span>' +
         '<span><b style="color:' + (r.score >= 75 ? '#7ee2a0' : '#dff3ff') +
         ';font-size:19px">' + r.score + '%</b>' + arrow +
-        ' <button class="tt-btn" data-enter="' + r.id +
-        '" style="padding:4px 10px;font-size:14px">進房</button></span></div>';
+        '</span></div>';
     }).join('');
     els.roomBody.innerHTML = html;
-    els.roomBody.querySelectorAll('[data-enter]').forEach(function (btn) {
-      btn.onclick = function () { enterRoom(btn.dataset.enter); };
-    });
   }
 
   // 一進遊戲就抓餘額（登入回傳裡的 Balance），不用等轉一次
@@ -871,7 +867,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.2｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
