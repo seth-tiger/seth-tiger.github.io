@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.9.5
+// @version      1.0.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -168,7 +168,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.9.5');
+    badge = el('div', null, '🔍 劇透已載入 v1.0');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -285,10 +285,41 @@
     boardPanel.append(els.boardGame);
     els.boardState = el('div', 'tt-summary', '等待轉動盤面');
     boardPanel.append(els.boardState);
+    var meter = el('div');
+    meter.style.cssText = 'border:1px solid #345778;background:#142b43;border-radius:10px;padding:10px;margin:9px 0;text-align:center';
+    meter.innerHTML =
+      '<strong id="tt-board-index">盤面分析 —</strong>' +
+      '<progress id="tt-board-bar" max="100" value="0" style="width:100%;accent-color:#69baff;height:12px"></progress>' +
+      '<strong id="tt-board-cascade" style="display:block;margin-top:6px">本輪連消估計 —</strong>' +
+      '<div id="tt-board-coverage" style="font-size:10px;margin-top:3px">辨識進度 0 / 30</div>' +
+      '<div style="display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:6px;flex-wrap:wrap">' +
+      '<label style="display:flex;align-items:center;gap:3px;font-size:10px;white-space:nowrap">連消門檻 ' +
+      '<select id="tt-cascade-limit" style="background:#10233e;color:#e0efff;border:1px solid #79c8ff;border-radius:5px;max-width:64px;font-size:10px">' +
+      '<option value="0" selected>不設定</option><option value="1">1次</option><option value="2">2次</option>' +
+      '<option value="3">3次</option><option value="4">4次</option><option value="5">5次</option></select></label>' +
+      '<label style="display:flex;align-items:center;gap:3px;font-size:10px;white-space:nowrap">指數門檻 ' +
+      '<select id="tt-index-limit" style="background:#10233e;color:#e0efff;border:1px solid #79c8ff;border-radius:5px;max-width:64px;font-size:10px">' +
+      '<option value="0" selected>不設定</option><option value="60">60%</option><option value="70">70%</option>' +
+      '<option value="80">80%</option><option value="90">90%</option><option value="100">100%</option></select></label></div>' +
+      '<label style="display:flex;align-items:center;gap:5px;font-size:11px;margin-top:6px;text-align:left">' +
+      '<input id="tt-board-pause" type="checkbox">達任一門檻停止自動轉動</label>' +
+      '<div id="tt-board-pause-status" style="font-size:10px;color:#a9dbff;margin-top:4px">尚未啟用</div>';
+    boardPanel.append(meter);
     els.boardGrid = el('div');
     boardPanel.append(els.boardGrid);
     addGrip(boardPanel);
     els.board = boardPanel;
+    boardPanel.querySelector('#tt-board-pause').onchange = function (e) {
+      var status = boardPanel.querySelector('#tt-board-pause-status');
+      var cl = Number(boardPanel.querySelector('#tt-cascade-limit').value);
+      var il = Number(boardPanel.querySelector('#tt-index-limit').value);
+      if (e.target.checked && !cl && !il) {
+        e.target.checked = false;
+        status.textContent = '請先設定至少一項門檻';
+        return;
+      }
+      status.textContent = e.target.checked ? '監控中｜任一門檻達標提醒' : '尚未啟用';
+    };
 
     // 劇透（270px）
     var resultPanel = el('section', 'tt-panel');
@@ -352,8 +383,10 @@
       var counts = {};
       symbols.flat().forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
       var sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
-      var maxCount = counts[sorted[0]] || 0;
-      var signal = Math.min(100, Math.round(maxCount / 10 * 100));
+      // 與 RSG 版相同公式：pairs = Σ n(n-1)，分數 50–100
+      var pairs = sorted.reduce(function (sum, id) { return sum + counts[id] * (counts[id] - 1); }, 0);
+      var score = Math.max(50, Math.min(100, Math.round(50 + 50 * (pairs - 36) / 134)));
+      var cascade = Math.max(0, turns.length - 1);
       els.boardState.innerHTML = '<span style="color:#7ee2a0">● 已完成盤面偵測｜' +
         (is3045 ? '戰神賽特2' : 'RG 電子') + '</span>';
       var tiles = sorted.map(function (id) {
@@ -366,22 +399,26 @@
         } else {
           icon = '<div style="font-size:30px;line-height:52px">🎰</div>';
         }
-        var name = is3045 && SHORT_NAMES_3045[id] ? SHORT_NAMES_3045[id] : '符號 ' + id;
         return '<div style="background:#0a2438;border:1px solid #2b6ea8;border-radius:12px;' +
           'padding:9px 3px;text-align:center">' + icon +
-          '<div style="font-size:12px;margin-top:4px">' + name + '</div>' +
           '<b style="color:#7ee2ff;font-size:20px">×' + counts[id] + '</b></div>';
       }).join('');
       els.boardGrid.innerHTML =
-        '<div style="border:1.5px solid #79c8ff;border-radius:12px;padding:10px;margin:8px 0;background:#0a2438">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<b style="color:#a9dbff">📡 盤面訊號 ' + signal + '%</b>' +
-        '<span>' + (Number(data.TotalWin || 0) > 0 ? '條件達標' : '未達標') + '</span></div>' +
-        '<div style="height:8px;background:#333;border-radius:4px;margin-top:8px">' +
-        '<div style="height:8px;width:' + signal + '%;background:#79c8ff;border-radius:4px"></div></div>' +
-        '<div style="font-size:10px;color:#a9dbff;margin-top:5px">依最終盤面最高符號數量計算｜連鎖 ' +
-        turns.length + ' 段</div></div>' +
         '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">' + tiles + '</div>';
+      var q = function (id) { return els.board.querySelector(id); };
+      q('#tt-board-index').textContent = '盤面分析 ' + score + ' 分';
+      q('#tt-board-bar').value = score;
+      q('#tt-board-cascade').textContent = '本輪連消估計 ' + cascade + ' 次';
+      q('#tt-board-coverage').textContent = '已辨識 ' + symbols.flat().length + ' / 30 格';
+      var pauseBox = q('#tt-board-pause');
+      if (pauseBox.checked) {
+        var cl2 = Number(q('#tt-cascade-limit').value);
+        var il2 = Number(q('#tt-index-limit').value);
+        var hit = (cl2 > 0 && cascade >= cl2) ? '連消' : (il2 > 0 && score >= il2) ? '指數' : null;
+        q('#tt-board-pause-status').textContent = hit
+          ? '⚠️ ' + hit + '達標｜請停止自動轉動'
+          : '監控中｜任一門檻達標提醒';
+      }
     } else {
       els.boardState.textContent = '等待轉動盤面';
       els.boardGrid.innerHTML = '';
@@ -438,7 +475,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.5｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.0｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
