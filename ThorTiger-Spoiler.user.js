@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.1.0
+// @version      1.2.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -52,6 +52,7 @@
   var lastData = null;
   var view = 'main';
   var bannerOn = false;
+  var stopSentFor = null;
   var banner = null;
   var els = {};
   var session = { initial: null, current: null, spins: 0, freeCount: 0 };
@@ -145,6 +146,29 @@
     render();
   }
 
+  // 點遊戲畫面的「停止自動」按鈕（設計座標 950,1595／1080x1920，查自遊戲程式）
+  function clickStopAuto() {
+    var canvas = document.querySelector('canvas');
+    if (!canvas) return false;
+    var rect = canvas.getBoundingClientRect();
+    var scale = Math.min(rect.width / 1080, rect.height / 1920);
+    var x = rect.left + (rect.width - 1080 * scale) / 2 + 950 * scale;
+    var y = rect.top + (rect.height - 1920 * scale) / 2 + 1595 * scale;
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (type) {
+      var ev;
+      try {
+        ev = new PointerEvent(type, {
+          bubbles: true, cancelable: true, clientX: x, clientY: y,
+          pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0
+        });
+      } catch (e) {
+        ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+      }
+      canvas.dispatchEvent(ev);
+    });
+    return true;
+  }
+
   function ensureBanner() {
     if (banner || !document.body) return;
     banner = el('div');
@@ -173,7 +197,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.1');
+    badge = el('div', null, '🔍 劇透已載入 v1.2');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -323,7 +347,7 @@
         status.textContent = '請先設定至少一項門檻';
         return;
       }
-      status.textContent = e.target.checked ? '監控中｜任一門檻達標提醒' : '尚未啟用';
+      status.textContent = e.target.checked ? '監控中｜任一門檻達標自動停止' : '尚未啟用';
     };
 
     // 劇透（270px）
@@ -432,9 +456,18 @@
         var cl2 = Number(q('#tt-cascade-limit').value);
         var il2 = Number(q('#tt-index-limit').value);
         var hit = (cl2 > 0 && cascade >= cl2) ? '連消' : (il2 > 0 && score >= il2) ? '指數' : null;
-        q('#tt-board-pause-status').textContent = hit
-          ? '⚠️ ' + hit + '達標｜請停止自動轉動'
-          : '監控中｜任一門檻達標提醒';
+        if (hit && stopSentFor !== data.BetID) {
+          stopSentFor = data.BetID;
+          pauseBox.checked = false;
+          q('#tt-board-pause-status').textContent = '⚠️ ' + hit + '達標｜正在停止自動轉動';
+          setTimeout(function () {
+            var ok = clickStopAuto();
+            var st = els.board && els.board.querySelector('#tt-board-pause-status');
+            if (st) st.textContent = ok ? '✅ ' + hit + '達標｜已停止自動轉動' : '⚠️ 找不到遊戲畫面，請手動停止';
+          }, 800);
+        } else if (!hit) {
+          q('#tt-board-pause-status').textContent = '監控中｜任一門檻達標自動停止';
+        }
       }
     } else {
       els.boardState.textContent = '等待轉動盤面';
@@ -492,7 +525,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.2｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
