@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.5.0
+// @version      0.6.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -34,6 +34,9 @@
   var lastBetID = null;
   var lastData = null;
   var currentTab = 'result';
+  var session = { initial: null, current: null, spins: 0, freeCount: 0, totalBet: 0, totalWin: 0 };
+  var limitGain = null;
+  var limitLoss = null;
   var els = {};
 
   function el(tag, css, text) {
@@ -49,7 +52,7 @@
       'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgba(8,24,47,.85);' +
       'color:#a9dbff;border:1px solid #3979b8;border-radius:8px;padding:2px 8px;' +
       'font:11px system-ui,sans-serif;cursor:pointer',
-      '🔍 劇透已載入 v0.5');
+      '🔍 劇透已載入 v0.6');
     badge.title = '點我打開劇透面板';
     badge.onclick = function () {
       ensurePanel();
@@ -147,10 +150,11 @@
     });
 
     var data = lastData;
-    if (!data) {
+    if (!data && currentTab !== 'data') {
       els.content.innerHTML = '按下轉動後<br>這裡會提早顯示結果';
       return;
     }
+    if (!data) data = {};
 
     if (currentTab === 'board') {
       var turns = data.Turns;
@@ -172,14 +176,41 @@
     }
 
     if (currentTab === 'data') {
-      var lines = [
-        '本局下注：' + fmt(data.TotalBet),
-        '本局贏分：' + fmt(data.TotalWin),
-        '總倍率：' + (data.Multiple ? fmt(data.Multiple) + 'x' : '—'),
-        '連鎖段數：' + (Array.isArray(data.Turns) ? data.Turns.length : '—') + ' 段'
-      ];
-      if (data.Balance !== undefined) lines.push('餘額：' + fmt(data.Balance));
-      els.content.innerHTML = lines.join('<br>');
+      var change = (session.initial !== null && session.current !== null)
+        ? session.current - session.initial : null;
+      var box = function (label, value) {
+        return '<div style="background:#102b4b;border:1px solid #3979b8;border-radius:8px;padding:5px 2px">' +
+          '<div style="font-size:10px;color:#a9dbff">' + label + '</div>' +
+          '<b style="font-size:14px">' + value + '</b></div>';
+      };
+      els.content.innerHTML =
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' +
+        box('初始紀錄點數', session.initial === null ? '—' : fmt(session.initial)) +
+        box('目前點數', session.current === null ? '—' : fmt(session.current)) +
+        box('點數變化', change === null ? '0.00' : fmt(change)) +
+        box('本局倍率', data.Multiple ? fmt(data.Multiple) + 'x' : '—') +
+        box('本房免費次數', session.freeCount) +
+        box('本次完成轉數', session.spins) +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px">' +
+        '<span>本局贏分：' + fmt(data.TotalWin) + '</span>' +
+        '<span>下注：' + fmt(data.TotalBet) + '</span></div>' +
+        '<div style="font-size:11px;color:#a9dbff;text-align:left;margin-top:4px">' +
+        '數據來自伺服器回傳；重新進入遊戲可開始新紀錄。</div>' +
+        '<button id="thor-spoiler-limit" style="width:100%;margin-top:8px;background:linear-gradient(180deg,#7ec3ff,#3d8bdb);' +
+        'color:#06233f;border:none;border-radius:10px;padding:9px;font-size:14px;font-weight:700;cursor:pointer">' +
+        '🛡️ 止盈 / 止損</button>';
+      var limitBtn = document.getElementById('thor-spoiler-limit');
+      if (limitBtn) {
+        limitBtn.onclick = function () {
+          var gain = prompt('止盈：點數變化達到多少提醒？（留空不設定）', limitGain || '');
+          var loss = prompt('止損：點數變化虧損達到多少提醒？（留空不設定）', limitLoss || '');
+          limitGain = gain && isFinite(Number(gain)) ? Number(gain) : null;
+          limitLoss = loss && isFinite(Number(loss)) ? Number(loss) : null;
+          els.status.textContent = '🛡️ 止盈 ' + (limitGain === null ? '未設定' : '+' + fmt(limitGain)) +
+            '｜止損 ' + (limitLoss === null ? '未設定' : '-' + fmt(limitLoss));
+        };
+      }
       return;
     }
 
@@ -213,14 +244,37 @@
     panel.style.display = 'block';
   }
 
+  function checkLimits() {
+    if (session.initial === null || session.current === null) return;
+    var change = session.current - session.initial;
+    if (limitGain !== null && change >= limitGain) {
+      els.status.textContent = '🛡️ 已達止盈 +' + fmt(change);
+      limitGain = null;
+    } else if (limitLoss !== null && change <= -limitLoss) {
+      els.status.textContent = '🛡️ 已達止損 ' + fmt(change);
+      limitLoss = null;
+    }
+  }
+
   function handleData(data) {
     if (!enabled || !data) return;
     if (('TotalWin' in data) && Array.isArray(data.Turns)) {
       if (data.BetID && data.BetID === lastBetID) return;
       lastBetID = data.BetID || null;
+      session.spins++;
+      session.totalBet += Number(data.TotalBet || 0);
+      session.totalWin += Number(data.TotalWin || 0);
+      if (data.Feature && data.Feature.FreeSpinRound) session.freeCount++;
+      if (data.Balance !== undefined) {
+        session.current = Number(data.Balance);
+        if (session.initial === null) {
+          session.initial = session.current - (Number(data.TotalWin || 0) - Number(data.TotalBet || 0));
+        }
+      }
+      checkLimits();
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.5｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.6｜訊息 ' + msgCount;
       showResult(data);
     }
   }
