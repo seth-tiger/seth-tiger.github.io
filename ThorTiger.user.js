@@ -865,3 +865,5 @@ const boardTimer=setInterval(refreshBoard,100);window.addEventListener('pagehide
 const timer=setInterval(refreshVisible,200);document.addEventListener('visibilitychange',refreshVisible);window.addEventListener('pagehide',()=>{clearInterval(timer);clearSpinBindings();},{once:true});refreshVisible();return;
 })();
 
+
+// Windows updater verification: 2026-12-13 (comment only; no behavior change).
