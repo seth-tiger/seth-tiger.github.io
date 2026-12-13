@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.3
+// @version      1.6.4
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.3');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.4');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -252,7 +252,7 @@
     var tools = el('div', 'tt-tools');
     [['data', '📋', '數據'], ['board', '🎯', '盤面'],
      ['result', '🔍', '劇透'], ['room', '🏆', '房號'],
-     ['home', '🏠', '首頁']].forEach(function (tool) {
+     ['home', '🏠', '首頁'], ['signal', '🔔', '訊號']].forEach(function (tool) {
       var btn = el('button', 'tt-btn');
       btn.innerHTML = '<b>' + tool[1] + '</b>' + tool[2];
       btn.onclick = function () {
@@ -356,10 +356,6 @@
       '<input id="tt-board-pause" type="checkbox">達任一門檻停止自動轉動</label>' +
       '<div id="tt-board-pause-status" style="font-size:10px;color:#a9dbff;margin-top:4px">尚未啟用</div>';
     boardPanel.append(meter);
-    var signalBtn = el('button', 'tt-btn', '🔔 符號訊號設定');
-    signalBtn.style.cssText += ';width:100%;margin:2px 0 8px';
-    signalBtn.onclick = function () { showView('signal'); };
-    boardPanel.append(signalBtn);
     els.boardGrid = el('div');
     boardPanel.append(els.boardGrid);
     addGrip(boardPanel);
@@ -867,7 +863,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.3｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.4｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
