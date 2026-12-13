@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.6.0
+// @version      0.7.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -18,8 +18,6 @@
   'use strict';
 
   var LOGO_URL = 'https://seth-tiger.github.io/a7c3056f-89d1-4007-ae09-2f6d51c40548.webp';
-
-  // game=3045 符號名稱（其他遊戲只顯示代碼）
   var SYMBOL_NAMES_3045 = {
     1: '荷魯斯之眼', 2: '眼鏡蛇', 3: '弓箭', 4: '彎刀',
     5: '黃橙寶石', 6: '紅寶石', 7: '紫寶石', 8: '藍菱寶石', 9: '綠菱寶石',
@@ -28,112 +26,49 @@
   };
 
   var enabled = true;
-  var panel = null;
+  var host = null;
   var badge = null;
   var msgCount = 0;
   var lastBetID = null;
   var lastData = null;
-  var currentTab = 'result';
-  var session = { initial: null, current: null, spins: 0, freeCount: 0, totalBet: 0, totalWin: 0 };
+  var view = 'main';
+  var els = {};
+  var session = { initial: null, current: null, spins: 0, freeCount: 0 };
   var limitGain = null;
   var limitLoss = null;
-  var els = {};
+  var scale = 1;
+  try {
+    var saved = parseFloat(localStorage.getItem('thor-spoiler-scale'));
+    if (isFinite(saved) && saved >= 0.6 && saved <= 2) scale = saved;
+  } catch (e) {}
 
-  function el(tag, css, text) {
+  var CSS = [
+    '.tt-panel{background:#071522ed;border:1px solid #79c8ff;border-radius:16px;padding:7px;',
+    'box-shadow:0 0 9px #329cff44;font:12px system-ui;color:#e0efff;position:relative;padding-bottom:24px}',
+    '.tt-topline{display:flex;align-items:center;justify-content:space-between;gap:4px}',
+    '.tt-topline img{width:96px;height:30px;object-fit:contain}',
+    '.tt-summary{font-size:10px;color:#a9dbff;margin:5px 0}',
+    '.tt-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px}',
+    '.tt-tools button{min-height:56px;font-size:10px;font-weight:700}',
+    '.tt-tools b{display:block;font-size:19px;margin-bottom:3px}',
+    '.tt-btn{color:#e0efff;border:1px solid #79c8ff;border-radius:9px;background:#071522;padding:6px;cursor:pointer}',
+    '.tt-data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;',
+    'border:1px solid #345778;border-radius:10px;padding:5px;margin:8px 0}',
+    '.tt-data-grid div{background:#19314a;border-radius:8px;padding:7px 5px;min-height:48px}',
+    '.tt-data-grid span{display:block;font-size:10px;color:#b9d4eb}',
+    '.tt-data-grid strong{display:block;font-size:16px;margin-top:4px}',
+    '.tt-limit{width:100%;background:linear-gradient(#a7e0ff,#4389d5);color:#071522;',
+    'font-size:15px;font-weight:900;padding:10px;border:none;border-radius:9px;cursor:pointer}',
+    '.tt-grip{position:absolute;left:2px;bottom:0;width:22px;height:22px;color:#79c8ff;',
+    'cursor:nwse-resize;touch-action:none;user-select:none;font:18px system-ui}',
+    '[hidden]{display:none!important}'
+  ].join('');
+
+  function el(tag, cls, text) {
     var node = document.createElement(tag);
-    if (css) node.style.cssText = css;
+    if (cls) node.className = cls;
     if (text) node.textContent = text;
     return node;
-  }
-
-  function ensureBadge() {
-    if (badge || !document.body) return;
-    badge = el('div',
-      'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgba(8,24,47,.85);' +
-      'color:#a9dbff;border:1px solid #3979b8;border-radius:8px;padding:2px 8px;' +
-      'font:11px system-ui,sans-serif;cursor:pointer',
-      '🔍 劇透已載入 v0.6');
-    badge.title = '點我打開劇透面板';
-    badge.onclick = function () {
-      ensurePanel();
-      if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-    };
-    document.body.append(badge);
-  }
-
-  function ensurePanel() {
-    if (panel || !document.body) return;
-
-    panel = el('div',
-      'position:fixed;top:10px;right:10px;z-index:2147483647;' +
-      'width:230px;max-width:62vw;background:linear-gradient(160deg,#0d2a4d,#07182f);' +
-      'border:2px solid #79c8ff;border-radius:18px;padding:12px;color:#e0efff;' +
-      'font:14px/1.6 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);display:block');
-
-    // 標頭：LOGO + 關閉
-    var header = el('div', 'display:flex;align-items:center;justify-content:space-between');
-    var logo = document.createElement('img');
-    logo.src = LOGO_URL;
-    logo.alt = '雷神之虎';
-    logo.style.cssText = 'height:36px;max-width:150px;object-fit:contain';
-    var close = el('button',
-      'background:transparent;color:#e0efff;border:1.5px solid #79c8ff;border-radius:10px;' +
-      'width:36px;height:36px;font-size:16px;cursor:pointer', '✕');
-    close.onclick = function () { panel.style.display = 'none'; };
-    header.append(logo, close);
-
-    // 狀態列
-    els.status = el('div',
-      'text-align:center;color:#a9dbff;font-size:13px;margin:4px 0 10px',
-      '● 點數變化 0.00');
-
-    // 工具格子 2x2
-    var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:10px');
-    var tabs = [
-      ['data', '📋', '數據'],
-      ['board', '🎯', '盤面'],
-      ['result', '🔍', '劇透'],
-      ['home', '🏠', '首頁']
-    ];
-    els.tabButtons = {};
-    tabs.forEach(function (tab) {
-      var btn = el('button',
-        'background:#102b4b;color:#e0efff;border:1.5px solid #79c8ff;border-radius:14px;' +
-        'padding:12px 0 10px;font-size:15px;cursor:pointer;line-height:1.5');
-      btn.innerHTML = '<span style="font-size:22px">' + tab[1] + '</span><br>' + tab[2];
-      btn.onclick = function () {
-        if (tab[0] === 'home') {
-          location.href = 'https://seth-tiger.github.io/';
-          return;
-        }
-        currentTab = tab[0];
-        els.content.style.display = 'block';
-        render();
-      };
-      els.tabButtons[tab[0]] = btn;
-      grid.append(btn);
-    });
-
-    // 內容區
-    els.content = el('div',
-      'margin-top:12px;background:rgba(16,43,75,.65);border:1px solid #3979b8;' +
-      'border-radius:12px;padding:10px;text-align:center;min-height:64px;display:none');
-
-    // 底部開關
-    var bar = el('div', 'margin-top:10px;text-align:center');
-    var toggle = el('button',
-      'background:#102b4b;color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
-      'padding:4px 14px;cursor:pointer', '關閉劇透');
-    toggle.onclick = function () {
-      enabled = !enabled;
-      toggle.textContent = enabled ? '關閉劇透' : '開啟劇透';
-      if (!enabled) panel.style.display = 'none';
-    };
-    bar.append(toggle);
-
-    panel.append(header, els.status, grid, els.content, bar);
-    document.body.append(panel);
-    render();
   }
 
   function fmt(n) {
@@ -142,116 +77,262 @@
     return isFinite(num) ? num.toLocaleString('en-US') : String(n);
   }
 
-  function render() {
-    if (!panel) return;
-    Object.keys(els.tabButtons).forEach(function (key) {
-      els.tabButtons[key].style.background = key === currentTab ? '#1a4a7a' : '#102b4b';
-      els.tabButtons[key].style.borderColor = key === currentTab ? '#ffd75e' : '#79c8ff';
-    });
-
-    var data = lastData;
-    if (!data && currentTab !== 'data') {
-      els.content.innerHTML = '按下轉動後<br>這裡會提早顯示結果';
-      return;
-    }
-    if (!data) data = {};
-
-    if (currentTab === 'board') {
-      var turns = data.Turns;
-      var symbols = Array.isArray(turns) && turns.length
-        ? turns[turns.length - 1].Symbols : null;
-      if (Array.isArray(symbols) && symbols.length) {
-        var is3045 = /[?&]game=3045\b/.test(location.href);
-        els.content.innerHTML = '<b style="color:#ffd75e">最終盤面</b><br>' +
-          '<span style="font-size:12px">' + symbols.map(function (row) {
-            if (!Array.isArray(row)) return fmt(row);
-            return row.map(function (id) {
-              return is3045 && SYMBOL_NAMES_3045[id] ? SYMBOL_NAMES_3045[id] : id;
-            }).join('｜');
-          }).join('<br>') + '</span>';
-      } else {
-        els.content.innerHTML = '尚無盤面資料';
-      }
-      return;
-    }
-
-    if (currentTab === 'data') {
-      var change = (session.initial !== null && session.current !== null)
-        ? session.current - session.initial : null;
-      var box = function (label, value) {
-        return '<div style="background:#102b4b;border:1px solid #3979b8;border-radius:8px;padding:5px 2px">' +
-          '<div style="font-size:10px;color:#a9dbff">' + label + '</div>' +
-          '<b style="font-size:14px">' + value + '</b></div>';
-      };
-      els.content.innerHTML =
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' +
-        box('初始紀錄點數', session.initial === null ? '—' : fmt(session.initial)) +
-        box('目前點數', session.current === null ? '—' : fmt(session.current)) +
-        box('點數變化', change === null ? '0.00' : fmt(change)) +
-        box('本局倍率', data.Multiple ? fmt(data.Multiple) + 'x' : '—') +
-        box('本房免費次數', session.freeCount) +
-        box('本次完成轉數', session.spins) +
-        '</div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px">' +
-        '<span>本局贏分：' + fmt(data.TotalWin) + '</span>' +
-        '<span>下注：' + fmt(data.TotalBet) + '</span></div>' +
-        '<div style="font-size:11px;color:#a9dbff;text-align:left;margin-top:4px">' +
-        '數據來自伺服器回傳；重新進入遊戲可開始新紀錄。</div>' +
-        '<button id="thor-spoiler-limit" style="width:100%;margin-top:8px;background:linear-gradient(180deg,#7ec3ff,#3d8bdb);' +
-        'color:#06233f;border:none;border-radius:10px;padding:9px;font-size:14px;font-weight:700;cursor:pointer">' +
-        '🛡️ 止盈 / 止損</button>';
-      var limitBtn = document.getElementById('thor-spoiler-limit');
-      if (limitBtn) {
-        limitBtn.onclick = function () {
-          var gain = prompt('止盈：點數變化達到多少提醒？（留空不設定）', limitGain || '');
-          var loss = prompt('止損：點數變化虧損達到多少提醒？（留空不設定）', limitLoss || '');
-          limitGain = gain && isFinite(Number(gain)) ? Number(gain) : null;
-          limitLoss = loss && isFinite(Number(loss)) ? Number(loss) : null;
-          els.status.textContent = '🛡️ 止盈 ' + (limitGain === null ? '未設定' : '+' + fmt(limitGain)) +
-            '｜止損 ' + (limitLoss === null ? '未設定' : '-' + fmt(limitLoss));
-        };
-      }
-      return;
-    }
-
-    // result
-    var totalWin = Number(data.TotalWin || 0);
-    var html = totalWin > 0
-      ? '本局贏分<br><b style="color:#ffd75e;font-size:26px">' + fmt(data.TotalWin) + '</b>'
-      : '本局贏分<br><b style="font-size:26px">0</b><br>（沒中）';
-    if (data.Multiple) html += '<br>總倍率 <b>' + fmt(data.Multiple) + 'x</b>';
-
-    var feature = data.Feature || {};
-    var freeSpin = data.FreeSpin || {};
-    if (feature.FreeSpinRound) {
-      html += '<br>🎰 進免費遊戲 <b>' + fmt(feature.FreeSpinRound) + ' 局</b>';
-    } else if (freeSpin.RestFreeSpin) {
-      html += '<br>免費遊戲剩餘 <b>' + fmt(freeSpin.RestFreeSpin) + ' 局</b>' +
-        (freeSpin.CumulativeWin ? '<br>累計贏分 ' + fmt(freeSpin.CumulativeWin) : '');
-    }
-    els.content.innerHTML = html;
+  function applyScale() {
+    if (host) host.style.transform = 'scale(' + scale + ')';
   }
 
-  function showResult(data) {
-    lastData = data;
-    ensurePanel();
-    if (!panel || !enabled) return;
-    var diff = Number(data.TotalWin || 0) - Number(data.TotalBet || 0);
-    els.status.textContent = '● 點數變化 ' + (diff >= 0 ? '+' : '') + fmt(diff);
-    els.status.style.color = diff >= 0 ? '#7ee2a0' : '#ff9d9d';
-    els.content.style.display = 'block';
+  function addGrip(panel) {
+    var grip = el('div', 'tt-grip', '↙');
+    var drag = null;
+    grip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      drag = { x: e.clientX, y: e.clientY, scale: scale };
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      scale = Math.max(0.6, Math.min(2,
+        Math.round((drag.scale + ((drag.x - e.clientX) + (e.clientY - drag.y)) / 420) * 20) / 20));
+      applyScale();
+    });
+    function finish() {
+      if (!drag) return;
+      drag = null;
+      try { localStorage.setItem('thor-spoiler-scale', String(scale)); } catch (e) {}
+    }
+    grip.addEventListener('pointerup', finish);
+    grip.addEventListener('pointercancel', finish);
+    panel.append(grip);
+  }
+
+  function topline(backLabel, onBack) {
+    var line = el('div', 'tt-topline');
+    var img = document.createElement('img');
+    img.src = LOGO_URL;
+    img.alt = '雷神之虎';
+    var btn = el('button', 'tt-btn', backLabel);
+    btn.onclick = onBack;
+    line.append(img, btn);
+    return line;
+  }
+
+  function showView(name) {
+    view = name;
+    ['main', 'data', 'board', 'result'].forEach(function (key) {
+      if (els[key]) els[key].hidden = key !== name;
+    });
     render();
-    panel.style.display = 'block';
+  }
+
+  function ensureBadge() {
+    if (badge || !document.body) return;
+    badge = el('div', null, '🔍 劇透已載入 v0.7');
+    badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
+      'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
+      'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
+    badge.onclick = function () {
+      ensurePanel();
+      if (host) host.style.display = host.style.display === 'none' ? 'block' : 'none';
+    };
+    document.body.append(badge);
+  }
+
+  function ensurePanel() {
+    if (host || !document.body) return;
+
+    host = el('div');
+    host.style.cssText = 'position:fixed;right:10px;top:10px;z-index:2147483647;transform-origin:top right';
+    var style = el('style');
+    style.textContent = CSS;
+    host.append(style);
+
+    // 主工具格子（138px，跟 RSG 一樣）
+    var main = el('section', 'tt-panel');
+    main.style.width = '138px';
+    main.append(topline('×', function () { host.style.display = 'none'; }));
+    els.miniDelta = el('div', 'tt-summary', '● 點數變化 —');
+    main.append(els.miniDelta);
+    var tools = el('div', 'tt-tools');
+    [['data', '📋', '數據'], ['board', '🎯', '盤面'],
+     ['result', '🔍', '劇透'], ['home', '🏠', '首頁']].forEach(function (tool) {
+      var btn = el('button', 'tt-btn');
+      btn.innerHTML = '<b>' + tool[1] + '</b>' + tool[2];
+      btn.onclick = function () {
+        if (tool[0] === 'home') { location.href = 'https://seth-tiger.github.io/'; return; }
+        showView(tool[0]);
+      };
+      tools.append(btn);
+    });
+    main.append(tools);
+    addGrip(main);
+    els.main = main;
+
+    // 數據（270px，取代主格子，跟 RSG dataPanel 一樣）
+    var dataPanel = el('section', 'tt-panel');
+    dataPanel.style.width = '270px';
+    dataPanel.hidden = true;
+    var dataLine = topline('−', function () { showView('main'); });
+    dataLine.querySelector('img').style.width = '125px';
+    dataLine.querySelector('img').style.height = '38px';
+    dataPanel.append(dataLine);
+    els.readState = el('div', 'tt-summary', '● 等待轉動數據');
+    dataPanel.append(els.readState);
+    els.dataGrid = el('div', 'tt-data-grid');
+    dataPanel.append(els.dataGrid);
+    els.winBet = el('div');
+    els.winBet.style.cssText = 'display:flex;justify-content:space-between;gap:4px;margin:6px 0;font-size:11px';
+    dataPanel.append(els.winBet);
+    var note = el('small', null, '數據來自伺服器回傳。轉點會影響點數差額；重新進入遊戲可開始新紀錄。');
+    note.style.cssText = 'display:block;margin:5px 0;color:#b9d4eb';
+    dataPanel.append(note);
+    var limitBtn = el('button', 'tt-limit', '🛡️ 止盈／止損');
+    dataPanel.append(limitBtn);
+    var limitForm = el('section');
+    limitForm.hidden = true;
+    limitForm.innerHTML =
+      '<label style="display:block;margin:5px 0">止盈點數' +
+      '<input id="tt-gain" type="number" min="0" style="width:100%;background:#08182f;color:white;' +
+      'border:1px solid #508fcf;border-radius:5px;padding:6px;margin:4px 0"></label>' +
+      '<label style="display:block;margin:5px 0">止損點數' +
+      '<input id="tt-loss" type="number" min="0" style="width:100%;background:#08182f;color:white;' +
+      'border:1px solid #508fcf;border-radius:5px;padding:6px;margin:4px 0"></label>';
+    var limitCheck = el('button', 'tt-btn', '啟用監控');
+    limitCheck.style.width = '100%';
+    els.limitStatus = el('p');
+    limitForm.append(limitCheck, els.limitStatus);
+    dataPanel.append(limitForm);
+    limitBtn.onclick = function () { limitForm.hidden = !limitForm.hidden; };
+    limitCheck.onclick = function () {
+      var gain = document.getElementById('tt-gain').value;
+      var loss = document.getElementById('tt-loss').value;
+      limitGain = gain && isFinite(Number(gain)) ? Number(gain) : null;
+      limitLoss = loss && isFinite(Number(loss)) ? Number(loss) : null;
+      els.limitStatus.textContent = '監控中：止盈 ' +
+        (limitGain === null ? '未設定' : '+' + fmt(limitGain)) +
+        '｜止損 ' + (limitLoss === null ? '未設定' : '-' + fmt(limitLoss));
+    };
+    addGrip(dataPanel);
+    els.data = dataPanel;
+
+    // 盤面（280px）
+    var boardPanel = el('section', 'tt-panel');
+    boardPanel.style.width = '280px';
+    boardPanel.hidden = true;
+    var boardLine = el('div', 'tt-topline');
+    boardLine.append(el('strong', null, '✦ 雷神之虎 盤面監測'));
+    var boardBack = el('button', 'tt-btn', '−');
+    boardBack.onclick = function () { showView('main'); };
+    boardLine.append(boardBack);
+    boardPanel.append(boardLine);
+    els.boardGame = el('div', null, '🎮 遊戲類別｜—');
+    els.boardGame.style.cssText = 'margin:10px 0;border:1px solid #79c8ff;border-radius:10px;' +
+      'padding:10px;font-weight:700;color:#a9dbff';
+    boardPanel.append(els.boardGame);
+    els.boardState = el('div', 'tt-summary', '等待轉動盤面');
+    boardPanel.append(els.boardState);
+    els.boardGrid = el('div');
+    boardPanel.append(els.boardGrid);
+    addGrip(boardPanel);
+    els.board = boardPanel;
+
+    // 劇透（270px）
+    var resultPanel = el('section', 'tt-panel');
+    resultPanel.style.width = '270px';
+    resultPanel.hidden = true;
+    resultPanel.append(topline('−', function () { showView('main'); }));
+    els.resultBody = el('div');
+    els.resultBody.style.cssText = 'text-align:center;margin-top:8px';
+    resultPanel.append(els.resultBody);
+    var toggle = el('button', 'tt-btn', '關閉劇透');
+    toggle.style.cssText += ';width:100%;margin-top:10px';
+    toggle.onclick = function () {
+      enabled = !enabled;
+      toggle.textContent = enabled ? '關閉劇透' : '開啟劇透';
+    };
+    resultPanel.append(toggle);
+    addGrip(resultPanel);
+    els.result = resultPanel;
+
+    host.append(main, dataPanel, boardPanel, resultPanel);
+    document.body.append(host);
+    applyScale();
+    render();
+  }
+
+  function changeValue() {
+    return (session.initial !== null && session.current !== null)
+      ? session.current - session.initial : null;
+  }
+
+  function render() {
+    if (!host) return;
+    var data = lastData || {};
+    var change = changeValue();
+    els.miniDelta.textContent = '● 點數變化 ' + (change === null ? '—' : fmt(change));
+
+    // 數據
+    els.readState.textContent = lastData ? '● 伺服器數據已更新' : '● 等待轉動數據';
+    var box = function (label, value) {
+      return '<div><span>' + label + '</span><strong>' + value + '</strong></div>';
+    };
+    els.dataGrid.innerHTML =
+      box('初始紀錄點數', session.initial === null ? '—' : fmt(session.initial)) +
+      box('目前點數', session.current === null ? '—' : fmt(session.current)) +
+      box('點數變化', change === null ? '—' : fmt(change)) +
+      box('即時戰果', lastData ? fmt(data.TotalWin) : '—') +
+      box('本房免遊次數', session.freeCount) +
+      box('本次完成轉數', session.spins);
+    els.winBet.innerHTML = '<span>本局贏分：<b>' + fmt(data.TotalWin) + '</b></span>' +
+      '<span>下注：<b>' + fmt(data.TotalBet) + '</b></span>';
+
+    // 盤面
+    var is3045 = /[?&]game=3045\b/.test(location.href);
+    els.boardGame.textContent = '🎮 遊戲類別｜' + (is3045 ? '戰神賽特2－覺醒之力' : 'RG 電子');
+    var turns = data.Turns;
+    var symbols = Array.isArray(turns) && turns.length ? turns[turns.length - 1].Symbols : null;
+    if (Array.isArray(symbols) && symbols.length) {
+      els.boardState.textContent = '最終盤面｜連鎖 ' + turns.length + ' 段';
+      els.boardGrid.innerHTML = '<div style="font-size:12px;text-align:center;line-height:2">' +
+        symbols.map(function (row) {
+          if (!Array.isArray(row)) return fmt(row);
+          return row.map(function (id) {
+            return is3045 && SYMBOL_NAMES_3045[id] ? SYMBOL_NAMES_3045[id] : id;
+          }).join('｜');
+        }).join('<br>') + '</div>';
+    } else {
+      els.boardState.textContent = '等待轉動盤面';
+      els.boardGrid.innerHTML = '';
+    }
+
+    // 劇透
+    if (!lastData) {
+      els.resultBody.innerHTML = '按下轉動後<br>這裡會提早顯示結果';
+    } else {
+      var totalWin = Number(data.TotalWin || 0);
+      var html = totalWin > 0
+        ? '本局贏分<br><b style="color:#ffd75e;font-size:28px">' + fmt(data.TotalWin) + '</b>'
+        : '本局贏分<br><b style="font-size:28px">0</b><br>（沒中）';
+      if (data.Multiple) html += '<br>總倍率 <b>' + fmt(data.Multiple) + 'x</b>';
+      var feature = data.Feature || {};
+      var freeSpin = data.FreeSpin || {};
+      if (feature.FreeSpinRound) {
+        html += '<br>🎰 進免費遊戲 <b>' + fmt(feature.FreeSpinRound) + ' 局</b>';
+      } else if (freeSpin.RestFreeSpin) {
+        html += '<br>免費遊戲剩餘 <b>' + fmt(freeSpin.RestFreeSpin) + ' 局</b>' +
+          (freeSpin.CumulativeWin ? '<br>累計贏分 ' + fmt(freeSpin.CumulativeWin) : '');
+      }
+      els.resultBody.innerHTML = html;
+    }
   }
 
   function checkLimits() {
-    if (session.initial === null || session.current === null) return;
-    var change = session.current - session.initial;
+    var change = changeValue();
+    if (change === null) return;
     if (limitGain !== null && change >= limitGain) {
-      els.status.textContent = '🛡️ 已達止盈 +' + fmt(change);
+      els.limitStatus.textContent = '🛡️ 已達止盈 +' + fmt(change);
       limitGain = null;
     } else if (limitLoss !== null && change <= -limitLoss) {
-      els.status.textContent = '🛡️ 已達止損 ' + fmt(change);
+      els.limitStatus.textContent = '🛡️ 已達止損 ' + fmt(change);
       limitLoss = null;
     }
   }
@@ -261,21 +342,23 @@
     if (('TotalWin' in data) && Array.isArray(data.Turns)) {
       if (data.BetID && data.BetID === lastBetID) return;
       lastBetID = data.BetID || null;
+      lastData = data;
       session.spins++;
-      session.totalBet += Number(data.TotalBet || 0);
-      session.totalWin += Number(data.TotalWin || 0);
       if (data.Feature && data.Feature.FreeSpinRound) session.freeCount++;
       if (data.Balance !== undefined) {
         session.current = Number(data.Balance);
         if (session.initial === null) {
-          session.initial = session.current - (Number(data.TotalWin || 0) - Number(data.TotalBet || 0));
+          session.initial = session.current -
+            (Number(data.TotalWin || 0) - Number(data.TotalBet || 0));
         }
       }
-      checkLimits();
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.6｜訊息 ' + msgCount;
-      showResult(data);
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.7｜訊息 ' + msgCount;
+      ensurePanel();
+      if (host) host.style.display = 'block';
+      checkLimits();
+      render();
     }
   }
 
@@ -283,9 +366,7 @@
     if (!enabled) return;
     if (typeof event.data !== 'string') {
       var blob = event.data instanceof Blob ? event.data : new Blob([event.data]);
-      blob.text().then(function (text) {
-        handleMessage({ data: text });
-      }).catch(function () {});
+      blob.text().then(function (text) { handleMessage({ data: text }); }).catch(function () {});
       return;
     }
     var msg;
@@ -297,8 +378,6 @@
   var OriginalWebSocket = pageWindow.WebSocket;
   if (OriginalWebSocket && !pageWindow.__thorTigerSpoilerHooked) {
     pageWindow.__thorTigerSpoilerHooked = true;
-
-    // 備援 1：攔截 onmessage 設定
     try {
       var desc = Object.getOwnPropertyDescriptor(OriginalWebSocket.prototype, 'onmessage');
       if (desc && desc.set && desc.configurable) {
@@ -315,7 +394,6 @@
         });
       }
     } catch (e) {}
-
     var HookedWebSocket = function (url, protocols) {
       var ws = protocols !== undefined
         ? new OriginalWebSocket(url, protocols)
@@ -330,16 +408,13 @@
     pageWindow.WebSocket = HookedWebSocket;
   }
 
-  // 備援 2：攔截遊戲自己的 JSON.parse，結果一解析就先看到
   try {
     var pageJSON = pageWindow.JSON;
     if (pageJSON && !pageJSON.__thorTigerSpoilerHooked) {
       var originalParse = pageJSON.parse;
       var hookedParse = function (text) {
         var result = originalParse.apply(this, arguments);
-        try {
-          handleData((result && (result.Data || result.data)) || result);
-        } catch (e) {}
+        try { handleData((result && (result.Data || result.data)) || result); } catch (e) {}
         return result;
       };
       hookedParse.__thorTigerSpoilerHooked = true;
