@@ -390,7 +390,7 @@
     var signalLine = el('div', 'tt-topline');
     signalLine.append(el('strong', null, '🔔 雷神之虎｜符號訊號設定'));
     var signalBack = el('button', 'tt-btn', '×');
-    signalBack.onclick = function () { showView('board'); };
+    signalBack.onclick = function () { showView('main'); };
     signalLine.append(signalBack);
     signalPanel.append(signalLine);
     var warn = el('div', null, '建議不要使用加速模式效果更好');
