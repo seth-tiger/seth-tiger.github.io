@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜RSG 訊息診斷（測試）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.2.0
+// @version      0.3.0
 // @description  診斷 RSG 遊戲回傳訊息格式，判斷能否做遊戲劇透。只讀取、不修改。
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
@@ -89,6 +89,24 @@
   HookedWS.CLOSING = OrigWS.CLOSING;
   HookedWS.CLOSED = OrigWS.CLOSED;
   W.WebSocket = HookedWS;
+
+  // 攔截解密後的 JSON（如果遊戲解密後有 JSON.parse）
+  var origParse = W.JSON.parse;
+  W.JSON.parse = function (text) {
+    var result = origParse.apply(this, arguments);
+    try {
+      if (typeof text === 'string' && text.length > 80 && result && typeof result === 'object') {
+        count++;
+        ensurePanel();
+        if (panel) {
+          panel.textContent = 'RSG 診斷｜訊息 ' + count + '｜JSON.parse 長度 ' + text.length +
+            '\n欄位: ' + Object.keys(result).join(', ') +
+            '\n預覽: ' + text.replace(/[A-Za-z0-9+/=_-]{32,}/g, '<長字串已遮>').slice(0, 700);
+        }
+      }
+    } catch (e) {}
+    return result;
+  };
 
   setInterval(ensurePanel, 1000);
   if (document.readyState === 'loading') {
