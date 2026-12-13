@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.8
+// @version      1.3.9
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.8');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.9');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -686,8 +686,28 @@
     }
   }
 
+  // 一進遊戲就抓餘額（登入回傳裡的 Balance），不用等轉一次
+  function captureBalance(obj, depth) {
+    if (!obj || typeof obj !== 'object' || depth > 4) return false;
+    var keys = ['Balance', 'PlayerBalance', 'Credit', 'Money', 'Wallet'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = obj[keys[i]];
+      if (v !== undefined && v !== null && isFinite(Number(v)) && Number(v) > 0) {
+        if (session.initial === null) {
+          session.initial = Number(v);
+          session.current = Number(v);
+          ensurePanel();
+          render();
+        }
+        return true;
+      }
+    }
+    return Object.keys(obj).some(function (k) { return captureBalance(obj[k], depth + 1); });
+  }
+
   function handleData(data) {
     if (!enabled || !data) return;
+    if (session.initial === null && !('TotalWin' in data)) captureBalance(data, 0);
     if (('TotalWin' in data) && Array.isArray(data.Turns)) {
       if (data.BetID && data.BetID === lastBetID) return;
       lastBetID = data.BetID || null;
@@ -703,7 +723,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.8｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.9｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
