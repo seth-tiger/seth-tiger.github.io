@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜RSG 訊息診斷（測試）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.3.0
+// @version      0.4.0
 // @description  診斷 RSG 遊戲回傳訊息格式，判斷能否做遊戲劇透。只讀取、不修改。
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
@@ -69,10 +69,13 @@
     return String(data).slice(0, 300);
   }
 
+  var wsCount = 0;
   function show(kind, data) {
-    count++;
+    wsCount++;
     ensurePanel();
-    if (panel) panel.textContent = 'RSG 診斷｜訊息 ' + count + '｜' + kind + '\n' + preview(data);
+    if (panel && !panel.dataset.json) {
+      panel.textContent = 'RSG 診斷｜WS 訊息 ' + wsCount + '（加密）\n等待解密後 JSON…轉一局看看';
+    }
   }
 
   var OrigWS = W.WebSocket;
@@ -99,6 +102,7 @@
         count++;
         ensurePanel();
         if (panel) {
+          panel.dataset.json = '1';
           panel.textContent = 'RSG 診斷｜訊息 ' + count + '｜JSON.parse 長度 ' + text.length +
             '\n欄位: ' + Object.keys(result).join(', ') +
             '\n預覽: ' + text.replace(/[A-Za-z0-9+/=_-]{32,}/g, '<長字串已遮>').slice(0, 700);
