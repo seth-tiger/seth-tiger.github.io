@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.5.6
+// @version      1.5.7
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.5.6');
+    badge = el('div', null, '🔍 劇透已載入 v1.5.7');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -734,9 +734,10 @@
     var rows = Object.keys(roomData).map(function (id) {
       var m = roomData[id] || {};
       var pct = m.Bet > 0 ? m.Win / m.Bet * 100 : 0;
-      var prev = roomPrev && roomPrev[id];
-      var delta = prev ? pct - prev : null;
       var score = Math.max(50, Math.min(100, Math.round(50 + 50 * Math.log(Math.max(pct, 1) / 50) / Math.log(80))));
+      var prev = roomPrev && roomPrev[id];
+      var prevScore = prev ? Math.max(50, Math.min(100, Math.round(50 + 50 * Math.log(Math.max(prev, 1) / 50) / Math.log(80)))) : null;
+      var delta = prevScore !== null ? score - prevScore : null;
       return { id: id, pct: pct, score: score, bet: m.Bet || 0, win: m.Win || 0,
         occupied: !!m.Occupied, live: !!m.Anchor, delta: delta };
     }).sort(function (a, b) { return b.score - a.score || b.pct - a.pct; });
@@ -749,9 +750,9 @@
       }).join('、') : '目前沒有 75% 以上的空房') +
       '<br><small style="color:#b9d4eb">熱度指數依該台得分率換算（50%–100%），過去紀錄不代表下一局</small></div>';
     html += rows.slice(0, 10).map(function (r, i) {
-      var arrow = r.delta === null ? '' : r.delta > 0.05
-        ? ' <span style="color:#7ee2a0">▲' + r.delta.toFixed(1) + '</span>'
-        : r.delta < -0.05 ? ' <span style="color:#ff9d9d">▼' + Math.abs(r.delta).toFixed(1) + '</span>' : '';
+      var arrow = !r.delta ? '' : r.delta > 0
+        ? ' <span style="color:#7ee2a0">▲' + r.delta + '</span>'
+        : ' <span style="color:#ff9d9d">▼' + Math.abs(r.delta) + '</span>';
       return '<div style="display:flex;justify-content:space-between;gap:6px;' +
         'padding:10px 8px;border-bottom:1px solid #1d4a6b;font-size:16px">' +
         '<span>' + (i + 1) + '. <b style="font-size:19px">' + r.id + ' 號</b>' +
@@ -815,7 +816,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.6｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.7｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
