@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.3
+// @version      1.3.4
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.3');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.4');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -368,6 +368,10 @@
     // 符號訊號設定（280px）
     var signalPanel = el('section', 'tt-panel');
     signalPanel.style.width = '280px';
+    signalPanel.style.position = 'fixed';
+    signalPanel.style.right = '10px';
+    signalPanel.style.top = '10px';
+    signalPanel.style.zIndex = '2147483647';
     signalPanel.style.maxHeight = 'calc(100dvh - 24px)';
     signalPanel.style.fontSize = '12px';
     signalPanel.style.overflowY = 'scroll';
@@ -418,7 +422,8 @@
     addGrip(resultPanel);
     els.result = resultPanel;
 
-    host.append(main, dataPanel, boardPanel, signalPanel, resultPanel);
+    host.append(main, dataPanel, boardPanel, resultPanel);
+    document.body.append(signalPanel);
     document.body.append(host);
     applyScale();
     render();
@@ -669,7 +674,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.3｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.4｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
