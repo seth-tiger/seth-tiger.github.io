@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.9.3
+// @version      0.9.4
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -168,7 +168,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.9.3');
+    badge = el('div', null, '🔍 劇透已載入 v0.9.4');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -271,8 +271,6 @@
     // 盤面（280px）
     var boardPanel = el('section', 'tt-panel');
     boardPanel.style.width = '280px';
-    boardPanel.style.background = '#14101cf2';
-    boardPanel.style.borderColor = '#d4af37';
     boardPanel.hidden = true;
     var boardLine = el('div', 'tt-topline');
     els.boardTitle = el('strong', null, '✦ 雷神之虎 盤面監測');
@@ -282,8 +280,8 @@
     boardLine.append(boardBack);
     boardPanel.append(boardLine);
     els.boardGame = el('div', null, '🎮 遊戲類別｜—');
-    els.boardGame.style.cssText = 'margin:10px 0;border:1px solid #d4af37;border-radius:10px;' +
-      'padding:10px;font-weight:700;color:#ffd75e';
+    els.boardGame.style.cssText = 'margin:10px 0;border:1px solid #79c8ff;border-radius:10px;' +
+      'padding:10px;font-weight:700;color:#a9dbff';
     boardPanel.append(els.boardGame);
     els.boardState = el('div', 'tt-summary', '等待轉動盤面');
     boardPanel.append(els.boardState);
@@ -344,10 +342,10 @@
 
     // 盤面
     var is3045 = /[?&]game=3045\b/.test(location.href);
-    els.boardTitle.textContent = is3045 ? '✦ 賽特神諭 盤面監測' : '✦ 雷神之虎 盤面監測';
+    els.boardTitle.textContent = '✦ 雷神之虎 盤面監測';
     els.boardGame.textContent = '🎮 遊戲類別｜' + (is3045 ? '👁 戰神賽特2' : 'RG 電子');
-    els.boardGame.style.borderColor = '#d4af37';
-    els.boardGame.style.color = '#ffd75e';
+    els.boardGame.style.borderColor = '#79c8ff';
+    els.boardGame.style.color = '#a9dbff';
     var turns = data.Turns;
     var symbols = Array.isArray(turns) && turns.length ? turns[turns.length - 1].Symbols : null;
     if (Array.isArray(symbols) && symbols.length) {
@@ -369,18 +367,18 @@
           icon = '<div style="font-size:30px;line-height:52px">🎰</div>';
         }
         var name = is3045 && SHORT_NAMES_3045[id] ? SHORT_NAMES_3045[id] : '符號 ' + id;
-        return '<div style="background:#1d1826;border:1px solid #4a3f2a;border-radius:12px;' +
+        return '<div style="background:#0a2438;border:1px solid #2b6ea8;border-radius:12px;' +
           'padding:9px 3px;text-align:center">' + icon +
           '<div style="font-size:12px;margin-top:4px">' + name + '</div>' +
-          '<b style="color:#ffd75e;font-size:20px">×' + counts[id] + '</b></div>';
+          '<b style="color:#7ee2ff;font-size:20px">×' + counts[id] + '</b></div>';
       }).join('');
       els.boardGrid.innerHTML =
-        '<div style="border:1.5px solid #d4af37;border-radius:12px;padding:10px;margin:8px 0;background:#1d1826">' +
+        '<div style="border:1.5px solid #79c8ff;border-radius:12px;padding:10px;margin:8px 0;background:#0a2438">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
-        '<b style="color:#ffd75e">📡 盤面訊號 ' + signal + '%</b>' +
+        '<b style="color:#a9dbff">📡 盤面訊號 ' + signal + '%</b>' +
         '<span>' + (Number(data.TotalWin || 0) > 0 ? '條件達標' : '未達標') + '</span></div>' +
         '<div style="height:8px;background:#333;border-radius:4px;margin-top:8px">' +
-        '<div style="height:8px;width:' + signal + '%;background:#d4af37;border-radius:4px"></div></div>' +
+        '<div style="height:8px;width:' + signal + '%;background:#79c8ff;border-radius:4px"></div></div>' +
         '<div style="font-size:10px;color:#a9dbff;margin-top:5px">依最終盤面最高符號數量計算｜連鎖 ' +
         turns.length + ' 段</div></div>' +
         '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">' + tiles + '</div>';
@@ -440,7 +438,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.3｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.4｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
