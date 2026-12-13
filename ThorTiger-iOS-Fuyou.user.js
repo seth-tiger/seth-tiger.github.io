@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜iOS 富遊限定驗證版
 // @namespace    https://seth-tiger.github.io/ios-fuyou-test
-// @version      1.0.6
+// @version      1.0.7
 // @description  富遊來源白名單驗證版；不明來源不啟用工具。
 // @match        https://seth-tiger.github.io/rsg.html*
 // @match        https://rggo5269.com/*
@@ -16,19 +16,29 @@
 // @downloadURL  https://seth-tiger.github.io/ThorTiger-iOS-Fuyou.user.js
 // @updateURL    https://seth-tiger.github.io/ThorTiger-iOS-Fuyou.user.js
 // ==/UserScript==
-(() => {
+(async () => {
 'use strict';
 if(window.top!==window.self)return;
-const h=location.hostname;
+const h=location.hostname.toLowerCase();
 const isFuyou=host=>host==='rggo5269.com'||host.endsWith('.rggo5269.com');
-let ref='';try{ref=document.referrer?new URL(document.referrer).hostname.toLowerCase():'';}catch{}
-const sharedLobby='lobby.rsghub.io', accessKey='thor-ios-fuyou-session-v1';
-const mark=()=>{try{if(!window.name||/^thor-fuyou-launch:\d+$/.test(window.name))window.name='thor-fuyou-launch:'+Date.now();}catch{}};
-const fresh=()=>{try{const match=String(window.name||'').match(/^thor-fuyou-launch:(\d+)$/);const age=match?Date.now()-Number(match[1]):Infinity;return age>=0&&age<=600000;}catch{return false;}};
-if(isFuyou(h))mark();
+let ref='';try{if(document.referrer)ref=new URL(document.referrer).hostname.toLowerCase();}catch{}
+const sharedLobby='lobby.rsghub.io', accessKey='thor-ios-fuyou-session-v2', launchKey='thor-fuyou-launch-v2';
+const save=async v=>{try{if(typeof GM!=='undefined'&&typeof GM.setValue==='function'){await GM.setValue(launchKey,v);return true;}if(typeof GM_setValue==='function'){await GM_setValue(launchKey,v);return true;}}catch{}return false;};
+const load=async()=>{try{if(typeof GM!=='undefined'&&typeof GM.getValue==='function')return await GM.getValue(launchKey,null);if(typeof GM_getValue==='function')return await GM_getValue(launchKey,null);}catch{}return null;};
+const readFresh=async()=>{const v=await load();return v&&['portal','lobby'].includes(v.stage)&&Number.isFinite(v.at)&&Date.now()-v.at>=0&&Date.now()-v.at<=120000?v:null;};
+const mark=stage=>save({stage,at:Date.now()});
+const clear=()=>save(null);
+const showBlocked=()=>{const node=document.createElement('div');node.textContent='雷神之虎：未確認富遊來源，請由富遊入口重新進入。';node.style.cssText='position:fixed;left:12px;bottom:12px;max-width:85vw;padding:9px;background:#10233e;color:#fff;border:1px solid #79c8ff;border-radius:8px;font:12px system-ui;z-index:2147483647;pointer-events:none';document.body.appendChild(node);setTimeout(()=>node.remove(),5000);};
+if(isFuyou(h)){
+ const selected=new URL(location.href).searchParams.get('st_game');
+ if(['thor1','thor2'].includes(selected))await mark('portal');
+ document.addEventListener('click',e=>{for(const el of (e.composedPath?.()||[]).slice(0,6)){if(!(el instanceof Element))continue;const txt=String(el.getAttribute('alt')||el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,'');if(/^RSG(?:電子)?$/i.test(txt)){void mark('portal');break;}}},true);
+}
 if(h===sharedLobby){
- if(!isFuyou(ref)&&!((!ref||ref===h)&&fresh()))return;
- mark();
+ if(ref&&!isFuyou(ref)&&ref!==h){await clear();return;}
+ const pending=await readFresh();
+ if(!isFuyou(ref)&&!pending)return;
+ await mark('lobby');
 }
 if(h==='seth-tiger.github.io'&&location.pathname==='/rsg.html'||h==='rggo5269.com'||h==='lobby.rsghub.io'){
 (async () => {
@@ -127,18 +137,15 @@ return;
 }
 if(!['gameweb.rsgaming955.com','gameweb.rsgaming966.com','gameweb.rsgaming999.com'].includes(h)||location.pathname!=='/Web/SlotGame5'||!['PowerOfThor','PowerOfThor2'].includes(new URL(location.href).searchParams.get('dir')))return;
 const dir=new URL(location.href).searchParams.get('dir');
-const directlyTrusted=isFuyou(ref);
-const relayed=(!ref||ref===sharedLobby||ref===h)&&fresh();
+const otherSource=!!ref&&!isFuyou(ref)&&ref!==sharedLobby&&ref!==h;
+const pending=otherSource?null:await readFresh();
+const direct=!otherSource&&isFuyou(ref);
+const relayed=!otherSource&&!!pending&&((pending.stage==='lobby'&&(!ref||ref===sharedLobby))||(pending.stage==='portal'&&(!ref||ref===sharedLobby)));
 let reloadTrusted=false;
-try{
- const nav=performance.getEntriesByType('navigation')[0];
- reloadTrusted=nav?.type==='reload'&&(!ref||ref===h||ref===sharedLobby)&&sessionStorage.getItem(accessKey)===dir;
-}catch{}
-if(!directlyTrusted&&!relayed&&!reloadTrusted){
- try{sessionStorage.removeItem(accessKey);}catch{}
- return;
-}
-try{sessionStorage.setItem(accessKey,dir);if(/^thor-fuyou-launch:\d+$/.test(window.name))window.name='';}catch{}
+try{const nav=performance.getEntriesByType('navigation')[0];const prior=JSON.parse(sessionStorage.getItem(accessKey)||'null');reloadTrusted=!otherSource&&nav?.type==='reload'&&prior?.dir===dir&&Date.now()-prior.at>=0&&Date.now()-prior.at<=7200000;}catch{}
+if(!direct&&!relayed&&!reloadTrusted){await clear();try{sessionStorage.removeItem(accessKey);}catch{}showBlocked();return;}
+if(!reloadTrusted)await clear();
+try{sessionStorage.setItem(accessKey,JSON.stringify({dir,at:Date.now()}));}catch{}
 if(document.getElementById('seth-tiger-assistant')||document.getElementById('thor-ios-page-init'))return;
 // Only the existing page-context code is passed; no extension APIs or credentials.
 const script=document.createElement('script');
