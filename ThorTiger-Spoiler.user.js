@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.5
+// @version      1.3.6
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.5');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.6');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -367,13 +367,13 @@
 
     // 符號訊號設定（280px）
     var signalPanel = el('section', 'tt-panel');
-    signalPanel.style.width = 'min(92vw, 340px)';
+    signalPanel.style.width = 'min(94vw, 440px)';
     signalPanel.style.position = 'fixed';
     signalPanel.style.right = '10px';
     signalPanel.style.top = '10px';
     signalPanel.style.zIndex = '2147483647';
     signalPanel.style.maxHeight = 'calc(100dvh - 24px)';
-    signalPanel.style.fontSize = '14px';
+    signalPanel.style.fontSize = '16px';
     signalPanel.style.overflowY = 'scroll';
     signalPanel.style.overscrollBehavior = 'contain';
     signalPanel.style.touchAction = 'pan-y';
@@ -439,9 +439,9 @@
     if (key.indexOf('ball_') === 0) xy = BALL_ATLAS[14][key.split('_')[1]];
     else xy = ATLAS_3045[key];
     if (!xy) return '<span style="font-size:22px">🎰</span>';
-    return '<div style="width:32px;height:32px;background-image:url(' + ATLAS_URL + ');' +
-      'background-size:364.1px 364.1px;background-position:-' + ((xy[0] + 10) * 0.1778) +
-      'px -' + ((xy[1] + 10) * 0.1778) + 'px;background-repeat:no-repeat"></div>';
+    return '<div style="width:42px;height:42px;background-image:url(' + ATLAS_URL + ');' +
+      'background-size:477.9px 477.9px;background-position:-' + ((xy[0] + 10) * 0.2333) +
+      'px -' + ((xy[1] + 10) * 0.2333) + 'px;background-repeat:no-repeat"></div>';
   }
 
   function renderSignal() {
@@ -454,12 +454,12 @@
       return '<div style="background:#0a2438;border:1px solid ' + (hit ? '#7ee2a0' : '#2b6ea8') +
         ';border-radius:12px;padding:8px">' +
         '<div style="display:flex;align-items:center;gap:6px">' + signalIcon(key) +
-        '<b style="font-size:14px">' + s[1] + '</b></div>' +
-        '<div style="font-size:12px;color:#a9dbff;margin:3px 0">目前 ' + current + ' 顆</div>' +
+        '<b style="font-size:16px">' + s[1] + '</b></div>' +
+        '<div style="font-size:14px;color:#a9dbff;margin:4px 0">目前 ' + current + ' 顆</div>' +
         '<div style="display:flex;align-items:center;gap:6px">' +
-        '<button class="tt-btn" data-signal="' + key + '" data-delta="-1" style="flex:1">−</button>' +
+        '<button class="tt-btn" data-signal="' + key + '" data-delta="-1" style="flex:1;font-size:18px;padding:6px 0">−</button>' +
         '<b style="min-width:20px;text-align:center">' + target + '</b>' +
-        '<button class="tt-btn" data-signal="' + key + '" data-delta="1" style="flex:1">+</button>' +
+        '<button class="tt-btn" data-signal="' + key + '" data-delta="1" style="flex:1;font-size:18px;padding:6px 0">+</button>' +
         '</div></div>';
     }).join('');
     els.signalList.querySelectorAll('[data-signal]').forEach(function (btn) {
@@ -674,7 +674,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.5｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.6｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
