@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.5.3
+// @version      1.5.4
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.5.3');
+    badge = el('div', null, '🔍 劇透已載入 v1.5.4');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -736,7 +736,7 @@
       var pct = m.Bet > 0 ? m.Win / m.Bet * 100 : 0;
       var prev = roomPrev && roomPrev[id];
       var delta = prev ? pct - prev : null;
-      var score = Math.max(50, Math.min(100, Math.round(50 + 50 * Math.log(Math.max(pct, 1) / 50) / Math.log(4))));
+      var score = Math.max(50, Math.min(100, Math.round(50 + 50 * Math.log(Math.max(pct, 1) / 50) / Math.log(80))));
       return { id: id, pct: pct, score: score, bet: m.Bet || 0, win: m.Win || 0,
         occupied: !!m.Occupied, live: !!m.Anchor, delta: delta };
     }).sort(function (a, b) { return b.score - a.score || b.pct - a.pct; });
@@ -815,7 +815,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.3｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.4｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
