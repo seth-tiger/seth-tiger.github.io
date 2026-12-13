@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.0
+// @version      1.6.1
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.1');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -732,15 +732,24 @@
     var scale = Math.min(rect.width / 1080, rect.height / 1920);
     var cx = rect.left + (rect.width - 1080 * scale) / 2 + x * scale;
     var cy = rect.top + (rect.height - 1920 * scale) / 2 + y * scale;
-    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (type) {
+    function fire(type) {
       var ev;
       try {
-        ev = new PointerEvent(type, { bubbles: true, clientX: cx, clientY: cy, pointerId: 1 });
+        ev = new PointerEvent(type, { bubbles: true, clientX: cx, clientY: cy,
+          pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0,
+          buttons: type === 'pointerdown' ? 1 : 0 });
       } catch (e) {
         ev = new MouseEvent(type, { bubbles: true, clientX: cx, clientY: cy });
       }
       canvas.dispatchEvent(ev);
-    });
+    }
+    fire('pointerdown');
+    fire('mousedown');
+    setTimeout(function () {
+      fire('pointerup');
+      fire('mouseup');
+      fire('click');
+    }, 90);
     return true;
   }
 
@@ -763,7 +772,7 @@
         clickDesign(165.5 + 189.5 * (col % 5), 436 + 240.5 * row);
         setTimeout(function () { clickDesign(958, 1823); }, 900);
       }, 600);
-    }, 350);
+    }, 550);
   }
 
   function renderRoom() {
@@ -862,7 +871,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.1｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
