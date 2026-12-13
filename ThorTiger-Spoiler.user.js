@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.5.7
+// @version      1.6.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.5.7');
+    badge = el('div', null, '🔍 劇透已載入 v1.6');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -725,6 +725,47 @@
   try { roomPrev = JSON.parse(localStorage.getItem('thor-room-prev') || 'null'); } catch (e) {}
   var roomSavedAt = 0;
 
+  function clickDesign(x, y) {
+    var canvas = document.querySelector('canvas');
+    if (!canvas) return false;
+    var rect = canvas.getBoundingClientRect();
+    var scale = Math.min(rect.width / 1080, rect.height / 1920);
+    var cx = rect.left + (rect.width - 1080 * scale) / 2 + x * scale;
+    var cy = rect.top + (rect.height - 1920 * scale) / 2 + y * scale;
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (type) {
+      var ev;
+      try {
+        ev = new PointerEvent(type, { bubbles: true, clientX: cx, clientY: cy, pointerId: 1 });
+      } catch (e) {
+        ev = new MouseEvent(type, { bubbles: true, clientX: cx, clientY: cy });
+      }
+      canvas.dispatchEvent(ev);
+    });
+    return true;
+  }
+
+  // 一鍵進房：模擬點翻頁箭頭→點機台→點選台（座標查自遊戲程式）
+  function enterRoom(id) {
+    if (!roomData) return;
+    var list = Object.keys(roomData);
+    var idx = list.indexOf(String(id));
+    if (idx < 0) return;
+    var col = Math.floor(idx / 5);
+    var row = idx % 5;
+    var pages = Math.floor(col / 5);
+    var step = 0;
+    var timer = setInterval(function () {
+      step++;
+      if (step <= 20) { clickDesign(39, 932); return; }        // 回到第一頁
+      if (step <= 20 + pages) { clickDesign(1040, 932); return; } // 翻到目標頁
+      clearInterval(timer);
+      setTimeout(function () {
+        clickDesign(165.5 + 189.5 * (col % 5), 436 + 240.5 * row);
+        setTimeout(function () { clickDesign(958, 1823); }, 900);
+      }, 600);
+    }, 350);
+  }
+
   function renderRoom() {
     if (!els.roomBody) return;
     if (!roomData) {
@@ -759,9 +800,14 @@
         (r.live ? ' <span style="color:#ff9d9d">Live</span>' : '') +
         (r.occupied ? '' : ' <span style="color:#7ee2a0">空台</span>') + '</span>' +
         '<span><b style="color:' + (r.score >= 75 ? '#7ee2a0' : '#dff3ff') +
-        ';font-size:19px">' + r.score + '%</b>' + arrow + '</span></div>';
+        ';font-size:19px">' + r.score + '%</b>' + arrow +
+        ' <button class="tt-btn" data-enter="' + r.id +
+        '" style="padding:4px 10px;font-size:14px">進房</button></span></div>';
     }).join('');
     els.roomBody.innerHTML = html;
+    els.roomBody.querySelectorAll('[data-enter]').forEach(function (btn) {
+      btn.onclick = function () { enterRoom(btn.dataset.enter); };
+    });
   }
 
   // 一進遊戲就抓餘額（登入回傳裡的 Balance），不用等轉一次
@@ -816,7 +862,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.7｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
