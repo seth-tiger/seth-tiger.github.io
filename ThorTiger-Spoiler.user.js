@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.7
+// @version      1.3.8
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.7');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.8');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -411,7 +411,8 @@
     } catch (e) {}
     signalPanel.style.transform = 'scale(' + signalScale + ')';
     var signalGrip = el('div', null, '↙');
-    signalGrip.style.cssText = 'position:sticky;bottom:0;left:0;width:28px;height:28px;' +
+    signalGrip.style.cssText = 'position:absolute;bottom:6px;left:6px;width:32px;height:32px;z-index:5;' +
+      'background:rgba(7,21,34,.85);border:1px solid #79c8ff;border-radius:8px;text-align:center;line-height:30px;' +
       'color:#79c8ff;font-size:18px;cursor:nwse-resize;touch-action:none;user-select:none';
     signalGrip.addEventListener('pointerdown', function (e) {
       e.preventDefault();
@@ -702,7 +703,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.7｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.8｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
