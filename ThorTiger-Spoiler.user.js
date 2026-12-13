@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.2
+// @version      1.3.3
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.2');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.3');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -369,6 +369,7 @@
     var signalPanel = el('section', 'tt-panel');
     signalPanel.style.width = '280px';
     signalPanel.style.maxHeight = 'calc(100dvh - 24px)';
+    signalPanel.style.fontSize = '12px';
     signalPanel.style.overflowY = 'scroll';
     signalPanel.style.overscrollBehavior = 'contain';
     signalPanel.style.touchAction = 'pan-y';
@@ -395,7 +396,7 @@
       'padding:7px;text-align:center;font-size:11px;color:#a9dbff;margin:8px 0">尚未設定條件</div>';
     signalPanel.append(signalOpts);
     els.signalList = el('div');
-    els.signalList.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:7px';
+    els.signalList.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:5px';
     signalPanel.append(els.signalList);
     els.signal = signalPanel;
 
@@ -433,9 +434,9 @@
     if (key.indexOf('ball_') === 0) xy = BALL_ATLAS[14][key.split('_')[1]];
     else xy = ATLAS_3045[key];
     if (!xy) return '<span style="font-size:22px">🎰</span>';
-    return '<div style="width:34px;height:34px;background-image:url(' + ATLAS_URL + ');' +
-      'background-size:386.7px 386.7px;background-position:-' + ((xy[0] + 10) * 0.1889) +
-      'px -' + ((xy[1] + 10) * 0.1889) + 'px;background-repeat:no-repeat"></div>';
+    return '<div style="width:24px;height:24px;background-image:url(' + ATLAS_URL + ');' +
+      'background-size:273.1px 273.1px;background-position:-' + ((xy[0] + 10) * 0.1333) +
+      'px -' + ((xy[1] + 10) * 0.1333) + 'px;background-repeat:no-repeat"></div>';
   }
 
   function renderSignal() {
@@ -449,7 +450,7 @@
         ';border-radius:12px;padding:8px">' +
         '<div style="display:flex;align-items:center;gap:6px">' + signalIcon(key) +
         '<b style="font-size:12px">' + s[1] + '</b></div>' +
-        '<div style="font-size:11px;color:#a9dbff;margin:4px 0">目前 ' + current + ' 顆</div>' +
+        '<div style="font-size:10px;color:#a9dbff;margin:2px 0">目前 ' + current + ' 顆</div>' +
         '<div style="display:flex;align-items:center;gap:6px">' +
         '<button class="tt-btn" data-signal="' + key + '" data-delta="-1" style="flex:1">−</button>' +
         '<b style="min-width:20px;text-align:center">' + target + '</b>' +
@@ -668,7 +669,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.2｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.3｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
