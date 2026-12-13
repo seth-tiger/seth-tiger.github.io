@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.9.0
+// @version      0.9.1
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -168,7 +168,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.9');
+    badge = el('div', null, '🔍 劇透已載入 v0.9.1');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -429,7 +429,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.9｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.1｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
@@ -497,6 +497,16 @@
       pageJSON.parse = hookedParse;
     }
   } catch (e) {}
+
+  // 遊戲若重建畫面把工具清掉，自動補回來
+  setInterval(function () {
+    if (!document.body) return;
+    ensurePanel();
+    ensureBadge();
+    if (host && !host.isConnected) document.body.append(host);
+    if (badge && !badge.isConnected) document.body.append(badge);
+    if (banner && !banner.isConnected) document.body.append(banner);
+  }, 1000);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { ensurePanel(); ensureBadge(); });
