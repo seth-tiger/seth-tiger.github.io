@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.2.0
+// @version      0.3.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -36,7 +36,7 @@
     if (badge || !document.body) return;
     badge = document.createElement('div');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;padding:2px 8px;font:11px system-ui,sans-serif';
-    badge.textContent = '🔍 劇透已載入 v0.2';
+    badge.textContent = '🔍 劇透已載入 v0.3';
     document.body.append(badge);
   }
 
@@ -132,11 +132,19 @@
   }
 
   function handleMessage(event) {
-    if (typeof event.data !== 'string') return;
     msgCount++;
     ensureBadge();
-    if (badge) badge.textContent = '🔍 劇透已載入 v0.2｜訊息 ' + msgCount;
+    if (badge) badge.textContent = '🔍 劇透已載入 v0.3｜訊息 ' + msgCount;
     if (!enabled) return;
+    if (typeof event.data !== 'string') {
+      // 二進位訊息：轉成文字再解析
+      var blob = event.data instanceof Blob ? event.data
+        : new Blob([event.data]);
+      blob.text().then(function (text) {
+        handleMessage({ data: text });
+      }).catch(function () {});
+      return;
+    }
     var msg;
     try { msg = JSON.parse(event.data); } catch (e) { return; }
     var data = (msg && (msg.Data || msg.data)) || msg;
@@ -183,6 +191,32 @@
     });
     pageWindow.WebSocket = HookedWebSocket;
   }
+
+  // 備援 2：攔截遊戲自己的 JSON.parse，結果一解析就先看到
+  try {
+    var pageJSON = pageWindow.JSON;
+    if (pageJSON && !pageJSON.__thorTigerSpoilerHooked) {
+      var originalParse = pageJSON.parse;
+      var hookedParse = function (text) {
+        var result = originalParse.apply(this, arguments);
+        try {
+          var data = (result && (result.Data || result.data)) || result;
+          if (enabled && data && ('TotalWin' in data) && Array.isArray(data.Turns)) {
+            if (!(data.BetID && data.BetID === lastBetID)) {
+              lastBetID = data.BetID || null;
+              msgCount++;
+              ensureBadge();
+              if (badge) badge.textContent = '🔍 劇透已載入 v0.3｜訊息 ' + msgCount;
+              showResult(data);
+            }
+          }
+        } catch (e) {}
+        return result;
+      };
+      hookedParse.__thorTigerSpoilerHooked = true;
+      pageJSON.parse = hookedParse;
+    }
+  } catch (e) {}
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { ensurePanel(); ensureBadge(); });
