@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.2.0
+// @version      1.2.1
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -197,7 +197,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.2');
+    badge = el('div', null, '🔍 劇透已載入 v1.2.1');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -499,12 +499,21 @@
   function checkLimits() {
     var change = changeValue();
     if (change === null) return;
-    if (limitGain !== null && change >= limitGain) {
-      els.limitStatus.textContent = '🛡️ 已達止盈 +' + fmt(change);
+    var hit = null;
+    if (limitGain !== null && change >= limitGain) hit = '止盈 +' + fmt(change);
+    else if (limitLoss !== null && change <= -limitLoss) hit = '止損 ' + fmt(change);
+    if (hit) {
       limitGain = null;
-    } else if (limitLoss !== null && change <= -limitLoss) {
-      els.limitStatus.textContent = '🛡️ 已達止損 ' + fmt(change);
       limitLoss = null;
+      els.limitStatus.textContent = '🛡️ 已達' + hit + '｜正在停止自動轉動';
+      setTimeout(function () {
+        var ok = clickStopAuto();
+        if (els.limitStatus) {
+          els.limitStatus.textContent = ok
+            ? '✅ 已達' + hit + '｜已停止自動轉動'
+            : '⚠️ 已達' + hit + '，請手動停止';
+        }
+      }, 800);
     }
   }
 
@@ -525,7 +534,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.2｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.2.1｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
