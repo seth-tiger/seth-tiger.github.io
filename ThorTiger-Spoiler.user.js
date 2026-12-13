@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.4.0
+// @version      0.5.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -49,7 +49,7 @@
       'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgba(8,24,47,.85);' +
       'color:#a9dbff;border:1px solid #3979b8;border-radius:8px;padding:2px 8px;' +
       'font:11px system-ui,sans-serif;cursor:pointer',
-      '🔍 劇透已載入 v0.4');
+      '🔍 劇透已載入 v0.5');
     badge.title = '點我打開劇透面板';
     badge.onclick = function () {
       ensurePanel();
@@ -62,17 +62,17 @@
     if (panel || !document.body) return;
 
     panel = el('div',
-      'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;' +
-      'width:300px;max-width:94vw;background:linear-gradient(160deg,#0d2a4d,#07182f);' +
+      'position:fixed;top:10px;right:10px;z-index:2147483647;' +
+      'width:230px;max-width:62vw;background:linear-gradient(160deg,#0d2a4d,#07182f);' +
       'border:2px solid #79c8ff;border-radius:18px;padding:12px;color:#e0efff;' +
-      'font:14px/1.6 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);display:none');
+      'font:14px/1.6 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6);display:block');
 
     // 標頭：LOGO + 關閉
     var header = el('div', 'display:flex;align-items:center;justify-content:space-between');
     var logo = document.createElement('img');
     logo.src = LOGO_URL;
     logo.alt = '雷神之虎';
-    logo.style.cssText = 'height:44px;max-width:200px;object-fit:contain';
+    logo.style.cssText = 'height:36px;max-width:150px;object-fit:contain';
     var close = el('button',
       'background:transparent;color:#e0efff;border:1.5px solid #79c8ff;border-radius:10px;' +
       'width:36px;height:36px;font-size:16px;cursor:pointer', '✕');
@@ -82,14 +82,14 @@
     // 狀態列
     els.status = el('div',
       'text-align:center;color:#a9dbff;font-size:13px;margin:4px 0 10px',
-      '● 等待轉動…');
+      '● 點數變化 0.00');
 
     // 工具格子 2x2
     var grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:10px');
     var tabs = [
-      ['result', '🔍', '劇透'],
-      ['board', '🎯', '盤面'],
       ['data', '📋', '數據'],
+      ['board', '🎯', '盤面'],
+      ['result', '🔍', '劇透'],
       ['home', '🏠', '首頁']
     ];
     els.tabButtons = {};
@@ -104,6 +104,7 @@
           return;
         }
         currentTab = tab[0];
+        els.content.style.display = 'block';
         render();
       };
       els.tabButtons[tab[0]] = btn;
@@ -113,7 +114,7 @@
     // 內容區
     els.content = el('div',
       'margin-top:12px;background:rgba(16,43,75,.65);border:1px solid #3979b8;' +
-      'border-radius:12px;padding:10px;text-align:center;min-height:64px');
+      'border-radius:12px;padding:10px;text-align:center;min-height:64px;display:none');
 
     // 底部開關
     var bar = el('div', 'margin-top:10px;text-align:center');
@@ -205,8 +206,9 @@
     ensurePanel();
     if (!panel || !enabled) return;
     var diff = Number(data.TotalWin || 0) - Number(data.TotalBet || 0);
-    els.status.textContent = '● 本局變化 ' + (diff >= 0 ? '+' : '') + fmt(diff);
+    els.status.textContent = '● 點數變化 ' + (diff >= 0 ? '+' : '') + fmt(diff);
     els.status.style.color = diff >= 0 ? '#7ee2a0' : '#ff9d9d';
+    els.content.style.display = 'block';
     render();
     panel.style.display = 'block';
   }
@@ -218,7 +220,7 @@
       lastBetID = data.BetID || null;
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.4｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.5｜訊息 ' + msgCount;
       showResult(data);
     }
   }
