@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.3.6
+// @version      1.3.7
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -208,7 +208,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.3.6');
+    badge = el('div', null, '🔍 劇透已載入 v1.3.7');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -402,6 +402,34 @@
     els.signalList = el('div');
     els.signalList.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:5px';
     signalPanel.append(els.signalList);
+    // 訊號面板自己的縮放把手（左下角拖曳）
+    signalPanel.style.transformOrigin = 'top right';
+    var signalScale = 1;
+    try {
+      var savedSignalScale = Number(localStorage.getItem('thor-signal-scale'));
+      if (savedSignalScale >= 0.5 && savedSignalScale <= 1.5) signalScale = savedSignalScale;
+    } catch (e) {}
+    signalPanel.style.transform = 'scale(' + signalScale + ')';
+    var signalGrip = el('div', null, '↙');
+    signalGrip.style.cssText = 'position:sticky;bottom:0;left:0;width:28px;height:28px;' +
+      'color:#79c8ff;font-size:18px;cursor:nwse-resize;touch-action:none;user-select:none';
+    signalGrip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var startX = e.clientX;
+      var startScale = signalScale;
+      function move(ev) {
+        signalScale = Math.max(0.5, Math.min(1.5, startScale + (startX - ev.clientX) / 220));
+        signalPanel.style.transform = 'scale(' + signalScale + ')';
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        try { localStorage.setItem('thor-signal-scale', String(signalScale)); } catch (err) {}
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+    });
+    signalPanel.append(signalGrip);
     els.signal = signalPanel;
 
     // 劇透（270px）
@@ -674,7 +702,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.6｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.3.7｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
