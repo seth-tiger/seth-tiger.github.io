@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜RSG 訊息診斷（測試）
 // @namespace    https://seth-tiger.github.io/
-// @version      0.1.0
+// @version      0.2.0
 // @description  診斷 RSG 遊戲回傳訊息格式，判斷能否做遊戲劇透。只讀取、不修改。
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
@@ -26,22 +26,47 @@
     document.body.append(panel);
   }
 
+  function structure(text) {
+    var lines = ['長度 ' + text.length];
+    lines.push('開頭字元: ' + text.slice(0, 12).replace(/[A-Za-z0-9]/g, 'x'));
+    lines.push('含 { : ' + text.includes('{') + '｜含 " : ' + text.includes('"') +
+      '｜點號數: ' + (text.match(/\./g) || []).length +
+      '｜冒號數: ' + (text.match(/:/g) || []).length);
+    try {
+      var obj = JSON.parse(text);
+      lines.push('JSON 欄位: ' + Object.keys(obj).join(', '));
+      return lines.join('\n');
+    } catch (e) {}
+    // 試 base64 解碼
+    try {
+      var bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      lines.push('base64 解碼後 ' + bytes.length + ' bytes');
+      lines.push('前80 bytes: ' + Array.from(bytes.slice(0, 80)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join(' '));
+      var txt = new TextDecoder().decode(bytes.slice(0, 300));
+      lines.push('文字預覽: ' + txt.replace(/[^\x20-\x7e]/g, '.').slice(0, 200));
+    } catch (e) {
+      lines.push('不是 base64');
+    }
+    return lines.join('\n');
+  }
+
   function preview(data) {
-    var text;
-    if (typeof data === 'string') text = data;
-    else if (data instanceof ArrayBuffer) {
+    if (typeof data === 'string') return structure(data);
+    if (data instanceof ArrayBuffer) {
       var bytes = new Uint8Array(data);
-      text = '[binary ' + bytes.length + ' bytes] ' +
+      var text = '[binary ' + bytes.length + ' bytes] ' +
         Array.from(bytes.slice(0, 80)).map(function (b) {
           return b.toString(16).padStart(2, '0');
         }).join(' ');
       try { text += '\n文字: ' + new TextDecoder().decode(bytes.slice(0, 400)); } catch (e) {}
       return text;
-    } else if (data && data.size !== undefined) return '[blob ' + data.size + ' bytes]';
-    else text = String(data);
-    // 遮掉長字串（token 等）
-    text = text.replace(/[A-Za-z0-9+/=_-]{32,}/g, '<長字串已遮>');
-    return text.slice(0, 900);
+    }
+    if (data && data.size !== undefined) return '[blob ' + data.size + ' bytes]';
+    return String(data).slice(0, 300);
   }
 
   function show(kind, data) {
