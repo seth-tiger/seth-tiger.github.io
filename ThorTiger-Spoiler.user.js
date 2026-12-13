@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.1.0
+// @version      0.2.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
-// @grant        none
+// @grant        unsafeWindow
 // @run-at       document-start
 // @downloadURL  https://seth-tiger.github.io/ThorTiger-Spoiler.user.js
 // @updateURL    https://seth-tiger.github.io/ThorTiger-Spoiler.user.js
@@ -28,6 +28,17 @@
   var enabled = true;
   var panel = null;
   var bodyEl = null;
+  var badge = null;
+  var msgCount = 0;
+  var lastBetID = null;
+
+  function ensureBadge() {
+    if (badge || !document.body) return;
+    badge = document.createElement('div');
+    badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;padding:2px 8px;font:11px system-ui,sans-serif';
+    badge.textContent = '🔍 劇透已載入 v0.2';
+    document.body.append(badge);
+  }
 
   function ensurePanel() {
     if (panel || !document.body) return;
@@ -121,20 +132,44 @@
   }
 
   function handleMessage(event) {
-    if (!enabled || typeof event.data !== 'string') return;
+    if (typeof event.data !== 'string') return;
+    msgCount++;
+    ensureBadge();
+    if (badge) badge.textContent = '🔍 劇透已載入 v0.2｜訊息 ' + msgCount;
+    if (!enabled) return;
     var msg;
     try { msg = JSON.parse(event.data); } catch (e) { return; }
-    var data = msg && msg.Data;
+    var data = (msg && (msg.Data || msg.data)) || msg;
     // playGame 回傳：Data 內含 TotalWin 與 Turns 盤面
     if (data && ('TotalWin' in data) && Array.isArray(data.Turns)) {
+      if (data.BetID && data.BetID === lastBetID) return;
+      lastBetID = data.BetID || null;
       showResult(data);
     }
   }
 
   // 在遊戲建立 WebSocket 之前先掛勾，只旁聽訊息，不修改、不阻擋
-  var OriginalWebSocket = window.WebSocket;
-  if (OriginalWebSocket && !window.__thorTigerSpoilerHooked) {
-    window.__thorTigerSpoilerHooked = true;
+  var pageWindow = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow : window;
+  var OriginalWebSocket = pageWindow.WebSocket;
+  if (OriginalWebSocket && !pageWindow.__thorTigerSpoilerHooked) {
+    pageWindow.__thorTigerSpoilerHooked = true;
+    // 備援：攔截 onmessage 設定，連已建立的連線也抓得到
+    try {
+      var desc = Object.getOwnPropertyDescriptor(OriginalWebSocket.prototype, 'onmessage');
+      if (desc && desc.set && desc.configurable) {
+        Object.defineProperty(OriginalWebSocket.prototype, 'onmessage', {
+          configurable: true,
+          enumerable: desc.enumerable,
+          get: desc.get,
+          set: function (handler) {
+            var wrapped = typeof handler === 'function'
+              ? function (event) { handleMessage(event); return handler.call(this, event); }
+              : handler;
+            desc.set.call(this, wrapped);
+          }
+        });
+      }
+    } catch (e) {}
     var HookedWebSocket = function (url, protocols) {
       var ws = protocols !== undefined
         ? new OriginalWebSocket(url, protocols)
@@ -146,12 +181,13 @@
     ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function (key) {
       HookedWebSocket[key] = OriginalWebSocket[key];
     });
-    window.WebSocket = HookedWebSocket;
+    pageWindow.WebSocket = HookedWebSocket;
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensurePanel);
+    document.addEventListener('DOMContentLoaded', function () { ensurePanel(); ensureBadge(); });
   } else {
     ensurePanel();
+    ensureBadge();
   }
 })();
