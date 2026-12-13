@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.5.2
+// @version      1.5.3
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -218,7 +218,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.5.2');
+    badge = el('div', null, '🔍 劇透已載入 v1.5.3');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -736,17 +736,18 @@
       var pct = m.Bet > 0 ? m.Win / m.Bet * 100 : 0;
       var prev = roomPrev && roomPrev[id];
       var delta = prev ? pct - prev : null;
-      return { id: id, pct: pct, bet: m.Bet || 0, win: m.Win || 0,
+      var score = Math.max(50, Math.min(100, Math.round(50 + 50 * Math.log(Math.max(pct, 1) / 50) / Math.log(4))));
+      return { id: id, pct: pct, score: score, bet: m.Bet || 0, win: m.Win || 0,
         occupied: !!m.Occupied, live: !!m.Anchor, delta: delta };
-    }).sort(function (a, b) { return b.pct - a.pct; });
+    }).sort(function (a, b) { return b.score - a.score || b.pct - a.pct; });
     rows = rows.filter(function (r) { return !r.occupied; });
-    var top = rows.filter(function (r) { return r.pct > 100; }).slice(0, 3);
+    var top = rows.filter(function (r) { return r.score >= 75; }).slice(0, 3);
     var html = '<div style="background:#0a2438;border:1px solid #ffd75e;border-radius:12px;' +
       'padding:8px 10px;margin-bottom:8px">⭐ 推薦關注：' +
       (top.length ? top.map(function (r) {
-        return '<b style="color:#ffd75e">' + r.id + ' 號 ' + r.pct.toFixed(1) + '%</b>';
-      }).join('、') : '目前沒有超過 100% 的房號') +
-      '<br><small style="color:#b9d4eb">百分比＝該台累計贏分÷下注，過去紀錄不代表下一局</small></div>';
+        return '<b style="color:#ffd75e">' + r.id + ' 號 ' + r.score + ' 分</b>';
+      }).join('、') : '目前沒有 75 分以上的空房') +
+      '<br><small style="color:#b9d4eb">熱度分數依該台得分率換算（50–100 分），過去紀錄不代表下一局</small></div>';
     html += rows.slice(0, 10).map(function (r, i) {
       var arrow = r.delta === null ? '' : r.delta > 0.05
         ? ' <span style="color:#7ee2a0">▲' + r.delta.toFixed(1) + '</span>'
@@ -756,8 +757,8 @@
         '<span>' + (i + 1) + '. <b style="font-size:19px">' + r.id + ' 號</b>' +
         (r.live ? ' <span style="color:#ff9d9d">Live</span>' : '') +
         (r.occupied ? '' : ' <span style="color:#7ee2a0">空台</span>') + '</span>' +
-        '<span><b style="color:' + (r.pct >= 100 ? '#7ee2a0' : '#dff3ff') + '">' +
-        r.pct.toFixed(2) + '%</b>' + arrow + '</span></div>';
+        '<span><b style="color:' + (r.score >= 75 ? '#7ee2a0' : '#dff3ff') +
+        ';font-size:19px">' + r.score + ' 分</b>' + arrow + '</span></div>';
     }).join('');
     els.roomBody.innerHTML = html;
   }
@@ -814,7 +815,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.2｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.5.3｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
