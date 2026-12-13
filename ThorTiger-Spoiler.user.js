@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.0.1
+// @version      1.1.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -36,6 +36,11 @@
     5: [200, 1541], 6: [200, 1741], 7: [400, 1536], 8: [600, 1536],
     9: [400, 1736], 10: [600, 1736], 11: [800, 1541], 12: [800, 1741],
     13: [1000, 1541], 14: [1728, 0], 15: [1000, 1741]
+  };
+  // 倍率球依等級：<10 綠、<50 藍、<100 紫、>=100 紅（與遊戲相同）
+  var BALL_ATLAS = {
+    14: { 1: [1728, 0], 2: [1728, 200], 3: [1728, 400], 4: [1728, 600] },
+    15: { 1: [1000, 1741], 2: [1200, 1541], 3: [1200, 1741], 4: [1400, 1541] }
   };
   var ATLAS_URL = 'https://casino.rgslotgame.com/src/image/3045/universal/scene.webp';
 
@@ -168,7 +173,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.0.1');
+    badge = el('div', null, '🔍 劇透已載入 v1.1');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -381,7 +386,16 @@
     var symbols = Array.isArray(turns) && turns.length ? turns[turns.length - 1].Symbols : null;
     if (Array.isArray(symbols) && symbols.length) {
       var counts = {};
-      symbols.flat().forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+      var multMap = turns[turns.length - 1].Multiplier || {};
+      symbols.flat().forEach(function (id, idx) {
+        var key = id;
+        if (id === 14 || id === 15) {
+          var val = Number(multMap[idx] || multMap[String(idx)] || 0);
+          var lv = val < 10 ? 1 : val < 50 ? 2 : val < 100 ? 3 : 4;
+          key = id + '_' + lv;
+        }
+        counts[key] = (counts[key] || 0) + 1;
+      });
       var sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
       // 與 RSG 版相同公式：pairs = Σ n(n-1)，分數 50–100
       var pairs = sorted.reduce(function (sum, id) { return sum + counts[id] * (counts[id] - 1); }, 0);
@@ -389,10 +403,13 @@
       var cascade = Math.max(0, turns.length - 1);
       els.boardState.innerHTML = '<span style="color:#7ee2a0">● 已完成盤面偵測｜' +
         (is3045 ? '戰神賽特2' : 'RG 電子') + '</span>';
-      var tiles = sorted.map(function (id) {
+      var tiles = sorted.map(function (key) {
+        var id = String(key).split('_')[0];
+        var lv = String(key).split('_')[1];
         var icon;
-        if (is3045 && ATLAS_3045[id]) {
-          var xy = ATLAS_3045[id];
+        var xy = is3045 && lv && BALL_ATLAS[id] ? BALL_ATLAS[id][lv]
+          : is3045 ? ATLAS_3045[id] : null;
+        if (xy) {
           icon = '<div style="width:52px;height:52px;margin:0 auto;background-image:url(' + ATLAS_URL + ');' +
             'background-size:591.7px 591.7px;background-position:-' + ((xy[0] + 10) * 0.2889) +
             'px -' + ((xy[1] + 10) * 0.2889) + 'px;background-repeat:no-repeat"></div>';
@@ -401,7 +418,7 @@
         }
         return '<div style="background:#0a2438;border:1px solid #2b6ea8;border-radius:12px;' +
           'padding:9px 3px;text-align:center">' + icon +
-          '<b style="color:#7ee2ff;font-size:20px">×' + counts[id] + '</b></div>';
+          '<b style="color:#7ee2ff;font-size:20px">×' + counts[key] + '</b></div>';
       }).join('');
       els.boardGrid.innerHTML =
         '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">' + tiles + '</div>';
@@ -475,7 +492,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.0.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.1｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
