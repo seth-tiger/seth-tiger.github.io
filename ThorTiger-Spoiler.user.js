@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.9.4
+// @version      0.9.5
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -168,7 +168,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.9.4');
+    badge = el('div', null, '🔍 劇透已載入 v0.9.5');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -361,8 +361,8 @@
         if (is3045 && ATLAS_3045[id]) {
           var xy = ATLAS_3045[id];
           icon = '<div style="width:52px;height:52px;margin:0 auto;background-image:url(' + ATLAS_URL + ');' +
-            'background-size:492px 492px;background-position:-' + Math.round(xy[0] * 0.24) +
-            'px -' + Math.round(xy[1] * 0.24) + 'px;background-repeat:no-repeat"></div>';
+            'background-size:591.7px 591.7px;background-position:-' + ((xy[0] + 10) * 0.2889) +
+            'px -' + ((xy[1] + 10) * 0.2889) + 'px;background-repeat:no-repeat"></div>';
         } else {
           icon = '<div style="font-size:30px;line-height:52px">🎰</div>';
         }
@@ -438,7 +438,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.4｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.9.5｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
