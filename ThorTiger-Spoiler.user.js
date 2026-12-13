@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      0.8.1
+// @version      0.9.0
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -24,6 +24,20 @@
     10: 'SCATTER', 11: '特殊SCATTER', 12: '男賽特', 13: '女賽特',
     14: '固定倍率球', 15: '累進倍率球'
   };
+
+  var SHORT_NAMES_3045 = {
+    1: '眼睛', 2: '蛇', 3: '弓箭', 4: '彎刀', 5: '黃寶石', 6: '紅寶石',
+    7: '紫寶石', 8: '藍寶石', 9: '綠寶石', 10: 'SCATTER', 11: '特殊SCATTER',
+    12: '男賽特', 13: '女賽特', 14: '固定倍率', 15: '累進倍率'
+  };
+  // 3045 圖集座標（scene.webp 2048x2048，每格 200x200）
+  var ATLAS_3045 = {
+    1: [1692, 800], 2: [1692, 1000], 3: [0, 1541], 4: [0, 1741],
+    5: [200, 1541], 6: [200, 1741], 7: [400, 1536], 8: [600, 1536],
+    9: [400, 1736], 10: [600, 1736], 11: [800, 1541], 12: [800, 1741],
+    13: [1000, 1541]
+  };
+  var ATLAS_URL = 'https://casino.rgslotgame.com/src/image/3045/universal/scene.webp';
 
   var enabled = true;
   var host = null;
@@ -154,7 +168,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v0.8.1');
+    badge = el('div', null, '🔍 劇透已載入 v0.9');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -249,26 +263,52 @@
     addGrip(dataPanel);
     els.data = dataPanel;
 
-    // 盤面（280px）
-    var boardPanel = el('section', 'tt-panel');
-    boardPanel.style.width = '280px';
-    boardPanel.hidden = true;
-    var boardLine = el('div', 'tt-topline');
-    boardLine.append(el('strong', null, '✦ 雷神之虎 盤面監測'));
-    var boardBack = el('button', 'tt-btn', '−');
-    boardBack.onclick = function () { showView('main'); };
-    boardLine.append(boardBack);
-    boardPanel.append(boardLine);
-    els.boardGame = el('div', null, '🎮 遊戲類別｜—');
-    els.boardGame.style.cssText = 'margin:10px 0;border:1px solid #79c8ff;border-radius:10px;' +
-      'padding:10px;font-weight:700;color:#a9dbff';
-    boardPanel.append(els.boardGame);
-    els.boardState = el('div', 'tt-summary', '等待轉動盤面');
-    boardPanel.append(els.boardState);
-    els.boardGrid = el('div');
-    boardPanel.append(els.boardGrid);
-    addGrip(boardPanel);
-    els.board = boardPanel;
+    // 盤面
+    var is3045 = /[?&]game=3045\b/.test(location.href);
+    els.boardTitle.textContent = is3045 ? '✦ 賽特神諭 盤面監測' : '✦ 雷神之虎 盤面監測';
+    els.boardGame.textContent = '🎮 遊戲類別｜' + (is3045 ? '👁 戰神賽特2' : 'RG 電子');
+    els.boardGame.style.borderColor = '#d4af37';
+    els.boardGame.style.color = '#ffd75e';
+    var turns = data.Turns;
+    var symbols = Array.isArray(turns) && turns.length ? turns[turns.length - 1].Symbols : null;
+    if (Array.isArray(symbols) && symbols.length) {
+      var counts = {};
+      symbols.flat().forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+      var sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+      var maxCount = counts[sorted[0]] || 0;
+      var signal = Math.min(100, Math.round(maxCount / 10 * 100));
+      els.boardState.innerHTML = '<span style="color:#7ee2a0">● 已完成盤面偵測｜' +
+        (is3045 ? '戰神賽特2' : 'RG 電子') + '</span>';
+      var tiles = sorted.map(function (id) {
+        var icon;
+        if (is3045 && ATLAS_3045[id]) {
+          var xy = ATLAS_3045[id];
+          icon = '<div style="width:52px;height:52px;margin:0 auto;background-image:url(' + ATLAS_URL + ');' +
+            'background-size:492px 492px;background-position:-' + Math.round(xy[0] * 0.24) +
+            'px -' + Math.round(xy[1] * 0.24) + 'px;background-repeat:no-repeat"></div>';
+        } else {
+          icon = '<div style="font-size:30px;line-height:52px">🎰</div>';
+        }
+        var name = is3045 && SHORT_NAMES_3045[id] ? SHORT_NAMES_3045[id] : '符號 ' + id;
+        return '<div style="background:#1d1826;border:1px solid #4a3f2a;border-radius:12px;' +
+          'padding:9px 3px;text-align:center">' + icon +
+          '<div style="font-size:12px;margin-top:4px">' + name + '</div>' +
+          '<b style="color:#ffd75e;font-size:20px">×' + counts[id] + '</b></div>';
+      }).join('');
+      els.boardGrid.innerHTML =
+        '<div style="border:1.5px solid #d4af37;border-radius:12px;padding:10px;margin:8px 0;background:#1d1826">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="color:#ffd75e">📡 盤面訊號 ' + signal + '%</b>' +
+        '<span>' + (Number(data.TotalWin || 0) > 0 ? '條件達標' : '未達標') + '</span></div>' +
+        '<div style="height:8px;background:#333;border-radius:4px;margin-top:8px">' +
+        '<div style="height:8px;width:' + signal + '%;background:#d4af37;border-radius:4px"></div></div>' +
+        '<div style="font-size:10px;color:#a9dbff;margin-top:5px">依最終盤面最高符號數量計算｜連鎖 ' +
+        turns.length + ' 段</div></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">' + tiles + '</div>';
+    } else {
+      els.boardState.textContent = '等待轉動盤面';
+      els.boardGrid.innerHTML = '';
+    }
 
     // 劇透（270px）
     var resultPanel = el('section', 'tt-panel');
@@ -389,7 +429,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v0.8.1｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v0.9｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
