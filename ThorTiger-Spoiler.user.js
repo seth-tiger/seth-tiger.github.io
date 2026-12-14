@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.15
+// @version      1.6.16
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
@@ -43,7 +43,7 @@
       var gameName=sel.game;
       function start(){
         var style=document.createElement('style');
-        style.textContent='';
+        style.textContent='.thor-guide-focus{outline:4px solid #00f5ff!important;outline-offset:2px!important;box-shadow:0 0 16px 4px #00eaff!important;border-radius:6px}';
         document.head.append(style);
         var label=document.createElement('div'),close=document.createElement('button');
         label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 16px system-ui;box-shadow:0 0 15px #00d5ff88;pointer-events:none;white-space:nowrap';
@@ -52,20 +52,25 @@
         var frame=document.createElement('div');frame.style.cssText='position:fixed;z-index:2147483645;border:4px solid #00f5ff;border-radius:10px;box-shadow:0 0 14px 3px #00eaff,0 0 28px 5px #009dff99;pointer-events:none';document.body.append(frame,label,close);
         var target=null,active=true,scheduled=false,step=1;document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a,button,li,[role=button],div,span');if(el&&(el.textContent||'').replace(/\s+/g,'')==='電子')step=2;},true);
         var norm=function(s){return (s||'').replace(/\s+/g,'').trim();};
-        var visible=function(e){var b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>2&&b.height>2&&s.visibility!=='hidden'&&s.display!=='none'&&Number(s.opacity)>.05&&b.bottom>0&&b.top<innerHeight;};
-        function position(){if(!target||!target.isConnected){label.hidden=true;frame.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;frame.hidden=label.hidden;if((target.textContent||'').replace(/\s+/g,'')==='富遊電子'){var rsg=findExact('RSG電子'),qt=findExact('QT電子'),cx=b.left+b.width/2,cy=b.bottom;if(rsg&&qt){var rb=rsg.getBoundingClientRect(),qb=qt.getBoundingClientRect(),gap=(qb.left+qb.width/2)-(rb.left+rb.width/2);if(gap>60&&gap<320){cx=(rb.left+rb.width/2)-gap;cy=rb.bottom;}}var fw=150;frame.style.left=(cx-fw/2)+'px';frame.style.top=(cy-135)+'px';frame.style.width=(fw-8)+'px';frame.style.height='128px';}else{frame.style.left=(b.left-5)+'px';frame.style.top=(b.top-5)+'px';frame.style.width=(b.width+2)+'px';frame.style.height=(b.height+2)+'px';}var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(b.top<90?b.bottom+8:Math.max(4,b.top-48))+'px';}
+        var visible=function(e){var b=e.getBoundingClientRect();if(b.width<2||b.height<2||b.bottom<=0||b.top>=innerHeight||b.right<=0||b.left>=innerWidth)return false;for(var a=e;a&&a!==document.documentElement;a=a.parentElement){var s=getComputedStyle(a);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)<.05)return false;var r=a.getBoundingClientRect();if(/hidden|clip|scroll|auto/.test(s.overflowY)&&(b.top>=r.bottom||b.bottom<=r.top))return false;}var x=Math.max(0,Math.min(innerWidth-1,b.left+b.width/2)),y=Math.max(0,Math.min(innerHeight-1,b.top+b.height/2));var hit=document.elementFromPoint(x,y);return !!hit&&(e.contains(hit)||hit.contains(e));};
+        function position(){if(!target||!target.isConnected){label.hidden=true;frame.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;frame.hidden=true;if((target.textContent||'').replace(/\s+/g,'')==='富遊電子'){var rsg=findExact('RSG電子'),qt=findExact('QT電子'),cx=b.left+b.width/2,cy=b.bottom;if(rsg&&qt){var rb=rsg.getBoundingClientRect(),qb=qt.getBoundingClientRect(),gap=(qb.left+qb.width/2)-(rb.left+rb.width/2);if(gap>60&&gap<320){cx=(rb.left+rb.width/2)-gap;cy=rb.bottom;}}var fw=150;frame.style.left=(cx-fw/2)+'px';frame.style.top=(cy-135)+'px';frame.style.width=(fw-8)+'px';frame.style.height='128px';}else{frame.style.left=(b.left-5)+'px';frame.style.top=(b.top-5)+'px';frame.style.width=(b.width+2)+'px';frame.style.height=(b.height+2)+'px';}var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(b.top<90?b.bottom+8:Math.max(4,b.top-48))+'px';}
         function findExact(text,topMax){
           var all=[].slice.call(document.querySelectorAll('a,button,li,div,span,p,img'));
           return all.filter(function(e){return visible(e)&&norm(e.tagName==='IMG'?e.alt:e.textContent)===norm(text)&&(!topMax||e.getBoundingClientRect().top<topMax);})
             .sort(function(a,b){return a.getBoundingClientRect().width-b.getBoundingClientRect().width;})[0]||null;
         }
         function wrapCard(el){
-          var best=el;
-          for(var a=el.parentElement,i=0;a&&a!==document.body&&i<6;a=a.parentElement,i++){
+          var base=el.getBoundingClientRect(),mobile=innerWidth<768,maxWidth=mobile?innerWidth*.55:Math.min(350,innerWidth*.35),best=el;
+          for(var a=el.parentElement,depth=0;a&&a!==document.body&&depth<7;a=a.parentElement,depth++){
             var b=a.getBoundingClientRect();
-            if(b.width>260||b.height>320)break;
-            if(a.querySelector('img')&&b.width>70&&b.height>70){best=a;break;}
+            if(b.width>maxWidth||b.height>(mobile?innerWidth*.65:240))break;
+            if(!visible(a))continue;
+            if(b.width>=base.width*.95&&b.height>=base.height&&b.height>=b.width*.55&&b.height<=b.width*1.6){
+              var names=(a.textContent||'').replace(/\s+/g,'');
+              if(!/(RSG電子|QT電子|BNG電子|ZG電子|DB電子)/i.test(names.replace('富遊電子','')))best=a;
+            }
           }
+          if(best===el){var wrap=el.closest('a,button,li,[role=button]');if(wrap&&visible(wrap)&&wrap.getBoundingClientRect().width<=maxWidth)best=wrap;}
           return best;
         }
         function locate(){
@@ -83,7 +88,7 @@
           var nav=findExact('電子',140);
           if(gameEl){next=wrapCard(gameEl);msg='▼ 請選擇此遊戲：'+gameName;}
           else if(step===1&&nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▼ 步驟 1：電子';}
-          else if(provider){next=provider;msg='▼ 步驟 2：富遊電子';}
+          else if(provider){next=wrapCard(provider);msg='▼ 步驟 2：富遊電子';}
           else if(nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▼ 步驟 1：電子';}
           if(!next){label.hidden=true;if(target){target.classList.remove('thor-guide-focus');target=null;}return;}
           if(next!==target){
@@ -311,7 +316,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.15');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.16');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -956,7 +961,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.15｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.16｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
