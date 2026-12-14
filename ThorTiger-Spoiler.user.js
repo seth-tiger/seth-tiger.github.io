@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.9
+// @version      1.6.10
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
@@ -50,7 +50,7 @@
         close.type='button';close.textContent='取消提示';
         close.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px;font:13px system-ui';
         document.body.append(label,close);
-        var target=null,active=true,scheduled=false;
+        var target=null,active=true,scheduled=false,step=1;document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a,button,li,[role=button],div,span');if(el&&(el.textContent||'').replace(/\s+/g,'')==='電子')step=2;},true);
         var norm=function(s){return (s||'').replace(/\s+/g,'').trim();};
         var visible=function(e){var b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>2&&b.height>2&&s.visibility!=='hidden'&&s.display!=='none'&&Number(s.opacity)>.05&&b.bottom>0&&b.top<innerHeight;};
         function position(){if(!target||!target.isConnected){label.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=Math.max(4,b.top-48)+'px';}
@@ -82,8 +82,9 @@
           var provider=findExact('富遊電子');
           var nav=findExact('電子',140);
           if(gameEl){next=wrapCard(gameEl);msg='▼ 請選擇此遊戲：'+gameName;}
+          else if(step===1&&nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▼ 步驟 1：電子';}
           else if(provider){next=wrapCard(provider);msg='▼ 步驟 2：富遊電子';}
-          else if(nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▲ 步驟 1：電子';}
+          else if(nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▼ 步驟 1：電子';}
           if(!next){label.hidden=true;if(target){target.classList.remove('thor-guide-focus');target=null;}return;}
           if(next!==target){
             if(target)target.classList.remove('thor-guide-focus');
