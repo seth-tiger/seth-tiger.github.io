@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.13
+// @version      1.6.14
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
@@ -53,7 +53,7 @@
         var target=null,active=true,scheduled=false,step=1;document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a,button,li,[role=button],div,span');if(el&&(el.textContent||'').replace(/\s+/g,'')==='電子')step=2;},true);
         var norm=function(s){return (s||'').replace(/\s+/g,'').trim();};
         var visible=function(e){var b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>2&&b.height>2&&s.visibility!=='hidden'&&s.display!=='none'&&Number(s.opacity)>.05&&b.bottom>0&&b.top<innerHeight;};
-        function position(){if(!target||!target.isConnected){label.hidden=true;frame.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;frame.hidden=label.hidden;frame.style.left=(b.left-5)+'px';frame.style.top=(b.top-5)+'px';frame.style.width=(b.width+2)+'px';frame.style.height=(b.height+2)+'px';var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(b.top<90?b.bottom+8:Math.max(4,b.top-48))+'px';}
+        function position(){if(!target||!target.isConnected){label.hidden=true;frame.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;frame.hidden=label.hidden;if((target.textContent||'').replace(/\s+/g,'')==='富遊電子'){var fw=150;frame.style.left=(b.left+b.width/2-fw/2)+'px';frame.style.top=(b.bottom-135)+'px';frame.style.width=(fw-8)+'px';frame.style.height='128px';}else{frame.style.left=(b.left-5)+'px';frame.style.top=(b.top-5)+'px';frame.style.width=(b.width+2)+'px';frame.style.height=(b.height+2)+'px';}var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(b.top<90?b.bottom+8:Math.max(4,b.top-48))+'px';}
         function findExact(text,topMax){
           var all=[].slice.call(document.querySelectorAll('a,button,li,div,span,p,img'));
           return all.filter(function(e){return visible(e)&&norm(e.tagName==='IMG'?e.alt:e.textContent)===norm(text)&&(!topMax||e.getBoundingClientRect().top<topMax);})
@@ -83,7 +83,7 @@
           var nav=findExact('電子',140);
           if(gameEl){next=wrapCard(gameEl);msg='▼ 請選擇此遊戲：'+gameName;}
           else if(step===1&&nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▼ 步驟 1：電子';}
-          else if(provider){next=wrapCard(provider);msg='▼ 步驟 2：富遊電子';}
+          else if(provider){next=provider;msg='▼ 步驟 2：富遊電子';}
           else if(nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▼ 步驟 1：電子';}
           if(!next){label.hidden=true;if(target){target.classList.remove('thor-guide-focus');target=null;}return;}
           if(next!==target){
@@ -311,7 +311,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.13');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.14');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -956,7 +956,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.13｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.14｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
