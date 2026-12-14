@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.11
+// @version      1.6.12
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
@@ -49,11 +49,11 @@
         label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 16px system-ui;box-shadow:0 0 15px #00d5ff88;pointer-events:none;white-space:nowrap';
         close.type='button';close.textContent='取消提示';
         close.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px;font:13px system-ui';
-        document.body.append(label,close);
+        var frame=document.createElement('div');frame.style.cssText='position:fixed;z-index:2147483645;border:4px solid #00f5ff;border-radius:10px;box-shadow:0 0 14px 3px #00eaff,0 0 28px 5px #009dff99;pointer-events:none';document.body.append(frame,label,close);
         var target=null,active=true,scheduled=false,step=1;document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a,button,li,[role=button],div,span');if(el&&(el.textContent||'').replace(/\s+/g,'')==='電子')step=2;},true);
         var norm=function(s){return (s||'').replace(/\s+/g,'').trim();};
         var visible=function(e){var b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>2&&b.height>2&&s.visibility!=='hidden'&&s.display!=='none'&&Number(s.opacity)>.05&&b.bottom>0&&b.top<innerHeight;};
-        function position(){if(!target||!target.isConnected){label.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(b.top<90?b.bottom+8:Math.max(4,b.top-48))+'px';}
+        function position(){if(!target||!target.isConnected){label.hidden=true;frame.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;frame.hidden=label.hidden;frame.style.left=(b.left-5)+'px';frame.style.top=(b.top-5)+'px';frame.style.width=(b.width+2)+'px';frame.style.height=(b.height+2)+'px';var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=(b.top<90?b.bottom+8:Math.max(4,b.top-48))+'px';}
         function findExact(text,topMax){
           var all=[].slice.call(document.querySelectorAll('a,button,li,div,span,p,img'));
           return all.filter(function(e){return visible(e)&&norm(e.tagName==='IMG'?e.alt:e.textContent)===norm(text)&&(!topMax||e.getBoundingClientRect().top<topMax);})
@@ -97,7 +97,7 @@
         function schedule(){if(!active||scheduled)return;scheduled=true;requestAnimationFrame(function(){scheduled=false;locate();});}
         var observer=new MutationObserver(schedule);
         observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style','alt']});
-        function clear(){active=false;observer.disconnect();if(target)target.classList.remove('thor-guide-focus');label.remove();close.remove();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',schedule);}
+        function clear(){active=false;observer.disconnect();if(target)target.classList.remove('thor-guide-focus');label.remove();close.remove();frame.remove();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',schedule);}
         close.onclick=function(){guideSet(null);clear();};
         window.addEventListener('scroll',position,true);
         window.addEventListener('resize',schedule);
@@ -311,7 +311,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.9');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.12');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -956,7 +956,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.9｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.12｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
