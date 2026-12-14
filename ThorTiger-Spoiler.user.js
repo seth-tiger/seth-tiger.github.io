@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.16
+// @version      1.6.17
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
@@ -37,7 +37,7 @@
     },true);
     return;
   }
-  if(location.hostname==='rggo5269.com'){
+  if(location.hostname==='rggo5269.com'||(location.hostname==='casino.rgslotgame.com'&&!/game=/.test(location.search))){
     guideGet(function(sel){
       if(!sel||!sel.game||sel.expires<Date.now())return;
       var gameName=sel.game;
@@ -79,7 +79,7 @@
             if(target){target.classList.remove('thor-guide-focus');target=null;}label.hidden=true;return;
           }
           var next=null,msg='';
-          var gameEl=findExact(gameName)||findExact(gameName.replace('Ⅰ','I').replace('Ⅱ','II'));
+          var gameEl=findExact(gameName)||findExact(gameName.replace('Ⅰ','I').replace('Ⅱ','II'));if(!gameEl){var key=gameName.replace('Ⅱ','2').replace('Ⅰ','');gameEl=[].slice.call(document.querySelectorAll('a,button,li,div,span,p')).filter(function(e){return visible(e)&&(e.textContent||'').replace(/\s+/g,'').indexOf(key)>-1;}).sort(function(a,b){return a.getBoundingClientRect().width-b.getBoundingClientRect().width;})[0]||null;}
           if(!gameEl&&gameName.indexOf('戰神賽特')===0){
             var imgs=[].slice.call(document.querySelectorAll('img[alt]'));
             gameEl=imgs.filter(function(i){return visible(i)&&/戰神賽特/.test(i.alt)&&((gameName.indexOf('Ⅱ')>-1)==/2|Ⅱ/.test(i.alt));})[0]||null;
@@ -315,8 +315,9 @@
   }
 
   function ensureBadge() {
+    if (!/game=|SlotGame/.test(location.href)) return;
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.16');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.17');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -333,6 +334,7 @@
   }
 
   function ensurePanel() {
+    if (!/game=|SlotGame/.test(location.href)) return;
     if (host || !document.body) return;
 
     host = el('div');
@@ -961,7 +963,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.16｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.17｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
