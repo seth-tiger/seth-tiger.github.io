@@ -1,14 +1,20 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.4
+// @version      1.6.5
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
+// @match        https://seth-tiger.github.io/rg.html*
+// @match        https://rggo5269.com/*
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
 // @match        https://gameweb.rsgaming955.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming966.com/Web/SlotGame5*
 // @match        https://gameweb.rsgaming999.com/Web/SlotGame5*
 // @grant        unsafeWindow
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM.getValue
+// @grant        GM.setValue
 // @run-at       document-start
 // @downloadURL  https://seth-tiger.github.io/ThorTiger-Spoiler.user.js
 // @updateURL    https://seth-tiger.github.io/ThorTiger-Spoiler.user.js
@@ -16,6 +22,96 @@
 
 (function () {
   'use strict';
+
+  // ===== 富遊電子入口藍框提示（像 RSG）=====
+  var GUIDE_KEY='thor_fuyou_guide_v1';
+  var GUIDE_GAMES={game2:'戰神賽特Ⅰ',seth:'戰神賽特Ⅱ',game3:'屠龍勇者',game4:'魔龍傳奇',game5:'忍',game6:'爆爆怪妞',game7:'大法師',game8:'搖滾派對'};
+  function guideSet(v){try{if(typeof GM_setValue==='function')GM_setValue(GUIDE_KEY,v);else if(typeof GM!=='undefined'&&GM.setValue)GM.setValue(GUIDE_KEY,v);else localStorage.setItem(GUIDE_KEY,JSON.stringify(v));}catch(e){}}
+  function guideGet(cb){try{if(typeof GM_getValue==='function'){var v=GM_getValue(GUIDE_KEY,null);if(v&&v.then)v.then(cb);else cb(v);}else if(typeof GM!=='undefined'&&GM.getValue){GM.getValue(GUIDE_KEY,null).then(cb);}else cb(JSON.parse(localStorage.getItem(GUIDE_KEY)||'null'));}catch(e){cb(null);}}
+  if(location.hostname==='seth-tiger.github.io'){
+    document.addEventListener('DOMContentLoaded',function(){
+      Object.keys(GUIDE_GAMES).forEach(function(id){
+        var el=document.getElementById(id);if(!el)return;
+        el.addEventListener('click',function(e){
+          e.preventDefault();e.stopPropagation();
+          guideSet({game:GUIDE_GAMES[id],expires:Date.now()+20*60*1000});
+          location.href='https://rggo5269.com/zh-tw/entry/login';
+        },true);
+      });
+    });
+    return;
+  }
+  if(location.hostname==='rggo5269.com'){
+    guideGet(function(sel){
+      if(!sel||!sel.game||sel.expires<Date.now())return;
+      var gameName=sel.game;
+      function start(){
+        var style=document.createElement('style');
+        style.textContent='.thor-guide-focus{outline:4px solid #00f5ff!important;outline-offset:3px!important;box-shadow:0 0 12px 3px #00eaff,0 0 26px 4px #009dff99!important;border-radius:6px}';
+        document.head.append(style);
+        var label=document.createElement('div'),close=document.createElement('button');
+        label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 16px system-ui;box-shadow:0 0 15px #00d5ff88;pointer-events:none;white-space:nowrap';
+        close.type='button';close.textContent='取消提示';
+        close.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#10233e;color:#e0efff;border:1px solid #80c5ff;border-radius:8px;padding:8px 12px;font:13px system-ui';
+        document.body.append(label,close);
+        var target=null,active=true,scheduled=false;
+        var norm=function(s){return (s||'').replace(/\s+/g,'').trim();};
+        var visible=function(e){var b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>2&&b.height>2&&s.visibility!=='hidden'&&s.display!=='none'&&Number(s.opacity)>.05&&b.bottom>0&&b.top<innerHeight;};
+        function position(){if(!target||!target.isConnected){label.hidden=true;return;}var b=target.getBoundingClientRect();label.hidden=b.bottom<0||b.top>innerHeight;var w=label.offsetWidth||220;label.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';label.style.top=Math.max(4,b.top-48)+'px';}
+        function findExact(text,topMax){
+          var all=[].slice.call(document.querySelectorAll('a,button,li,div,span,p,img'));
+          return all.filter(function(e){return visible(e)&&norm(e.tagName==='IMG'?e.alt:e.textContent)===norm(text)&&(!topMax||e.getBoundingClientRect().top<topMax);})
+            .sort(function(a,b){return a.getBoundingClientRect().width-b.getBoundingClientRect().width;})[0]||null;
+        }
+        function wrapCard(el){
+          var best=el;
+          for(var a=el.parentElement,i=0;a&&a!==document.body&&i<6;a=a.parentElement,i++){
+            var b=a.getBoundingClientRect();
+            if(b.width>Math.min(420,innerWidth*.9)||b.height>480)break;
+            if(a.querySelector('img')&&b.width>70&&b.height>70){best=a;break;}
+          }
+          return best;
+        }
+        function locate(){
+          if(!active)return;
+          if(/\/entry\/login/.test(location.pathname)||[].slice.call(document.querySelectorAll('input[type=password]')).some(visible)){
+            if(target){target.classList.remove('thor-guide-focus');target=null;}label.hidden=true;return;
+          }
+          var next=null,msg='';
+          var gameEl=findExact(gameName)||findExact(gameName.replace('Ⅰ','I').replace('Ⅱ','II'));
+          if(!gameEl&&gameName.indexOf('戰神賽特')===0){
+            var imgs=[].slice.call(document.querySelectorAll('img[alt]'));
+            gameEl=imgs.filter(function(i){return visible(i)&&/戰神賽特/.test(i.alt)&&((gameName.indexOf('Ⅱ')>-1)==/2|Ⅱ/.test(i.alt));})[0]||null;
+          }
+          var provider=findExact('富遊電子');
+          var nav=findExact('電子',140);
+          if(gameEl){next=wrapCard(gameEl);msg='▼ 請選擇此遊戲：'+gameName;}
+          else if(provider){next=wrapCard(provider);msg='▼ 步驟 2：富遊電子';}
+          else if(nav){next=nav.closest('a,button,li,[role=button]')||nav;msg='▲ 步驟 1：電子';}
+          if(!next){label.hidden=true;if(target){target.classList.remove('thor-guide-focus');target=null;}return;}
+          if(next!==target){
+            if(target)target.classList.remove('thor-guide-focus');
+            target=next;target.classList.add('thor-guide-focus');
+            if(gameEl)target.scrollIntoView({block:'center',behavior:'auto'});
+          }
+          if(label.textContent!==msg)label.textContent=msg;
+          position();
+        }
+        function schedule(){if(!active||scheduled)return;scheduled=true;requestAnimationFrame(function(){scheduled=false;locate();});}
+        var observer=new MutationObserver(schedule);
+        observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style','alt']});
+        function clear(){active=false;observer.disconnect();if(target)target.classList.remove('thor-guide-focus');label.remove();close.remove();window.removeEventListener('scroll',position,true);window.removeEventListener('resize',schedule);}
+        close.onclick=function(){guideSet(null);clear();};
+        window.addEventListener('scroll',position,true);
+        window.addEventListener('resize',schedule);
+        document.addEventListener('click',schedule,true);
+        window.addEventListener('pagehide',clear,{once:true});
+        locate();
+      }
+      if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+    });
+    return;
+  }
 
   var LOGO_URL = 'https://seth-tiger.github.io/a7c3056f-89d1-4007-ae09-2f6d51c40548.webp';
   var SYMBOL_NAMES_3045 = {
