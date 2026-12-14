@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.12
+// @version      1.6.13
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
@@ -43,7 +43,7 @@
       var gameName=sel.game;
       function start(){
         var style=document.createElement('style');
-        style.textContent='.thor-guide-focus{outline:4px solid #00f5ff!important;outline-offset:3px!important;box-shadow:0 0 12px 3px #00eaff,0 0 26px 4px #009dff99!important;border-radius:6px}';
+        style.textContent='';
         document.head.append(style);
         var label=document.createElement('div'),close=document.createElement('button');
         label.style.cssText='position:fixed;z-index:2147483646;background:#06354b;color:#bfffff;border:2px solid #00f5ff;border-radius:9px;padding:8px 12px;font:bold 16px system-ui;box-shadow:0 0 15px #00d5ff88;pointer-events:none;white-space:nowrap';
@@ -63,7 +63,7 @@
           var best=el;
           for(var a=el.parentElement,i=0;a&&a!==document.body&&i<6;a=a.parentElement,i++){
             var b=a.getBoundingClientRect();
-            if(b.width>Math.min(420,innerWidth*.9)||b.height>480)break;
+            if(b.width>260||b.height>320)break;
             if(a.querySelector('img')&&b.width>70&&b.height>70){best=a;break;}
           }
           return best;
@@ -311,7 +311,7 @@
 
   function ensureBadge() {
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.12');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.13');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -956,7 +956,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.12｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.13｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
