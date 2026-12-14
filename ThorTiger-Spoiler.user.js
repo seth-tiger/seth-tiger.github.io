@@ -1,9 +1,8 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.7
+// @version      1.6.8
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
-// @match        https://seth-tiger.github.io/rg.html*
 // @match        https://rggo5269.com/*
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -28,21 +27,6 @@
   var GUIDE_GAMES={game2:'戰神賽特Ⅰ',seth:'戰神賽特Ⅱ',game3:'屠龍勇者',game4:'魔龍傳奇',game5:'忍',game6:'爆爆怪妞',game7:'大法師',game8:'搖滾派對'};
   function guideSet(v){try{if(typeof GM_setValue==='function')GM_setValue(GUIDE_KEY,v);else if(typeof GM!=='undefined'&&GM.setValue)GM.setValue(GUIDE_KEY,v);else localStorage.setItem(GUIDE_KEY,JSON.stringify(v));}catch(e){}}
   function guideGet(cb){try{if(typeof GM_getValue==='function'){var v=GM_getValue(GUIDE_KEY,null);if(v&&v.then)v.then(cb);else cb(v);}else if(typeof GM!=='undefined'&&GM.getValue){GM.getValue(GUIDE_KEY,null).then(cb);}else cb(JSON.parse(localStorage.getItem(GUIDE_KEY)||'null'));}catch(e){cb(null);}}
-  if(location.hostname==='seth-tiger.github.io'){
-    var guideAttach=function(){
-      Object.keys(GUIDE_GAMES).forEach(function(id){
-        var el=document.getElementById(id);if(!el||el.dataset.thorGuide)return;el.dataset.thorGuide='1';
-        el.addEventListener('click',function(e){
-          e.preventDefault();e.stopPropagation();
-          guideSet({game:GUIDE_GAMES[id],expires:Date.now()+20*60*1000});
-          location.href='https://rggo5269.com/#/ag/k02';
-        },true);
-      });
-    };
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',guideAttach);else guideAttach();
-    var guideTimer=setInterval(guideAttach,500);setTimeout(function(){clearInterval(guideTimer);},15000);
-    return;
-  }
   if(location.hostname==='rggo5269.com'){
     guideGet(function(sel){
       if(!sel||!sel.game||sel.expires<Date.now())return;
