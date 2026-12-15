@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜iOS 專用相容版
 // @namespace    https://seth-tiger.github.io/ios
-// @version      1.0.5
+// @version      1.0.6
 // @description  iOS 單一安裝入口；入口提示及指定兩款遊戲工具。
 // @match        https://seth-tiger.github.io/rsg.html*
 // @match        https://rggo5269.com/*
