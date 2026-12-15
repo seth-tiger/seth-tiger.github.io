@@ -41,16 +41,7 @@ footer{text-align:center;color:#5b7d9f;font-size:13px;border-top:1px solid #2c52
 
 
 <div class="plaque" id="features">✦ 核心功能 ✦</div>
-<div class="grid">
-<div class="card"><div class="icon">📊</div><h3>數據觀察</h3><p>初始點數、目前點數、即時戰果、免遊次數，一進遊戲自動顯示。</p></div>
-<div class="card"><div class="icon">🎯</div><h3>盤面監測</h3><p>盤面分析指數、連消估計、符號統計，門檻達標自動停止轉動。</p></div>
-<div class="card"><div class="icon">🔔</div><h3>符號訊號</h3><p>自訂符號顆數，剛好達標即提醒並可自動停止，倍率球顏色分級顯示。</p></div>
-<div class="card"><div class="icon">🏆</div><h3>房號熱度</h3><p>空房熱度排名即時更新，挑台不用一頁一頁找。</p></div>
-<div class="card"><div class="icon">🛡️</div><h3>止盈止損</h3><p>設定目標點數，達標自動停止，幫你守住戰果。</p></div>
-<div class="card"><div class="icon">🧭</div><h3>入口提示</h3><p>藍框一步步引導進到正確遊戲，新手也不會迷路。</p></div>
-</div>
-
-<div class="plaque" id="games">✦ 支援遊戲 ✦</div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr)"><img class="featImg" data-i="0" alt="核心功能" style="width:100%;border-radius:16px;mix-blend-mode:multiply"><img class="featImg" data-i="1" alt="核心功能" style="width:100%;border-radius:16px;mix-blend-mode:multiply"><img class="featImg" data-i="2" alt="核心功能" style="width:100%;border-radius:16px;mix-blend-mode:multiply"><img class="featImg" data-i="3" alt="核心功能" style="width:100%;border-radius:16px;mix-blend-mode:multiply"><img class="featImg" data-i="4" alt="核心功能" style="width:100%;border-radius:16px;mix-blend-mode:multiply"><img class="featImg" data-i="5" alt="核心功能" style="width:100%;border-radius:16px;mix-blend-mode:multiply"></div><div class="plaque" id="games">✦ 支援遊戲 ✦</div>
 <div class="grid">
 <div class="card"><span class="tag">可進入</span><h3>雷神之錘</h3><p>RSG 電子人氣老虎機，完整盤面與訊號工具支援。</p><a class="btn blue" href="./rsg.html">前往 RSG 專區 ↗</a></div>
 <div class="card"><span class="tag">可進入</span><h3>雷神之錘 II：雷霆風暴</h3><p>續作升級，工具自動對應正確遊戲提示。</p><a class="btn blue" href="./rsg.html">前往 RSG 專區 ↗</a></div>
@@ -93,4 +84,4 @@ function show(n){i=(n+imgs.length)%imgs.length;imgs.forEach(function(im,k){im.cl
 document.getElementById('prev').onclick=function(){show(i-1)};
 document.getElementById('next').onclick=function(){show(i+1)};
 show(0);setInterval(function(){show(i+1)},4000);}
-</script><script src="./landing-bg.js"></script><script src="./landing-plaque.js"></script><script>document.getElementById("plaqueImg").src=window.__plaque;</script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.prepend(d);</script></body></html>
+</script><script src="./landing-bg.js"></script><script src="./landing-plaque.js"></script><script src="./landing-feat.js"></script><script>document.querySelectorAll(".featImg").forEach(function(im){im.src=window.__feat[im.dataset.i]});</script><script>document.getElementById("plaqueImg").src=window.__plaque;</script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.prepend(d);</script></body></html>
