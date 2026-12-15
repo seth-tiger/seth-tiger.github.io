@@ -94,4 +94,4 @@ function show(n){i=(n+imgs.length)%imgs.length;imgs.forEach(function(im,k){im.cl
 document.getElementById('prev').onclick=function(){show(i-1)};
 document.getElementById('next').onclick=function(){show(i+1)};
 show(0);setInterval(function(){show(i+1)},4000);}
-</script><script src="./landing-bg.js"></script><script>document.body.style.backgroundImage="url("+window.__landingBg+")";document.body.style.backgroundSize="cover";document.body.style.backgroundAttachment="fixed";document.body.style.backgroundPosition="center";</script></body></html>
+</script><script src="./landing-bg.js"></script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.prepend(d);</script></body></html>
