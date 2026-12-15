@@ -11,7 +11,7 @@ nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;pad
 nav img{height:36px}nav .links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}nav a{color:#ffd76a;text-decoration:none;border:1px solid #8a6a1f;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800}
 main{max-width:1100px;margin:auto;padding:20px 16px 80px}
 .hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid #3d6ea5;box-shadow:0 20px 50px #0008}
-.hero img{width:100%;display:none}.hero img.on{display:block}
+.hero{aspect-ratio:1920/660}.hero img{width:100%;height:100%;object-fit:contain;display:none}.hero img.on{display:block}@media(max-width:767px){.hero{aspect-ratio:1200/490}}
 .hero button{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:20px;cursor:pointer}
 #prev{left:10px}#next{right:10px}.dots{text-align:center;margin:10px}.dots span{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3d6ea5;margin:0 4px}.dots span.on{background:#ffd76a}
 h1{text-align:center;color:#ffd76a;font-size:34px;margin:34px 0 8px;text-shadow:0 3px 14px #000}
@@ -34,9 +34,7 @@ footer{text-align:center;color:#8aa8c7;font-size:13px;border-top:1px solid #2c52
 <div class="links"><a href="#features">核心功能</a><a href="#games">支援遊戲</a><a href="#steps">新手教學</a><a href="#download">下載專區</a><a href="#faq">常見問題</a></div></nav>
 <main>
 <div class="hero" id="hero">
-<img class="on" src="./7ac77d00-3813-42fb-8628-2cb5c7654717.webp" alt="雷神之虎優惠">
-<img src="./91d31bf9-dabe-4e0e-8b54-86ca8eddcbde.webp" alt="首存1000送1000">
-<img src="./a11afb1c-0677-43b0-aa13-78f312d5558e.webp" alt="VIP等級平轉返水">
+
 <button id="prev">‹</button><button id="next">›</button></div>
 <div class="dots" id="dots"></div>
 <h1>雷神之虎智慧輔助系統</h1>
@@ -90,10 +88,10 @@ footer{text-align:center;color:#8aa8c7;font-size:13px;border-top:1px solid #2c52
 </main>
 <a class="float" href="https://lin.ee/Z6glfJr">💬 官方客服</a>
 <script>
-var imgs=document.querySelectorAll('#hero img'),dots=document.getElementById('dots'),i=0;
+fetch('https://thor-tiger-api.love06270430.workers.dev/api/carousel/public').then(r=>r.json()).then(d=>{(d.items||[]).forEach(it=>{var im=document.createElement('img');im.src=innerWidth<768?it.mobile:it.desktop;im.alt='雷神之虎優惠';document.getElementById('hero').prepend(im)});init()});function init(){var imgs=document.querySelectorAll('#hero img'),dots=document.getElementById('dots'),i=0;
 imgs.forEach(function(_,k){var s=document.createElement('span');if(k===0)s.className='on';dots.appendChild(s)});
 function show(n){i=(n+imgs.length)%imgs.length;imgs.forEach(function(im,k){im.className=k===i?'on':''});dots.querySelectorAll('span').forEach(function(s,k){s.className=k===i?'on':''})}
 document.getElementById('prev').onclick=function(){show(i-1)};
 document.getElementById('next').onclick=function(){show(i+1)};
-setInterval(function(){show(i+1)},4000);
+show(0);setInterval(function(){show(i+1)},4000);}
 </script></body></html>
