@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.21
+// @version      1.6.22
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://seth-tiger.github.io/rsg.html*
@@ -42,7 +42,7 @@
   if(location.hostname==='rggo5269.com'||(/rgslotgame\.com$/.test(location.hostname)&&!/game=/.test(location.search))){
     guideGet(function(sel){
       if(!sel||!sel.game||sel.expires<Date.now())return;
-      window.__thorFuyouGuide=true;
+      window.__thorFuyouGuide=true;try{localStorage.setItem('thor_fuyou_guide_active',String(sel.expires))}catch(e){}
       var gameName=sel.game;
       function start(){
         var style=document.createElement('style');
@@ -320,7 +320,7 @@
   function ensureBadge() {
     if (!/game=/.test(location.href)) return;
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.21');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.22');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -966,7 +966,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.21｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.22｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
