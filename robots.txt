@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://seth-tiger.github.io/sitemap.xml
