@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         雷神之虎｜遊戲劇透（測試版）
+// @name         雷神之虎｜富遊電子輔助程式
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.23
-// @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
+// @version      1.6.24
+// @description  富遊電子輔助工具：入口提示、數據與盤面監測。
 // @match        https://seth-tiger.github.io/rg.html*
 // @match        https://seth-tiger.github.io/rsg.html*
 // @match        https://rggo5269.com/*
