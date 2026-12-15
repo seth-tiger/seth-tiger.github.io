@@ -1,9 +1,10 @@
 // ==UserScript==
 // @name         雷神之虎｜遊戲劇透（測試版）
 // @namespace    https://seth-tiger.github.io/spoiler
-// @version      1.6.20
+// @version      1.6.21
 // @description  按下轉動後，提早顯示伺服器已回傳的本局結果（贏分／倍率／免費遊戲）。只讀取、不修改任何遊戲資料。
 // @match        https://seth-tiger.github.io/rg.html*
+// @match        https://seth-tiger.github.io/rsg.html*
 // @match        https://rggo5269.com/*
 // @match        https://casino.rgslotgame.com/*
 // @match        https://rgslotgame.com/*
@@ -28,6 +29,7 @@
   var GUIDE_GAMES={game2:'戰神賽特Ⅰ',seth:'戰神賽特Ⅱ',game3:'屠龍勇者',game4:'魔龍傳奇',game5:'忍',game6:'爆爆怪妞',game7:'大法師',game8:'搖滾派對'};
   function guideSet(v){try{if(typeof GM_setValue==='function')GM_setValue(GUIDE_KEY,v);else if(typeof GM!=='undefined'&&GM.setValue)GM.setValue(GUIDE_KEY,v);else localStorage.setItem(GUIDE_KEY,JSON.stringify(v));}catch(e){}}
   function guideGet(cb){try{if(typeof GM_getValue==='function'){var v=GM_getValue(GUIDE_KEY,null);if(v&&v.then)v.then(cb);else cb(v);}else if(typeof GM!=='undefined'&&GM.getValue){GM.getValue(GUIDE_KEY,null).then(cb);}else cb(JSON.parse(localStorage.getItem(GUIDE_KEY)||'null'));}catch(e){cb(null);}}
+  if(location.hostname==='seth-tiger.github.io'&&location.pathname==='/rsg.html'){guideSet(null);return;}
   if(location.hostname==='seth-tiger.github.io'&&location.pathname==='/rg.html'){
     // 只記錄選了哪款遊戲，不攔截點擊：不 preventDefault、不 stopPropagation，
     // 頁面原本的 onclick 跳轉照常執行，進富遊大廳後藍框才知道要框哪款。
@@ -38,8 +40,9 @@
     return;
   }
   if(location.hostname==='rggo5269.com'||(/rgslotgame\.com$/.test(location.hostname)&&!/game=/.test(location.search))){
-    window.__thorFuyouGuide=true;guideGet(function(sel){
+    guideGet(function(sel){
       if(!sel||!sel.game||sel.expires<Date.now())return;
+      window.__thorFuyouGuide=true;
       var gameName=sel.game;
       function start(){
         var style=document.createElement('style');
@@ -317,7 +320,7 @@
   function ensureBadge() {
     if (!/game=/.test(location.href)) return;
     if (badge || !document.body) return;
-    badge = el('div', null, '🔍 劇透已載入 v1.6.20');
+    badge = el('div', null, '🔍 劇透已載入 v1.6.21');
     badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;' +
       'background:rgba(8,24,47,.85);color:#a9dbff;border:1px solid #3979b8;border-radius:8px;' +
       'padding:2px 8px;font:11px system-ui,sans-serif;cursor:pointer';
@@ -963,7 +966,7 @@
       }
       msgCount++;
       ensureBadge();
-      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.20｜訊息 ' + msgCount;
+      if (badge) badge.textContent = '🔍 劇透已載入 v1.6.21｜訊息 ' + msgCount;
       ensurePanel();
       if (host) host.style.display = 'block';
       checkLimits();
