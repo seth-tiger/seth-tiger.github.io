@@ -1,1 +1,30 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>獨家優惠｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎獨家優惠"><style>body{margin:0;font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(#eaf5ff,#cfe8fb);color:#173a5e;min-height:100vh}nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}main{max-width:760px;margin:auto;padding:36px 18px;text-align:center}h1{color:#0d4f96}.card{background:#ffffffc9;border:1px solid #b9d6f2;border-radius:18px;padding:28px 22px;font-size:18px;line-height:1.8}.btn{display:block;max-width:420px;margin:26px auto;padding:16px;border-radius:14px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;text-decoration:none;font-weight:900;font-size:18px}.back{color:#1463b8}</style></head><body><nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎 THOR TIGER" style="height:30px"></nav><main><h1>獨家優惠</h1><div class="card">首存 1000 送 1000、舊平台 VIP 等級平轉最高返水 0.7%、新會員好禮五選一。</div><a class="btn" href="https://rggo5269.com/#/ag/k02">立即註冊領優惠</a><a class="back" href="./landing.html">← 回落地頁</a></main></body></html>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>獨家優惠｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎獨家優惠"><style>
+body{margin:0;font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(#eaf5ff,#cfe8fb);color:#173a5e;min-height:100vh}
+nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}nav a{margin-left:auto;color:#1463b8}
+main{max-width:900px;margin:auto;padding:24px 14px;text-align:center}h1{color:#0d4f96;margin:6px}
+.book{display:flex;gap:6px;background:linear-gradient(#8a5a2b,#5f3c18);padding:12px;border-radius:14px;box-shadow:0 14px 36px #0004}
+.page{flex:1;background:#fff;border-radius:8px;overflow:hidden;min-height:300px;display:flex;align-items:center;justify-content:center}
+.page img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:16px;margin:16px}
+button{padding:10px 22px;border:0;border-radius:10px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;font-weight:900;cursor:pointer}button:disabled{opacity:.4}
+.note{background:#ffffffc9;border:1px solid #b9d6f2;border-radius:14px;padding:16px;text-align:left;line-height:1.8}
+.btn{display:block;max-width:420px;margin:20px auto;padding:15px;border-radius:14px;background:linear-gradient(#ffd65c,#f0a500);color:#6b3d00;text-decoration:none;font-weight:900}
+#zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:99}#zoom img{max-width:96vw;max-height:94vh}
+@media(max-width:640px){.page:nth-child(2){display:none}}
+</style></head><body>
+<nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
+<main><h1>獨家優惠</h1><p>左右翻頁・點擊圖片放大查看</p>
+<div class="book"><div class="page"><img id="p1" alt="優惠"></div><div class="page"><img id="p2" alt="優惠"></div></div>
+<div class="ctrl"><button id="prev">〈 上一頁</button><span id="info"></span><button id="next">下一頁 〉</button></div>
+<div class="note"><b>活動注意事項：</b><br>1. 首存 1000 送 1000、舊平台 VIP 等級平轉最高返水 0.7%、新會員好禮五選一。<br>2. 優惠領取請透過 LINE 官方客服確認。</div>
+<a class="btn" href="https://rggo5269.com/#/ag/k02">立即註冊領優惠</a></main>
+<div id="zoom"><img id="zimg"></div>
+<script>
+var imgs=[],idx=0,per=innerWidth<=640?1:2;
+function show(){document.getElementById('p1').src=imgs[idx]||'';document.getElementById('p2').src=imgs[idx+1]||'';document.getElementById('info').textContent=(idx+1)+'-'+Math.min(idx+per,imgs.length)+' / '+imgs.length;document.getElementById('prev').disabled=idx<=0;document.getElementById('next').disabled=idx+per>=imgs.length}
+document.getElementById('prev').onclick=function(){idx=Math.max(0,idx-per);show()};
+document.getElementById('next').onclick=function(){idx=Math.min(imgs.length-per,idx+per);show()};
+document.querySelectorAll('.page img').forEach(function(im){im.onclick=function(){document.getElementById('zimg').src=im.src;document.getElementById('zoom').style.display='flex'}});
+document.getElementById('zoom').onclick=function(){this.style.display='none'};
+fetch('https://thor-tiger-api.love06270430.workers.dev/api/carousel/public').then(r=>r.json()).then(d=>{imgs=(d.items||[]).map(x=>x.desktop||x.mobile).filter(Boolean);show()});
+</script></body></html>
