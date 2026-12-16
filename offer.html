@@ -26,5 +26,5 @@ document.getElementById('prev').onclick=function(){idx=Math.max(0,idx-per);show(
 document.getElementById('next').onclick=function(){idx=Math.min(imgs.length-per,idx+per);show()};
 document.querySelectorAll('.page img').forEach(function(im){im.onclick=function(){document.getElementById('zimg').src=im.src;document.getElementById('zoom').style.display='flex'}});
 document.getElementById('zoom').onclick=function(){this.style.display='none'};
-fetch('https://thor-tiger-api.love06270430.workers.dev/api/carousel/public').then(r=>r.json()).then(d=>{imgs=(d.items||[]).map(x=>x.desktop||x.mobile).filter(Boolean);show()});
+fetch('https://thor-tiger-api.love06270430.workers.dev/api/offer-images').then(r=>r.json()).then(d=>{if(d.images&&d.images.length){imgs=d.images;show()}else throw 0}).catch(()=>fetch('https://thor-tiger-api.love06270430.workers.dev/api/carousel/public').then(r=>r.json()).then(d=>{imgs=(d.items||[]).map(x=>x.desktop||x.mobile).filter(Boolean);show()}));
 </script></body></html>
