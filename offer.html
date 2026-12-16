@@ -16,7 +16,7 @@ button{padding:10px 22px;border:0;border-radius:10px;background:linear-gradient(
 .book::after{content:"";position:absolute;top:8px;bottom:8px;left:50%;width:10px;transform:translateX(-50%);background:linear-gradient(90deg,#0006,#ffffff44,#0006);z-index:4;pointer-events:none}
 .page{border:2px solid #ffd65c}</style></head><body>
 <nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
-<main><h1>獨家優惠</h1><p>左右翻頁・點擊圖片放大查看</p>
+<main><h1 style="position:absolute;left:-9999px">獨家優惠</h1><img id="offerTitle" alt="獨家優惠 左右翻頁・點擊圖片放大查看" style="width:min(92vw,640px)">
 <div class="book"><div class="page"><img id="p1" alt="優惠"><span class="pnum" id="n1"></span></div><div class="page"><img id="p2" alt="優惠"><span class="pnum" id="n2"></span></div></div>
 <div class="leaf" id="leaf"><img id="leafFront"><img id="leafBack" class="back"></div><div class="ctrl"><button id="prev">〈 上一頁</button><span id="info"></span><button id="next">下一頁 〉</button></div>
 <div class="note"><b>活動注意事項：</b><br>1. 首存 1000 送 1000、舊平台 VIP 等級平轉最高返水 0.7%、新會員好禮五選一。<br>2. 優惠領取請透過 LINE 官方客服確認。</div>
@@ -29,4 +29,4 @@ var busy=false;function turn(dir){var n=idx+dir*per;if(busy||n<0||n>=imgs.length
 document.querySelectorAll('.page img').forEach(function(im){im.onclick=function(){document.getElementById('zimg').src=im.src;document.getElementById('zoom').style.display='flex'}});
 document.getElementById('zoom').onclick=function(){this.style.display='none'};
 fetch('https://thor-tiger-api.love06270430.workers.dev/api/offer-images').then(r=>r.json()).then(d=>{if(d.images&&d.images.length){imgs=d.images;show()}else throw 0}).catch(()=>fetch('https://thor-tiger-api.love06270430.workers.dev/api/carousel/public').then(r=>r.json()).then(d=>{imgs=(d.items||[]).map(x=>x.desktop||x.mobile).filter(Boolean);show()}));
-</script><script src="./landing-bg.js"></script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.appendChild(d);document.body.style.background="transparent"</script></body></html>
+</script><script src="./landing-bg.js"></script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.appendChild(d);document.body.style.background="transparent"</script><script src="./offer-title.js"></script><script>document.getElementById("offerTitle").src=window.__offerTitle</script></body></html>
