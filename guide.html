@@ -21,16 +21,16 @@ main{max-width:1000px;margin:auto;padding:24px 14px}h1{text-align:center;color:#
 <script>
 var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
 var guides=[
- {t:'訊號自訂教學',c:'電子攻略',e:'🔔',p:'設定符號訊號，達標自動提醒與停止。'},
- {t:'房號分析教學',c:'電子攻略',e:'🏆',p:'看空房熱度排名，選台更有方向。'},
- {t:'盤面監測教學',c:'電子攻略',e:'📊',p:'即時盤面分數與連消估計判讀。'},
- {t:'止盈止損教學',c:'新手必看',e:'🛡️',p:'設定目標與上限，達標自動停止。'},
- {t:'539 數據分析教學',c:'539',e:'🎱',p:'連莊圖、分佈圖與未開號碼統計。'},
- {t:'新手註冊教學',c:'新手必看',e:'📘',p:'註冊帳號、登入 App、輸入富遊會員帳號。'}
+ {u:'guide-signal.html',t:'訊號自訂教學',c:'電子攻略',e:'🔔',p:'設定符號訊號，達標自動提醒與停止。'},
+ {u:'guide-room.html',t:'房號分析教學',c:'電子攻略',e:'🏆',p:'看空房熱度排名，選台更有方向。'},
+ {u:'guide-board.html',t:'盤面監測教學',c:'電子攻略',e:'📊',p:'即時盤面分數與連消估計判讀。'},
+ {u:'guide-stop.html',t:'止盈止損教學',c:'新手必看',e:'🛡️',p:'設定目標與上限，達標自動停止。'},
+ {u:'guide-539.html',t:'539 數據分析教學',c:'539',e:'🎱',p:'連莊圖、分佈圖與未開號碼統計。'},
+ {u:'guide-newbie.html',t:'新手註冊教學',c:'新手必看',e:'📘',p:'註冊帳號、登入 App、輸入富遊會員帳號。'}
 ];
 var cats=['全部'].concat([...new Set(guides.map(g=>g.c))]),cur='全部';
 var F=document.getElementById('filters');
 cats.forEach(function(c){var b=document.createElement('button');b.textContent=c;if(c===cur)b.className='active';b.onclick=function(){cur=c;F.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.textContent===c));render()};F.appendChild(b)});
-function render(){var q=document.getElementById('q').value;document.getElementById('grid').innerHTML=guides.filter(g=>(cur==='全部'||g.c===cur)&&g.t.includes(q)).map(g=>'<article class="card"><div class="cover">'+g.e+'</div><div class="content"><span class="tag">'+g.c+'</span><h3>'+g.t+'</h3><p>'+g.p+'</p><a class="read" href="./">閱讀攻略</a></div></article>').join('')||'<p>找不到攻略</p>'}
+function render(){var q=document.getElementById('q').value;document.getElementById('grid').innerHTML=guides.filter(g=>(cur==='全部'||g.c===cur)&&g.t.includes(q)).map((g,i)=>'<article class="card"><div class="cover">'+g.e+'</div><div class="content"><span class="tag">'+g.c+'</span><h3>'+g.t+'</h3><p>'+g.p+'</p><a class="read" href="./'+g.u+'">閱讀攻略</a></div></article>').join('')||'<p>找不到攻略</p>'}
 document.getElementById('q').oninput=render;render();
 </script></body></html>
