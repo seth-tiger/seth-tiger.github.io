@@ -1,1 +1,36 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>攻略教學｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎攻略教學"><style>body{margin:0;font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(#eaf5ff,#cfe8fb);color:#173a5e;min-height:100vh}nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}main{max-width:760px;margin:auto;padding:36px 18px;text-align:center}h1{color:#0d4f96}.card{background:#ffffffc9;border:1px solid #b9d6f2;border-radius:18px;padding:28px 22px;font-size:18px;line-height:1.8}.btn{display:block;max-width:420px;margin:26px auto;padding:16px;border-radius:14px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;text-decoration:none;font-weight:900;font-size:18px}.back{color:#1463b8}</style></head><body><nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎 THOR TIGER" style="height:30px"></nav><main><h1>攻略教學</h1><div class="card">雷神之虎操作與數據判讀教學，陸續更新中。</div><a class="btn" href="./">前往雷神之虎</a><a class="back" href="./landing.html">← 回落地頁</a></main><script src="./landing-bg.js"></script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.appendChild(d);document.body.style.background="transparent"</script></body></html>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>攻略教學｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎攻略教學"><style>
+body{margin:0;font-family:"Microsoft JhengHei",sans-serif;color:#173a5e;min-height:100vh}
+nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}nav a{margin-left:auto;color:#1463b8}
+main{max-width:1000px;margin:auto;padding:24px 14px}h1{text-align:center;color:#0d4f96}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.toolbar input{padding:11px 16px;border:1px solid #b9d6f2;border-radius:999px;min-width:min(70vw,320px)}
+.filters button{padding:9px 18px;border:1px solid #b9d6f2;border-radius:999px;background:#ffffffc9;color:#1463b8;font-weight:900;cursor:pointer}
+.filters button.active{background:linear-gradient(#2f8fe0,#1463b8);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:#ffffffd9;border:1px solid #b9d6f2;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #7fb3e833}
+.cover{height:150px;background:linear-gradient(145deg,#dff1fd,#9fd0f2);display:flex;align-items:center;justify-content:center;font-size:44px}
+.content{padding:16px}.tag{display:inline-block;background:#eaf5ff;color:#1463b8;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}
+.content h3{margin:10px 0 6px}.content p{color:#4a6b8a;line-height:1.6;margin:0 0 12px}
+.read{display:inline-block;padding:9px 18px;border-radius:10px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;text-decoration:none;font-weight:900}
+</style></head><body>
+<nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
+<main><h1>攻略教學</h1>
+<div class="toolbar"><input id="q" placeholder="搜尋攻略…"><span class="filters" id="filters"></span></div>
+<div class="grid" id="grid"></div></main>
+<script src="./landing-bg.js"></script>
+<script>
+var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
+var guides=[
+ {t:'訊號自訂教學',c:'電子攻略',e:'🔔',p:'設定符號訊號，達標自動提醒與停止。'},
+ {t:'房號分析教學',c:'電子攻略',e:'🏆',p:'看空房熱度排名，選台更有方向。'},
+ {t:'盤面監測教學',c:'電子攻略',e:'📊',p:'即時盤面分數與連消估計判讀。'},
+ {t:'止盈止損教學',c:'新手必看',e:'🛡️',p:'設定目標與上限，達標自動停止。'},
+ {t:'539 數據分析教學',c:'539',e:'🎱',p:'連莊圖、分佈圖與未開號碼統計。'},
+ {t:'新手註冊教學',c:'新手必看',e:'📘',p:'註冊帳號、登入 App、輸入富遊會員帳號。'}
+];
+var cats=['全部'].concat([...new Set(guides.map(g=>g.c))]),cur='全部';
+var F=document.getElementById('filters');
+cats.forEach(function(c){var b=document.createElement('button');b.textContent=c;if(c===cur)b.className='active';b.onclick=function(){cur=c;F.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.textContent===c));render()};F.appendChild(b)});
+function render(){var q=document.getElementById('q').value;document.getElementById('grid').innerHTML=guides.filter(g=>(cur==='全部'||g.c===cur)&&g.t.includes(q)).map(g=>'<article class="card"><div class="cover">'+g.e+'</div><div class="content"><span class="tag">'+g.c+'</span><h3>'+g.t+'</h3><p>'+g.p+'</p><a class="read" href="./">閱讀攻略</a></div></article>').join('')||'<p>找不到攻略</p>'}
+document.getElementById('q').oninput=render;render();
+</script></body></html>
