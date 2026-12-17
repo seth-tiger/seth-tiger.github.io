@@ -17,7 +17,7 @@ input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b
 .like{border:1px solid #b9d6f2;background:#fff;border-radius:999px;padding:6px 14px;color:#1463b8;font-weight:700}
 </style></head><body>
 <nav><img class="siteLogo" style="border-radius:10px"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
-<main><h1>539 討論區</h1><div class="sub">匿名投稿，今天你看好哪幾顆？</div>
+<main><h1 style="position:absolute;left:-9999px">彩球討論區</h1><img id="forumTitle" alt="彩球討論區" style="display:block;width:min(100%,860px);margin:0 auto">
 <div class="panel"><b>🔥 大家最看好</b><div class="hot" id="hot" style="margin-top:10px">載入中…</div></div>
 <div class="panel"><b>✍️ 投稿看好號碼</b>
 <input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
@@ -27,8 +27,8 @@ input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b
 <button class="btn" id="submit">匿名投稿</button><div id="msg" style="text-align:center;color:#1463b8;margin-top:10px"></div></div>
 <h2 style="color:#0d4f96">最新討論</h2><div id="posts">載入中…</div>
 </main>
-<script src="./landing-bg.js"></script><script src="./logo-new.js"></script><script>
-document.querySelectorAll(".siteLogo").forEach(function(i){i.src=window.__logoNew});
+<script src="./landing-bg.js"></script><script src="./forum-title.js"></script><script src="./logo-new.js"></script><script>
+document.getElementById("forumTitle").src=window.__forumTitle;document.querySelectorAll(".siteLogo").forEach(function(i){i.src=window.__logoNew});
 var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
 var API='https://thor-tiger-api.love06270430.workers.dev/api/forum539',sel=[];
 var N=document.getElementById('nums');
