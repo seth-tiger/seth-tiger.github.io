@@ -19,7 +19,7 @@ main{max-width:900px;margin:auto;padding:24px 14px}h1{text-align:center;color:#0
 <label>暱稱</label><input id="name" maxlength="30" placeholder="你的暱稱">
 <label>星等</label><div class="rate" id="rate"></div>
 <label>心得內容</label><textarea id="text" rows="4" maxlength="500" placeholder="分享你的使用心得…"></textarea>
-<label>照片（可選）</label><input type="file" id="photo" accept="image/*">
+<label>照片（可選）</label><input type="file" id="photo" accept="image/*" multiple><div id="photoPrev" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <input id="website" style="display:none" tabindex="-1" autocomplete="off">
 <button class="btn" id="submit">送出投稿</button>
 <p class="hint">投稿經審核後才會顯示。</p><p class="hint" id="msg"></p></div>
@@ -30,17 +30,17 @@ var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-in
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 fetch('https://thor-tiger-api.love06270430.workers.dev/api/reviews').then(r=>r.json()).then(x=>{
  var list=x.reviews||[];
- document.getElementById('grid').innerHTML=list.length?list.map(r=>'<article class="review">'+(r.photo?'<img src="'+r.photo+'">':'')+'<div class="stars">'+'★'.repeat(r.rating||5)+'☆'.repeat(5-(r.rating||5))+'</div><div class="name">'+esc(r.name)+'</div><div class="text">'+esc(r.text)+'</div></article>').join(''):'<p>玩家使用心得陸續整理中，歡迎投稿。</p>';
+ document.getElementById('grid').innerHTML=list.length?list.map(r=>'<article class="review">'+((r.photos&&r.photos.length?r.photos:(r.photo?[r.photo]:[])).map(function(ph){return '<img src="'+ph+'">'}).join(''))+'<div class="stars">'+'★'.repeat(r.rating||5)+'☆'.repeat(5-(r.rating||5))+'</div><div class="name">'+esc(r.name)+'</div><div class="text">'+esc(r.text)+'</div></article>').join(''):'<p>玩家使用心得陸續整理中，歡迎投稿。</p>';
 }).catch(()=>{document.getElementById('grid').innerHTML='<p>玩家使用心得陸續整理中，歡迎投稿。</p>'});
 document.getElementById('openForm').onclick=function(){document.getElementById('formPanel').style.display='block';this.style.display='none';document.getElementById('formPanel').scrollIntoView({behavior:'smooth'})};var rating=5,rateEl=document.getElementById('rate');
 function drawRate(){rateEl.innerHTML=[1,2,3,4,5].map(i=>'<span data-i="'+i+'" class="'+(i<=rating?'on':'')+'">★</span>').join('');rateEl.querySelectorAll('span').forEach(s=>s.onclick=()=>{rating=+s.dataset.i;drawRate()})}
 drawRate();
-var photoData='';
-document.getElementById('photo').onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas'),sc=Math.min(1,640/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',0.65)};img.src=URL.createObjectURL(f)};
+var photoData='';var photosData=[];
+document.getElementById('photo').onchange=function(e){photosData=[];document.getElementById('photoPrev').innerHTML='';Array.from(e.target.files).slice(0,6).forEach(function(f){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),sc=Math.min(1,640/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',0.65);photosData.push(d);photoData=photosData[0];var im=document.createElement('img');im.src=d;im.style.cssText='width:80px;height:80px;object-fit:cover;border-radius:8px';document.getElementById('photoPrev').appendChild(im)};img.src=URL.createObjectURL(f)})};
 document.getElementById('submit').onclick=function(){
  var name=document.getElementById('name').value.trim(),text=document.getElementById('text').value.trim();
  if(!name||!text){document.getElementById('msg').textContent='請填暱稱與心得內容';return}
- fetch('https://thor-tiger-api.love06270430.workers.dev/api/reviews/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,rating:rating,text:text,photo:photoData,website:document.getElementById('website').value})})
+ fetch('https://thor-tiger-api.love06270430.workers.dev/api/reviews/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,rating:rating,text:text,photo:photoData,photos:photosData,website:document.getElementById('website').value})})
  .then(r=>r.json()).then(()=>{document.getElementById('msg').textContent='投稿成功，審核後顯示，謝謝你！';document.getElementById('text').value='';photoData=''})
  .catch(()=>{document.getElementById('msg').textContent='送出失敗，請稍後再試'});
 };
