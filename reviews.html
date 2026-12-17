@@ -2,16 +2,16 @@
 body{margin:0;font-family:"Microsoft JhengHei",sans-serif;color:#173a5e;min-height:100vh}
 nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}nav a{margin-left:auto;color:#1463b8}
 main{max-width:900px;margin:auto;padding:24px 14px}h1{text-align:center;color:#0d4f96}h2{color:#0d4f96}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .review{background:#ffffffd9;border:1px solid #b9d6f2;border-radius:16px;padding:18px;box-shadow:0 8px 22px #7fb3e833}
-.review img{width:100%;border-radius:12px;margin-bottom:10px}
+.review img{width:100%;max-height:320px;object-fit:contain;background:#eaf5ff;border-radius:12px;margin-bottom:10px}
 .stars{color:#f5a623;font-size:18px;letter-spacing:2px}.name{font-weight:900;margin:6px 0}.text{color:#4a6b8a;line-height:1.7;white-space:pre-wrap}
 .panel{background:#ffffffd9;border:1px solid #b9d6f2;border-radius:16px;padding:22px;margin-top:28px}
 .panel input,.panel textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b9d6f2;border-radius:10px;margin:6px 0 14px;font-size:16px}
 .rate{font-size:30px;color:#cbd5e1;cursor:pointer;letter-spacing:4px}.rate .on{color:#f5a623}
 .btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
 .hint{color:#4a6b8a;font-size:14px}
-</style></head><body>
+@media(max-width:640px){.grid{grid-template-columns:1fr 1fr;gap:10px}.review{padding:10px}.review img{max-height:200px}.text{font-size:14px}}</style></head><body>
 <nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
 <main><h1>玩家評價</h1><h2>玩家心得分享</h2>
 <div class="grid" id="grid"><p>載入評價中…</p></div>
