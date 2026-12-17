@@ -14,12 +14,12 @@ main{max-width:1000px;margin:auto;padding:24px 14px}h1{text-align:center;color:#
 .read{display:inline-block;padding:9px 18px;border-radius:10px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;text-decoration:none;font-weight:900}
 </style></head><body>
 <nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
-<main><h1>攻略教學</h1>
+<main><h1 style="position:absolute;left:-9999px">攻略教學</h1><img id="guideTitle" alt="雷神之虎攻略中心" style="display:block;width:min(92%,720px);margin:0 auto">
 <div class="toolbar"><input id="q" placeholder="搜尋攻略…"><span class="filters" id="filters"></span></div>
 <div class="grid" id="grid"></div></main>
-<script src="./landing-bg.js"></script>
+<script src="./landing-bg.js"></script><script src="./guide-title.js"></script>
 <script>
-var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
+document.getElementById('guideTitle').src=window.__guideTitle;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
 var guides=[
  {u:'guide-signal.html',t:'訊號自訂教學',c:'電子攻略',e:'🔔',p:'設定符號訊號，達標自動提醒與停止。'},
  {u:'guide-room.html',t:'房號分析教學',c:'電子攻略',e:'🏆',p:'看空房熱度排名，選台更有方向。'},
