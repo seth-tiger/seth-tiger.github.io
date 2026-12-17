@@ -1,1 +1,27 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎YouTube"><style>body{margin:0;font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(#eaf5ff,#cfe8fb);color:#173a5e;min-height:100vh}nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}main{max-width:760px;margin:auto;padding:36px 18px;text-align:center}h1{color:#0d4f96}.card{background:#ffffffc9;border:1px solid #b9d6f2;border-radius:18px;padding:28px 22px;font-size:18px;line-height:1.8}.btn{display:block;max-width:420px;margin:26px auto;padding:16px;border-radius:14px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;text-decoration:none;font-weight:900;font-size:18px}.back{color:#1463b8}</style></head><body><nav><img class="siteLogo" style="border-radius:10px" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎 THOR TIGER" style="height:30px"></nav><main><h1>YouTube</h1><div class="card">雷神之虎影片教學陸續上架中。</div><a class="btn" href="./">前往雷神之虎</a><a class="back" href="./landing.html">← 回落地頁</a></main><script src="./landing-bg.js"></script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.appendChild(d);document.body.style.background="transparent"</script><script src="./logo-new.js"></script><script>document.querySelectorAll(".siteLogo").forEach(function(i){i.src=window.__logoNew})</script></body></html>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube｜雷神之虎</title><meta name="description" content="雷神之虎影片教學"><style>
+body{margin:0;font-family:"Microsoft JhengHei",sans-serif;color:#173a5e;min-height:100vh}
+nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}nav a{margin-left:auto;color:#1463b8}
+main{max-width:900px;margin:auto;padding:28px 16px;text-align:center}
+h1{color:#0d4f96}.sub{color:#4a6b8a}
+.channel{display:flex;align-items:center;gap:14px;background:#ffffffd9;border:1px solid #b9d6f2;border-radius:18px;padding:18px;margin:20px 0;text-align:left}
+.yt{width:56px;height:40px;border-radius:10px;background:#ff0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.channel b{font-size:19px;color:#0d4f96}.channel div div{color:#4a6b8a;font-size:14px}
+h2{color:#0d4f96;text-align:left}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}
+.card{flex:0 0 280px;scroll-snap-align:start;background:#ffffffd9;border:1px solid #b9d6f2;border-radius:16px;overflow:hidden;text-align:left}
+.thumb{height:158px;background:linear-gradient(135deg,#bfe6fb,#7fb3e8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px}
+.card div{padding:14px}.card b{color:#0d4f96}.card p{color:#4a6b8a;font-size:14px;line-height:1.6}
+.tip{color:#7a8da3;font-size:13px}
+</style></head><body>
+<nav><img class="siteLogo" style="border-radius:10px"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
+<main><h1>雷神之虎 YouTube</h1><div class="sub">影片教學與功能介紹</div>
+<div class="channel"><div class="yt">▶</div><div><b>雷神之虎官方頻道</b><div>教學影片陸續上架中</div></div></div>
+<h2>🎬 了解雷神之虎</h2>
+<div class="track" id="track"></div><div class="tip">左右滑動看更多</div>
+</main>
+<script src="./landing-bg.js"></script><script src="./logo-new.js"></script><script>
+document.querySelectorAll(".siteLogo").forEach(function(i){i.src=window.__logoNew});
+var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
+var vids=[['雷神之虎新手教學','第一次使用就看懂六大功能'],['富遊電子戰神賽特教學','訊號、盤面與房號分析'],['RSG 雷神之錘教學','數據觀察與止盈止損'],['今彩 539 數據分析','連莊圖與分佈圖判讀']];
+document.getElementById('track').innerHTML=vids.map(function(v){return '<article class="card"><div class="thumb">▶</div><div><b>'+v[0]+'</b><p>'+v[1]+'</p></div></article>'}).join('');
+</script></body></html>
