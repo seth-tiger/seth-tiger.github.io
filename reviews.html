@@ -1,1 +1,47 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玩家評價｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎玩家評價"><style>body{margin:0;font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(#eaf5ff,#cfe8fb);color:#173a5e;min-height:100vh}nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}main{max-width:760px;margin:auto;padding:36px 18px;text-align:center}h1{color:#0d4f96}.card{background:#ffffffc9;border:1px solid #b9d6f2;border-radius:18px;padding:28px 22px;font-size:18px;line-height:1.8}.btn{display:block;max-width:420px;margin:26px auto;padding:16px;border-radius:14px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;text-decoration:none;font-weight:900;font-size:18px}.back{color:#1463b8}</style></head><body><nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎 THOR TIGER" style="height:30px"></nav><main><h1>玩家評價</h1><div class="card">玩家使用心得陸續整理中。</div><a class="btn" href="./">前往雷神之虎</a><a class="back" href="./landing.html">← 回落地頁</a></main><script src="./landing-bg.js"></script><script>var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:-1;background:url("+window.__landingBg+") center/cover no-repeat";document.body.appendChild(d);document.body.style.background="transparent"</script></body></html>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玩家評價｜雷神之虎 THOR TIGER</title><meta name="description" content="雷神之虎玩家評價與使用心得"><style>
+body{margin:0;font-family:"Microsoft JhengHei",sans-serif;color:#173a5e;min-height:100vh}
+nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}nav a{margin-left:auto;color:#1463b8}
+main{max-width:900px;margin:auto;padding:24px 14px}h1{text-align:center;color:#0d4f96}h2{color:#0d4f96}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.review{background:#ffffffd9;border:1px solid #b9d6f2;border-radius:16px;padding:18px;box-shadow:0 8px 22px #7fb3e833}
+.review img{width:100%;border-radius:12px;margin-bottom:10px}
+.stars{color:#f5a623;font-size:18px;letter-spacing:2px}.name{font-weight:900;margin:6px 0}.text{color:#4a6b8a;line-height:1.7;white-space:pre-wrap}
+.panel{background:#ffffffd9;border:1px solid #b9d6f2;border-radius:16px;padding:22px;margin-top:28px}
+.panel input,.panel textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #b9d6f2;border-radius:10px;margin:6px 0 14px;font-size:16px}
+.rate{font-size:30px;color:#cbd5e1;cursor:pointer;letter-spacing:4px}.rate .on{color:#f5a623}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.hint{color:#4a6b8a;font-size:14px}
+</style></head><body>
+<nav><img src="./logo-128.png" alt="雷神之虎"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" alt="雷神之虎" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
+<main><h1>玩家評價</h1><h2>玩家心得分享</h2>
+<div class="grid" id="grid"><p>載入評價中…</p></div>
+<div class="panel"><h2>投稿你的使用心得</h2>
+<label>暱稱</label><input id="name" maxlength="30" placeholder="你的暱稱">
+<label>星等</label><div class="rate" id="rate"></div>
+<label>心得內容</label><textarea id="text" rows="4" maxlength="500" placeholder="分享你的使用心得…"></textarea>
+<label>照片（可選）</label><input type="file" id="photo" accept="image/*">
+<input id="website" style="display:none" tabindex="-1" autocomplete="off">
+<button class="btn" id="submit">送出投稿</button>
+<p class="hint">投稿經審核後才會顯示。</p><p class="hint" id="msg"></p></div>
+</main>
+<script src="./landing-bg.js"></script>
+<script>
+var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+fetch('https://thor-tiger-api.love06270430.workers.dev/api/reviews').then(r=>r.json()).then(x=>{
+ var list=x.reviews||[];
+ document.getElementById('grid').innerHTML=list.length?list.map(r=>'<article class="review">'+(r.photo?'<img src="'+r.photo+'">':'')+'<div class="stars">'+'★'.repeat(r.rating||5)+'☆'.repeat(5-(r.rating||5))+'</div><div class="name">'+esc(r.name)+'</div><div class="text">'+esc(r.text)+'</div></article>').join(''):'<p>玩家使用心得陸續整理中，歡迎投稿。</p>';
+}).catch(()=>{document.getElementById('grid').innerHTML='<p>玩家使用心得陸續整理中，歡迎投稿。</p>'});
+var rating=5,rateEl=document.getElementById('rate');
+function drawRate(){rateEl.innerHTML=[1,2,3,4,5].map(i=>'<span data-i="'+i+'" class="'+(i<=rating?'on':'')+'">★</span>').join('');rateEl.querySelectorAll('span').forEach(s=>s.onclick=()=>{rating=+s.dataset.i;drawRate()})}
+drawRate();
+var photoData='';
+document.getElementById('photo').onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas'),sc=Math.min(1,640/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',0.65)};img.src=URL.createObjectURL(f)};
+document.getElementById('submit').onclick=function(){
+ var name=document.getElementById('name').value.trim(),text=document.getElementById('text').value.trim();
+ if(!name||!text){document.getElementById('msg').textContent='請填暱稱與心得內容';return}
+ fetch('https://thor-tiger-api.love06270430.workers.dev/api/reviews/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,rating:rating,text:text,photo:photoData,website:document.getElementById('website').value})})
+ .then(r=>r.json()).then(()=>{document.getElementById('msg').textContent='投稿成功，審核後顯示，謝謝你！';document.getElementById('text').value='';photoData=''})
+ .catch(()=>{document.getElementById('msg').textContent='送出失敗，請稍後再試'});
+};
+</script></body></html>
