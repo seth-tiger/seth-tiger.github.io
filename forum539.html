@@ -68,7 +68,7 @@ function render(){var posts=all.filter(function(p){return (p.game||'今彩539')=
 var today=new Date().toDateString();
 document.getElementById('stPosts').textContent=posts.filter(function(p){return new Date(p.created).toDateString()===today}).length;
 document.getElementById('stPeople').textContent=posts.length;
-var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'&&ns.length===7)ns=ns.slice(0,6);ns.forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
+var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'&&ns.length>=7)ns=ns.slice(0,6);ns.forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
 var hot=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);
 document.getElementById('stHot').textContent=hot.length?hot[0]:'-';
 document.getElementById('hot').innerHTML=hot.length?hot.map(function(n){return '<span>'+n+' 號 × '+cnt[n]+'</span>'}).join(''):'還沒有人投稿，你來第一個';
