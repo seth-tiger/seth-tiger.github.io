@@ -32,6 +32,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 <div class="stat"><b id="stPeople">0</b><span>參與討論</span></div>
 <div class="stat"><b id="stHot">-</b><span>最熱門號碼</span></div></div></div>
 <div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
+<div class="panel"><h2>🏆 <span class="gname"></span> 連中排名</h2><div class="hot" id="rank">開獎後自動兌獎排名</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
 <input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
 <div style="color:#4a6b8a;font-size:14px" id="pickHint"></div><div class="nums" id="nums"></div><button id="clearNums" style="display:none;margin:4px 0;padding:8px 16px;border-radius:999px;border:1px solid #9fd0f2;background:#fff;color:#1463b8;font-weight:700">清除重選</button>
@@ -64,17 +65,32 @@ document.querySelectorAll('.zoneLabel').forEach(function(e){e.remove()});
 hint.textContent=GAMES[game].digit?('依序點 '+GAMES[game].pick+' 位數字（0–9，可重複）'+(sel.length?'，目前：'+sel.join(''):'')):('選 1–'+GAMES[game].pick+' 顆號碼（1–'+GAMES[game].max+'）');
 for(var i=(GAMES[game].digit?0:1);i<=GAMES[game].max;i++){(function(n){var b=document.createElement('button');b.className='num'+(!GAMES[game].digit&&sel.indexOf(n)>=0?' on':'');b.textContent=n;b.onclick=function(){if(GAMES[game].digit){if(sel.length<GAMES[game].pick){sel.push(n);renderNums()}else alert('已選滿 '+GAMES[game].pick+' 位')}else{var k=sel.indexOf(n);if(k>=0)sel.splice(k,1);else if(sel.length<GAMES[game].pick)sel.push(n);else{alert('最多選 '+GAMES[game].pick+' 顆');return}renderNums()}};N.appendChild(b)})(i)}}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-window.__results={};function hits(p){var r=window.__results[p.game+'|'+p.drawDate];if(!r||!r.length)return '';var h=(p.nums||[]).filter(function(n){return r.indexOf(n)>=0}).length;return '<span class="tag" style="background:#fff3cd">中 '+h+' 顆</span>'}function render(){var posts=all.filter(function(p){return (p.game||'今彩539')===game});
+window.__results={};
+function hitCount(p){var r=window.__results[p.game+'|'+p.drawDate];if(!r||!r.numbers||!r.numbers.length)return null;var ns=p.nums||[],h=0,i;
+if(p.game==='三星彩'||p.game==='四星彩'){for(i=0;i<Math.min(ns.length,r.numbers.length);i++)if(ns[i]===r.numbers[i])h++;return h}
+var main=ns,specials=[];
+if(p.game==='威力彩'){main=ns.slice(0,6);specials=ns.slice(6)}
+if(p.game==='六合彩'){main=ns.slice(0,7);specials=ns.slice(7)}
+h=main.filter(function(n){return r.numbers.indexOf(n)>=0}).length;
+if(r.special!=null&&specials.indexOf(r.special)>=0)h++;
+return h}
+function hits(p){var h=hitCount(p);if(h===null)return '';return '<span class="tag" style="background:#fff3cd">中 '+h+' 顆</span>'}
+function renderRank(posts){var by={};posts.slice().sort(function(a,b){return new Date(a.created)-new Date(b.created)}).forEach(function(p){var h=hitCount(p);if(h===null)return;var name=p.name||'匿名玩家';if(!by[name])by[name]={name:name,streak:0,best:0,total:0,played:0};var u=by[name];u.played++;u.total+=h;if(h>0){u.streak++;if(u.streak>u.best)u.best=u.streak}else u.streak=0});
+var list=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.best-a.best||b.total-a.total}).slice(0,10);
+document.getElementById('rank').innerHTML=list.length?list.map(function(u,i){return '<span>'+(i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期・共中 '+u.total+' 顆</span>'}).join(''):'還沒有已開獎的投稿，開獎後自動排名'}function render(){var posts=all.filter(function(p){return (p.game||'今彩539')===game});
 var today=new Date().toDateString();
 document.getElementById('stPosts').textContent=posts.filter(function(p){return new Date(p.created).toDateString()===today}).length;
 document.getElementById('stPeople').textContent=posts.length;
-var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'&&ns.length>=7)ns=ns.slice(0,6);ns.forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
+var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'&&ns.length>=7)ns=ns.slice(0,6);if(game==='六合彩'&&ns.length>=8)ns=ns.slice(0,7);ns.forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
 var hot=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);
 document.getElementById('stHot').textContent=hot.length?hot[0]:'-';
 document.getElementById('hot').innerHTML=hot.length?hot.map(function(n){return '<span>'+n+' 號 × '+cnt[n]+'</span>'}).join(''):'還沒有人投稿，你來第一個';
-document.getElementById('posts').innerHTML=posts.length?posts.map(function(p){
+renderRank(posts);document.getElementById('posts').innerHTML=posts.length?posts.map(function(p){
 return '<article class="post"><div style="font-size:18px;font-weight:900;color:#0d4f96">'+esc(p.title||'看好號碼分享')+'</div><b>'+esc(p.name||'匿名玩家')+'</b><span class="tag">'+esc(p.game||'今彩539')+'</span>'+(p.drawDate?'<span class="tag">'+esc(p.drawDate.slice(5).replace('-','/'))+' 開獎</span>':'')+hits(p)+'<div class="balls">'+(p.nums||[]).map(function(n,idx){var z=(((p.game==='威力彩')&&idx>=6)||((p.game==='六合彩')&&idx>=7));return '<span class="ball'+(z?' zone2':'')+'"'+(z?' title="第二區"':'')+'>'+n+'</span>'}).join('')+((((p.game==='威力彩')&&(p.nums||[]).length>=7)||((p.game==='六合彩')&&(p.nums||[]).length>=8))?'<span class="tag">粉球＝'+(p.game==='六合彩'?'特別號':'第二區')+'</span>':'')+'</div>'+(p.text?'<div>'+esc(p.text)+'</div>':'')+'<div class="meta"><span>'+new Date(p.created).toLocaleString('zh-TW')+'</span><button class="like" onclick="likePost(\''+p.id+'\')">👍 '+(p.likes||0)+'</button></div>'+((p.replies||[]).map(function(r){return '<div style="border-top:1px solid #dcefff;padding:8px 0"><b>'+esc(r.name||'匿名')+'</b> '+esc(r.text)+'</div>'}).join(''))+'<div style="display:flex;gap:8px;margin-top:10px"><input id="rn-'+p.id+'" placeholder="暱稱" style="width:90px;margin:0"><input id="rt-'+p.id+'" placeholder="回覆…" style="flex:1;margin:0"><button class="like" onclick="replyPost(\''+p.id+'\')">回覆</button></div></article>'}).join(''):'還沒有討論，快來投稿第一篇';}
-function load(){fetch(API).then(function(r){return r.json()}).then(function(j){all=j.posts||[];render()}).catch(function(){document.getElementById('posts').textContent='載入失敗，請重新整理'})}
+function load(){fetch(API).then(function(r){return r.json()}).then(function(j){all=j.posts||[];render();
+var keys={};all.forEach(function(p){if(p.game&&p.drawDate)keys[p.game+'|'+p.drawDate]=[p.game,p.drawDate]});
+Object.keys(keys).forEach(function(k){var gd=keys[k];fetch(API+'/results?game='+encodeURIComponent(gd[0])+'&date='+encodeURIComponent(gd[1])).then(function(r){return r.json()}).then(function(res){window.__results[k]=res;render()}).catch(function(){})});
+}).catch(function(){document.getElementById('posts').textContent='載入失敗，請重新整理'})}
 function replyPost(id){fetch(API+'/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,name:document.getElementById('rn-'+id).value,text:document.getElementById('rt-'+id).value})}).then(load)}function likePost(id){fetch(API+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(load)}
 document.getElementById('submit').onclick=function(){
 if(GAMES[game].power){if(sel.length!==(GAMES[game].power===2?7:6)||!sel2.length){alert(game+'請選滿號碼＋特別/第二區 1–2 顆');return}}else if(!sel.length){alert('先選號碼');return}
