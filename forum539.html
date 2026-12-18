@@ -2,7 +2,7 @@
 body{margin:0;font-family:"Microsoft JhengHei",sans-serif;color:#173a5e;min-height:100vh}
 nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#ffffffb8}nav img{height:36px}nav a{margin-left:auto;color:#1463b8}
 main{max-width:860px;margin:auto;padding:20px 14px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.tabs::-webkit-scrollbar{display:none}.swipeHint{text-align:right;color:#7a8da3;font-size:12px;margin:2px 2px 0}.zoneLabel{font-weight:900;color:#0d4f96;margin:14px 0 2px}.ball.zone2{background:radial-gradient(circle at 35% 30%,#ffd6e8,#e7549a);color:#fff}.num.zone2.on{background:radial-gradient(circle at 35% 30%,#ffd6e8,#e7549a);color:#fff;border-color:#e7549a}
 .tab{flex:none;padding:10px 18px;border-radius:999px;border:1px solid #9fd0f2;background:#ffffffd9;color:#1463b8;font-weight:900;cursor:pointer}
 .tab.on{background:#1463b8;color:#fff}
 .panel{background:#ffffffd9;border:1px solid #b9d6f2;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #7fb3e833}
@@ -26,14 +26,14 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 <nav><img class="siteLogo" style="border-radius:10px"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
 <main>
 <h1 style="position:absolute;left:-9999px">彩球討論區</h1><img id="forumTitle" alt="彩球討論區" style="display:block;width:min(100%,860px);margin:0 auto">
-<div class="tabs" id="tabs"></div>
+<div class="tabs" id="tabs"></div><div class="swipeHint">← 左右滑動看更多彩種 →</div>
 <div class="panel"><div class="stats">
 <div class="stat"><b id="stPosts">0</b><span>今日投稿</span></div>
 <div class="stat"><b id="stPeople">0</b><span>參與討論</span></div>
 <div class="stat"><b id="stHot">-</b><span>最熱門號碼</span></div></div></div>
 <div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
-<input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
+<input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
 <div style="color:#4a6b8a;font-size:14px" id="pickHint"></div><div class="nums" id="nums"></div><button id="clearNums" style="display:none;margin:4px 0;padding:8px 16px;border-radius:999px;border:1px solid #9fd0f2;background:#fff;color:#1463b8;font-weight:700">清除重選</button>
 <textarea id="text" maxlength="300" rows="3" placeholder="為什麼看好？分享你的看法（可不填）"></textarea>
 <input id="website" style="display:none">
@@ -45,30 +45,40 @@ document.getElementById("forumTitle").src=window.__forumTitle;
 document.querySelectorAll(".siteLogo").forEach(function(i){i.src=window.__logoNew});
 var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:-1;background:url('+window.__landingBg+') center/cover no-repeat';document.body.appendChild(d);
 var GAMES={'今彩539':{max:39,pick:5},'大樂透':{max:49,pick:6},'威力彩':{max:38,pick:7,power:1},'三星彩':{max:9,pick:3,digit:1},'四星彩':{max:9,pick:4,digit:1},'六合彩':{max:49,pick:6},'加州天天樂':{max:39,pick:5}};
-var game='今彩539',sel=[],all=[];
+var game='今彩539',sel=[],sel2=null,all=[];
 var API='https://thor-tiger-api.love06270430.workers.dev/api/forum539';
 var T=document.getElementById('tabs');
-Object.keys(GAMES).forEach(function(g){var b=document.createElement('button');b.className='tab'+(g===game?' on':'');b.textContent=g;b.onclick=function(){game=g;sel=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.textContent===g)});renderNums();render()};T.appendChild(b)});
-function renderNums(){document.getElementById('clearNums').style.display=GAMES[game].digit?'inline-block':'none';document.querySelectorAll('.gname').forEach(function(e){e.textContent=game});
-document.getElementById('pickHint').textContent=GAMES[game].digit?('依序點 '+GAMES[game].pick+' 位數字（0–9，可重複）'+(sel.length?'，目前：'+sel.join(''):'')):GAMES[game].power?'第一區選 6 顆（1–38），再選第二區 1 顆（1–8，請在下方備註或選第7顆為第二區）':('選 1–'+GAMES[game].pick+' 顆號碼（1–'+GAMES[game].max+'）');
-var N=document.getElementById('nums');N.innerHTML='';
-for(var i=(GAMES[game].digit?0:1);i<=GAMES[game].max;i++){(function(n){var b=document.createElement('button');b.className='num';b.textContent=n;b.onclick=function(){if(GAMES[game].digit){if(sel.length<GAMES[game].pick){sel.push(n);renderNums()}else alert('已選滿 '+GAMES[game].pick+' 位')}else{var k=sel.indexOf(n);if(k>=0){sel.splice(k,1);b.classList.remove('on')}else if(sel.length<GAMES[game].pick){sel.push(n);b.classList.add('on')}else alert('最多選 '+GAMES[game].pick+' 顆')}};N.appendChild(b)})(i)}}
+Object.keys(GAMES).forEach(function(g){var b=document.createElement('button');b.className='tab'+(g===game?' on':'');b.textContent=g;b.onclick=function(){game=g;sel=[];sel2=null;document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.textContent===g)});renderNums();render()};T.appendChild(b)});
+function renderNums(){document.getElementById('clearNums').style.display=(GAMES[game].digit||GAMES[game].power)?'inline-block':'none';document.querySelectorAll('.gname').forEach(function(e){e.textContent=game});
+var hint=document.getElementById('pickHint'),N=document.getElementById('nums');N.innerHTML='';document.querySelectorAll('.zoneLabel').forEach(function(e){e.remove()});var old2=document.getElementById('nums2');if(old2)old2.remove();
+if(GAMES[game].power){
+hint.textContent='第一區選 6 顆（1–38，已選 '+sel.length+'/6）；第二區選 1 顆（1–8'+(sel2?'，已選 '+sel2:'')+'）。第二區可與第一區同號。';
+var l1=document.createElement('div');l1.className='zoneLabel';l1.textContent='第一區（1–38 選 6）';N.parentNode.insertBefore(l1,N);
+for(var i=1;i<=38;i++){(function(n){var b=document.createElement('button');b.className='num'+(sel.indexOf(n)>=0?' on':'');b.textContent=n;b.onclick=function(){var k=sel.indexOf(n);if(k>=0)sel.splice(k,1);else if(sel.length<6)sel.push(n);else{alert('第一區最多選 6 顆');return}renderNums()};N.appendChild(b)})(i)}
+var l2=document.createElement('div');l2.className='zoneLabel';l2.textContent='第二區（1–8 選 1）';
+var N2=document.createElement('div');N2.className='nums';N2.id='nums2';
+for(var j=1;j<=8;j++){(function(n){var b=document.createElement('button');b.className='num zone2'+(sel2===n?' on':'');b.textContent=n;b.onclick=function(){sel2=(sel2===n?null:n);renderNums()};N2.appendChild(b)})(j)}
+N.parentNode.insertBefore(l2,document.getElementById('clearNums'));N.parentNode.insertBefore(N2,document.getElementById('clearNums'));
+return}
+document.querySelectorAll('.zoneLabel').forEach(function(e){e.remove()});
+hint.textContent=GAMES[game].digit?('依序點 '+GAMES[game].pick+' 位數字（0–9，可重複）'+(sel.length?'，目前：'+sel.join(''):'')):('選 1–'+GAMES[game].pick+' 顆號碼（1–'+GAMES[game].max+'）');
+for(var i=(GAMES[game].digit?0:1);i<=GAMES[game].max;i++){(function(n){var b=document.createElement('button');b.className='num'+(!GAMES[game].digit&&sel.indexOf(n)>=0?' on':'');b.textContent=n;b.onclick=function(){if(GAMES[game].digit){if(sel.length<GAMES[game].pick){sel.push(n);renderNums()}else alert('已選滿 '+GAMES[game].pick+' 位')}else{var k=sel.indexOf(n);if(k>=0)sel.splice(k,1);else if(sel.length<GAMES[game].pick)sel.push(n);else{alert('最多選 '+GAMES[game].pick+' 顆');return}renderNums()}};N.appendChild(b)})(i)}}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function render(){var posts=all.filter(function(p){return (p.game||'今彩539')===game});
 var today=new Date().toDateString();
 document.getElementById('stPosts').textContent=posts.filter(function(p){return new Date(p.created).toDateString()===today}).length;
 document.getElementById('stPeople').textContent=posts.length;
-var cnt={};posts.forEach(function(p){(p.nums||[]).forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
+var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'&&ns.length===7)ns=ns.slice(0,6);ns.forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
 var hot=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);
 document.getElementById('stHot').textContent=hot.length?hot[0]:'-';
 document.getElementById('hot').innerHTML=hot.length?hot.map(function(n){return '<span>'+n+' 號 × '+cnt[n]+'</span>'}).join(''):'還沒有人投稿，你來第一個';
 document.getElementById('posts').innerHTML=posts.length?posts.map(function(p){
-return '<article class="post"><b>'+esc(p.name||'匿名玩家')+'</b><span class="tag">'+esc(p.game||'今彩539')+'</span><div class="balls">'+(p.nums||[]).map(function(n){return '<span class="ball">'+n+'</span>'}).join('')+'</div>'+(p.text?'<div>'+esc(p.text)+'</div>':'')+'<div class="meta"><span>'+new Date(p.created).toLocaleString('zh-TW')+'</span><button class="like" onclick="likePost(\''+p.id+'\')">👍 '+(p.likes||0)+'</button></div></article>'}).join(''):'還沒有討論，快來投稿第一篇';}
+return '<article class="post"><div style="font-size:18px;font-weight:900;color:#0d4f96">'+esc(p.title||'看好號碼分享')+'</div><b>'+esc(p.name||'匿名玩家')+'</b><span class="tag">'+esc(p.game||'今彩539')+'</span><div class="balls">'+(p.nums||[]).map(function(n,idx){var z=((p.game==='威力彩')&&(p.nums||[]).length===7&&idx===6);return '<span class="ball'+(z?' zone2':'')+'"'+(z?' title="第二區"':'')+'>'+n+'</span>'}).join('')+(((p.game==='威力彩')&&(p.nums||[]).length===7)?'<span class="tag">粉球＝第二區</span>':'')+'</div>'+(p.text?'<div>'+esc(p.text)+'</div>':'')+'<div class="meta"><span>'+new Date(p.created).toLocaleString('zh-TW')+'</span><button class="like" onclick="likePost(\''+p.id+'\')">👍 '+(p.likes||0)+'</button></div>'+((p.replies||[]).map(function(r){return '<div style="border-top:1px solid #dcefff;padding:8px 0"><b>'+esc(r.name||'匿名')+'</b> '+esc(r.text)+'</div>'}).join(''))+'<div style="display:flex;gap:8px;margin-top:10px"><input id="rn-'+p.id+'" placeholder="暱稱" style="width:90px;margin:0"><input id="rt-'+p.id+'" placeholder="回覆…" style="flex:1;margin:0"><button class="like" onclick="replyPost(\''+p.id+'\')">回覆</button></div></article>'}).join(''):'還沒有討論，快來投稿第一篇';}
 function load(){fetch(API).then(function(r){return r.json()}).then(function(j){all=j.posts||[];render()}).catch(function(){document.getElementById('posts').textContent='載入失敗，請重新整理'})}
-function likePost(id){fetch(API+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(load)}
+function replyPost(id){fetch(API+'/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,name:document.getElementById('rn-'+id).value,text:document.getElementById('rt-'+id).value})}).then(load)}function likePost(id){fetch(API+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(load)}
 document.getElementById('submit').onclick=function(){
-if(!sel.length){alert('先選號碼');return}
-fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('name').value,game:game,nums:GAMES[game].digit?sel.slice():sel.slice().sort(function(a,b){return a-b}),text:document.getElementById('text').value,website:document.getElementById('website').value})})
-.then(function(r){return r.json()}).then(function(){document.getElementById('msg').textContent='投稿成功';sel=[];renderNums();document.getElementById('text').value='';load()})};
-document.getElementById('clearNums').onclick=function(){sel=[];renderNums()};renderNums();load();
+if(GAMES[game].power){if(sel.length!==6||!sel2){alert('威力彩請選滿第一區 6 顆＋第二區 1 顆');return}}else if(!sel.length){alert('先選號碼');return}
+fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('name').value,title:document.getElementById('title').value,game:game,nums:GAMES[game].digit?sel.slice():GAMES[game].power?sel.slice().sort(function(a,b){return a-b}).concat([sel2]):sel.slice().sort(function(a,b){return a-b}),text:document.getElementById('text').value,website:document.getElementById('website').value})})
+.then(function(r){return r.json()}).then(function(j){if(!j||j.ok===false){document.getElementById('msg').textContent='投稿失敗，請檢查號碼再試';return}document.getElementById('msg').textContent='投稿成功';sel=[];sel2=null;renderNums();document.getElementById('text').value='';load()})};
+document.getElementById('clearNums').onclick=function(){sel=[];sel2=null;renderNums()};renderNums();load();
 </script></body></html>
