@@ -31,7 +31,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 <div class="stat"><b id="stPosts">0</b><span>今日投稿</span></div>
 <div class="stat"><b id="stPeople">0</b><span>參與討論</span></div>
 <div class="stat"><b id="stHot">-</b><span>最熱門號碼</span></div></div></div>
-<div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
+<div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
 <div class="panel"><h2>🏆 <span class="gname"></span> 連中排名</h2><div class="hot" id="rank">開獎後自動兌獎排名</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
 <input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
@@ -77,7 +77,7 @@ return h}
 function hits(p){var h=hitCount(p);if(h===null)return '';return '<span class="tag" style="background:#fff3cd">中 '+h+' 顆</span>'}
 function renderRank(posts){var by={};posts.slice().sort(function(a,b){return new Date(a.created)-new Date(b.created)}).forEach(function(p){var h=hitCount(p);if(h===null)return;var name=p.name||'匿名玩家';if(!by[name])by[name]={name:name,streak:0,best:0,total:0,played:0};var u=by[name];u.played++;u.total+=h;if(h>0){u.streak++;if(u.streak>u.best)u.best=u.streak}else u.streak=0});
 var list=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.best-a.best||b.total-a.total}).slice(0,10);
-document.getElementById('rank').innerHTML=list.length?list.map(function(u,i){return '<span>'+(i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期・共中 '+u.total+' 顆</span>'}).join(''):'還沒有已開獎的投稿，開獎後自動排名'}function render(){var posts=all.filter(function(p){return (p.game||'今彩539')===game});
+document.getElementById('rank').innerHTML=list.length?list.map(function(u,i){return '<span>'+(i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期・共中 '+u.total+' 顆</span>'}).join(''):'還沒有已開獎的投稿，開獎後自動排名'}function showDraw(){var d=document.getElementById('drawDate').value;fetch(API+'/results?game='+encodeURIComponent(game)+'&date='+d).then(function(r){return r.json()}).then(function(j){document.getElementById('draw').innerHTML=j.numbers&&j.numbers.length?j.numbers.map(function(n){return '<span>'+n+'</span>'}).join('')+(j.special?'<span style="background:#ffe4ec">特 '+j.special+'</span>':''):'尚未開獎'}).catch(function(){document.getElementById('draw').textContent='尚未開獎'})}function render(){showDraw();var posts=all.filter(function(p){return (p.game||'今彩539')===game});
 var today=new Date().toDateString();
 document.getElementById('stPosts').textContent=posts.filter(function(p){return new Date(p.created).toDateString()===today}).length;
 document.getElementById('stPeople').textContent=posts.length;
