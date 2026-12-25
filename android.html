@@ -11,7 +11,7 @@
 [hidden]{display:none!important}</style>
 </head>
 <body><main>
-<header><img src="./logo-128.png" alt=""><div><h1>雷神之虎</h1><small>THOR TIGER</small></div></header>
+<header><img class="siteLogo" alt="雷神之虎" style="border-radius:10px"><div><h1>雷神之虎</h1><small>THOR TIGER</small></div></header>
 <a class="back" href="./">‹ 返回首頁</a>
 <section class="panel">
 <h2 class="platform"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M14 15 10 8M34 15l4-7" stroke="#a4d978" stroke-width="2.5" stroke-linecap="round"/><path d="M4 32a20 20 0 0 1 40 0v5H4Z" fill="#a4d978"/><circle cx="15" cy="24" r="2" fill="#0b192b"/><circle cx="33" cy="24" r="2" fill="#0b192b"/></svg>Android 專屬下載</h2>
@@ -24,4 +24,4 @@
 </main>
 <script>
 (async()=>{const link=document.getElementById('download'),state=document.getElementById('state'),url=new URL('https://github.com/seth-tiger/seth-tiger.github.io/releases/download/android-v2.0.0/ThorTiger-Android-new.apk');if(window.ThorGuide&&typeof window.ThorGuide.postMessage==='function'){link.hidden=true;state.textContent='您目前已在雷神之虎 Android APP 內，無須重複下載。';document.getElementById('androidInstallSteps').hidden=true;return;}link.href=url.href;link.removeAttribute('aria-disabled');state.textContent='Android 安裝檔已提供下載。';})();
-</script></body></html>
+</script><script src="./logo-new.js"></script><script>document.querySelectorAll(".siteLogo").forEach(function(i){i.src=window.__logoNew});var f=document.querySelector('link[rel="icon"]');if(f)f.href=window.__logoNew</script></body></html>
