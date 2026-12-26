@@ -34,6 +34,14 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 .rball.hit{background:radial-gradient(circle at 35% 30%,#ffb3ab,#e0483e);color:#fff;border-color:#e0483e;box-shadow:0 0 0 2px #e0483e33}
 .rball.cball{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5a623);color:#5a3400;border-color:#f5a623}
 .rball.cball.hit{background:radial-gradient(circle at 35% 30%,#ffb3ab,#e0483e);color:#fff;border-color:#e0483e}
+.panel h2.recToggle{margin:0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent;user-select:none}
+.recToggle .hint{font-size:13px;color:#1463b8;font-weight:700;white-space:nowrap}
+.recToggle .arrow{display:inline-block;transition:transform .3s ease}
+.recToggle.open .arrow{transform:rotate(180deg)}
+.recWrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.recWrap.open{grid-template-rows:1fr}
+.recWrapIn{overflow:hidden;min-height:0}
+#pubRecords{padding-top:12px}
 </style></head><body>
 <nav><img class="siteLogo" style="border-radius:10px"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
 <main>
@@ -43,7 +51,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 <div class="stat"><b id="stPosts">0</b><span>今日投稿</span></div>
 <div class="stat"><b id="stPeople">0</b><span>參與討論</span></div>
 <div class="stat"><b id="stHot">-</b><span>最熱門號碼</span></div></div></div>
-<div class="panel"><h2>🏆 雷神之虎公開戰績</h2><div id="pubRecords">戰績載入中…</div></div><div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
+<div class="panel"><h2 class="recToggle" id="recToggle">🏆 雷神之虎戰績<span class="hint"><span id="recHintText">點我看戰績</span> <span class="arrow">▾</span></span></h2><div class="recWrap" id="recWrap"><div class="recWrapIn"><div id="pubRecords">戰績載入中…</div></div></div></div><div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
 <div class="panel"><h2>🏆 <span class="gname"></span> 連中排名</h2><div class="hot" id="rank">開獎後自動兌獎排名</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
 <input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
@@ -119,6 +127,9 @@ fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},b
 document.getElementById('clearNums').onclick=function(){sel=[];sel2=[];renderNums()};document.getElementById('drawDate').value=new Date().toISOString().slice(0,10);renderNums();load();setTimeout(prefetchDraws,1500);
 </script>
 <script>
+document.getElementById('recToggle').addEventListener('click',function(){var w=document.getElementById('recWrap');var open=w.classList.toggle('open');this.classList.toggle('open',open);document.getElementById('recHintText').textContent=open?'點我收合':'點我看戰績'});
+</script>
+<script>
 (function(){
 var el=document.getElementById('pubRecords');if(!el)return;
 function pad(n){return String(n).padStart(2,'0')}
@@ -127,7 +138,7 @@ fetch('https://thor-tiger-api.love06270430.workers.dev/api/539/member',{method:'
 .then(function(r){return r.json()})
 .then(function(d){
 var recs=(d&&d.records)||[];
-if(!recs.length){el.textContent='目前尚未公開戰績紀錄';return}
+if(!recs.length){el.textContent='目前尚未有戰績紀錄';return}
 el.innerHTML=recs.map(function(rec){
 var hits=rec.hit_numbers||[],fc=rec.fullcar_numbers||[],combo=rec.combo_numbers||[],chits=rec.combo_hit_numbers||[];
 var hc=Number(rec.hit_count||0),cc=Number(rec.combo_hit_count||0);
