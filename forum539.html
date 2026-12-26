@@ -22,6 +22,18 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 .ball{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5a623);color:#5a3400;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 3px 8px #f5a62355}
 .meta{color:#7a8da3;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .like{border:1px solid #b9d6f2;background:#fff;border-radius:999px;padding:6px 14px;color:#1463b8;font-weight:700}
+
+.recCard{border:1px solid #b9d6f2;border-radius:14px;padding:12px 14px;margin:10px 0;background:#ffffffb8}
+.recTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.recDate{font-weight:900;color:#0d4f96}
+.recBadge{background:#ffe3e0;color:#b3261e;border:1px solid #f0a49d;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900}
+.recBadge.none{background:#eaf5ff;color:#4a6b8a;border-color:#b9d6f2}
+.recRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.recLabel{font-size:13px;color:#4a6b8a;font-weight:700}
+.rball{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dcefff);border:1px solid #b9d6f2;color:#1463b8;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.rball.hit{background:radial-gradient(circle at 35% 30%,#ffb3ab,#e0483e);color:#fff;border-color:#e0483e;box-shadow:0 0 0 2px #e0483e33}
+.rball.cball{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5a623);color:#5a3400;border-color:#f5a623}
+.rball.cball.hit{background:radial-gradient(circle at 35% 30%,#ffb3ab,#e0483e);color:#fff;border-color:#e0483e}
 </style></head><body>
 <nav><img class="siteLogo" style="border-radius:10px"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
 <main>
@@ -31,7 +43,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 <div class="stat"><b id="stPosts">0</b><span>今日投稿</span></div>
 <div class="stat"><b id="stPeople">0</b><span>參與討論</span></div>
 <div class="stat"><b id="stHot">-</b><span>最熱門號碼</span></div></div></div>
-<div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
+<div class="panel"><h2>🏆 雷神之虎公開戰績</h2><div id="pubRecords">戰績載入中…</div></div><div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
 <div class="panel"><h2>🏆 <span class="gname"></span> 連中排名</h2><div class="hot" id="rank">開獎後自動兌獎排名</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
 <input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
@@ -105,4 +117,28 @@ if(GAMES[game].power){if(sel.length!==(GAMES[game].power===2?7:6)||!sel2.length)
 fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('name').value,title:document.getElementById('title').value,drawDate:document.getElementById('drawDate').value,game:game,nums:GAMES[game].digit?sel.slice():GAMES[game].power?sel.slice().sort(function(a,b){return a-b}).concat(sel2.slice().sort(function(a,b){return a-b})):sel.slice().sort(function(a,b){return a-b}),text:document.getElementById('text').value,website:document.getElementById('website').value})})
 .then(function(r){return r.json()}).then(function(j){if(!j||j.ok===false){document.getElementById('msg').textContent='投稿失敗，請檢查號碼再試';return}document.getElementById('msg').textContent='投稿成功';sel=[];sel2=[];renderNums();document.getElementById('text').value='';load()})};
 document.getElementById('clearNums').onclick=function(){sel=[];sel2=[];renderNums()};document.getElementById('drawDate').value=new Date().toISOString().slice(0,10);renderNums();load();setTimeout(prefetchDraws,1500);
+</script>
+<script>
+(function(){
+var el=document.getElementById('pubRecords');if(!el)return;
+function pad(n){return String(n).padStart(2,'0')}
+function ball(n,hit,cls){return '<span class="rball '+(cls||'')+(hit?' hit':'')+'">'+pad(n)+'</span>'}
+fetch('https://thor-tiger-api.love06270430.workers.dev/api/539/member',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'public_records',limit:5})})
+.then(function(r){return r.json()})
+.then(function(d){
+var recs=(d&&d.records)||[];
+if(!recs.length){el.textContent='目前尚未公開戰績紀錄';return}
+el.innerHTML=recs.map(function(rec){
+var hits=rec.hit_numbers||[],fc=rec.fullcar_numbers||[],combo=rec.combo_numbers||[],chits=rec.combo_hit_numbers||[];
+var hc=Number(rec.hit_count||0),cc=Number(rec.combo_hit_count||0);
+var hasCombo=combo.length===5;
+var badge=hasCombo?('🔥 全車命中 '+hc+' 顆 / 連碰命中 '+cc+' 顆'):(hc>0?('🔥 命中 '+hc+' 顆'):'本期未命中');
+var src=rec.combo_source==='personal'?'個人主選':(rec.combo_source==='system'?'程式連碰':'');
+var h='<div class="recCard"><div class="recTop"><span class="recDate">🏆 '+(rec.display_date||rec.date||'')+' 雷神之虎539戰績</span><span class="recBadge'+((hc>0||cc>0)?'':' none')+'">'+badge+'</span></div>';
+h+='<div class="recRow"><span class="recLabel">全車</span>'+fc.map(function(n){return ball(n,hits.indexOf(n)>=0,'cball')}).join('')+'</div>';
+if(hasCombo){h+='<div class="recRow"><span class="recLabel">連碰234星主選'+(src?'（'+src+'）':'')+'</span>'+combo.map(function(n){return ball(n,chits.indexOf(n)>=0,'')}).join('')+'</div>'}
+return h+'</div>'}).join('');
+})
+.catch(function(){el.textContent='戰績暫時無法讀取，請稍後再試'});
+})();
 </script></body></html>
