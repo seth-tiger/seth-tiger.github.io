@@ -135,10 +135,10 @@ document.getElementById('recToggle').addEventListener('click',function(){var w=d
 var el=document.getElementById('pubRecords');if(!el)return;
 function pad(n){return String(n).padStart(2,'0')}
 function ball(n,hit,cls){return '<span class="rball '+(cls||'')+(hit?' hit':'')+'">'+pad(n)+'</span>'}
-fetch('https://thor-tiger-api.love06270430.workers.dev/api/539/member',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'public_records',limit:5})})
+fetch('https://thor-tiger-api.love06270430.workers.dev/api/539/member',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'public_records',limit:10})})
 .then(function(r){return r.json()})
 .then(function(d){
-var recs=(d&&d.records)||[];
+var recs=((d&&d.records)||[]).filter(function(r){return (r.date||'')>='2026-12-23'}).slice(0,5);
 if(!recs.length){el.textContent='目前尚未有戰績紀錄';return}
 el.innerHTML=recs.map(function(rec){
 var hits=rec.hit_numbers||[],fc=rec.fullcar_numbers||[],combo=rec.combo_numbers||[],chits=rec.combo_hit_numbers||[];
