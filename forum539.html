@@ -42,6 +42,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 .recWrap.open{grid-template-rows:1fr}
 .recWrapIn{overflow:hidden;min-height:0}
 #pubRecords{padding-top:12px}
+a.btn.recGo{display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:12px}
 </style></head><body>
 <nav><img class="siteLogo" style="border-radius:10px"><img src="./a7c3056f-89d1-4007-ae09-2f6d51c40548.webp" style="height:30px"><a href="./landing.html">返回首頁</a></nav>
 <main>
@@ -51,7 +52,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 <div class="stat"><b id="stPosts">0</b><span>今日投稿</span></div>
 <div class="stat"><b id="stPeople">0</b><span>參與討論</span></div>
 <div class="stat"><b id="stHot">-</b><span>最熱門號碼</span></div></div></div>
-<div class="panel"><h2 class="recToggle" id="recToggle">🏆 雷神之虎戰績<span class="hint"><span id="recHintText">點我看戰績</span> <span class="arrow">▾</span></span></h2><div class="recWrap" id="recWrap"><div class="recWrapIn"><div id="pubRecords">戰績載入中…</div></div></div></div><div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
+<div class="panel"><h2 class="recToggle" id="recToggle">🏆 雷神之虎戰績<span class="hint"><span id="recHintText">點我看戰績</span> <span class="arrow">▾</span></span></h2><div class="recWrap" id="recWrap"><div class="recWrapIn"><a class="btn recGo" href="./539.html">前往雷神之虎539分析</a><div id="pubRecords">戰績載入中…</div></div></div></div><div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
 <div class="panel"><h2>🏆 <span class="gname"></span> 連中排名</h2><div class="hot" id="rank">開獎後自動兌獎排名</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
 <input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
