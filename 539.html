@@ -3609,7 +3609,7 @@
         </div>
 
         <div class="public-record-entry-desc">
-          全車紀錄，直接查看當期號碼、開獎結果與命中紀錄。
+          全車與連碰紀錄，直接查看當期號碼、開獎結果與命中紀錄。
         </div>
 
         <button
@@ -3668,7 +3668,7 @@
             🏆 雷神之虎539戰績
           </div>
           <div class="public-record-sub">
-            僅展示雷神之虎公開的全車戰績紀錄
+            雷神之虎公開戰績：全車與連碰234星紀錄
           </div>
         </div>
 
@@ -4933,6 +4933,34 @@
               ? record.draw_numbers
               : [];
 
+          const combo =
+            Array.isArray(
+              record.combo_numbers
+            )
+              ? record.combo_numbers
+              : [];
+
+          const comboHitNumbers =
+            Array.isArray(
+              record.combo_hit_numbers
+            )
+              ? record.combo_hit_numbers
+              : [];
+
+          const comboHitCount =
+            Number(
+              record.combo_hit_count || 0
+            );
+
+          const comboSourceLabel =
+            record.combo_source === "personal"
+              ? "個人主選"
+              : (
+                  record.combo_source === "system"
+                    ? "程式連碰"
+                    : ""
+                );
+
           return (
             '<div class="public-record-card">' +
 
@@ -5004,6 +5032,50 @@
                     : '本期全車未命中'
                 ) +
               '</div>' +
+
+              (
+                combo.length === 5
+                  ? (
+                      '<div class="public-record-label">' +
+                        '連碰234星 主選 5 顆' +
+                        (
+                          comboSourceLabel
+                            ? '（' + comboSourceLabel + '）'
+                            : ''
+                        ) +
+                      '</div>' +
+
+                      '<div class="public-record-balls">' +
+                        combo.map(
+                          number =>
+                            publicRecordBall(
+                              number,
+                              comboHitNumbers
+                            )
+                        ).join("") +
+                      '</div>' +
+
+                      '<div class="public-record-result' +
+                        (
+                          comboHitCount > 0
+                            ? ' hit'
+                            : ''
+                        ) +
+                      '">' +
+                        (
+                          comboHitCount > 0
+                            ? '🔥 連碰命中 ' +
+                              comboHitCount +
+                              ' 顆：' +
+                              escapeHtml(
+                                comboHitNumbers.join("、")
+                              )
+                            : '本期連碰未命中'
+                        ) +
+                      '</div>'
+                    )
+                  : ''
+              ) +
 
               (
                 record.note
