@@ -4977,15 +4977,19 @@
 
                 '<div class="public-record-badge' +
                   (
-                    hitCount > 0
+                    hitCount > 0 || comboHitCount > 0
                       ? ''
                       : ' none'
                   ) +
                 '">' +
                   (
-                    hitCount > 0
-                      ? '🔥 命中 ' + hitCount + ' 顆'
-                      : '本期未命中'
+                    combo.length === 5
+                      ? '🔥 全車命中 ' + hitCount + ' 顆 / 連碰命中 ' + comboHitCount + ' 顆'
+                      : (
+                          hitCount > 0
+                            ? '🔥 命中 ' + hitCount + ' 顆'
+                            : '本期未命中'
+                        )
                   ) +
                 '</div>' +
               '</div>' +
