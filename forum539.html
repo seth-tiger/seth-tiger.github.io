@@ -55,7 +55,7 @@ a.btn.recGo{display:block;box-sizing:border-box;text-align:center;text-decoratio
 <div class="panel"><h2 class="recToggle" id="recToggle">🏆 雷神之虎戰績<span class="hint"><span id="recHintText">點我看戰績</span> <span class="arrow">▾</span></span></h2><div class="recWrap" id="recWrap"><div class="recWrapIn"><a class="btn recGo" href="./539.html">前往雷神之虎539分析</a><div id="pubRecords">戰績載入中…</div></div></div></div><div class="panel"><h2>🎱 <span class="gname"></span> 最新開獎</h2><div class="hot" id="draw">載入中…</div></div><div class="panel"><h2>🔥 <span class="gname"></span> 大家最看好</h2><div class="hot" id="hot">載入中…</div></div>
 <div class="panel"><h2>🏆 <span class="gname"></span> 連中排名</h2><div class="hot" id="rank">開獎後自動兌獎排名</div></div>
 <div class="panel"><h2>✍️ 投稿 <span class="gname"></span> 看好號碼</h2>
-<input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（可不填，匿名）">
+<input id="title" maxlength="60" placeholder="標題（例：今日539看好這幾顆）"><label style="font-size:14px;color:#4a6b8a">報號日期（哪一天開獎）<input id="drawDate" type="date"></label><input id="name" maxlength="20" placeholder="暱稱（必填）">
 <div style="color:#4a6b8a;font-size:14px" id="pickHint"></div><div class="nums" id="nums"></div><button id="clearNums" style="display:none;margin:4px 0;padding:8px 16px;border-radius:999px;border:1px solid #9fd0f2;background:#fff;color:#1463b8;font-weight:700">清除重選</button>
 <textarea id="text" maxlength="300" rows="3" placeholder="為什麼看好？分享你的看法（可不填）"></textarea>
 <input id="website" style="display:none">
@@ -122,6 +122,7 @@ Object.keys(keys).forEach(function(k){var gd=keys[k];fetch(API+'/results?game='+
 }).catch(function(){document.getElementById('posts').textContent='載入失敗，請重新整理'})}
 function replyPost(id){fetch(API+'/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,name:document.getElementById('rn-'+id).value,text:document.getElementById('rt-'+id).value})}).then(load)}function likePost(id){fetch(API+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(load)}
 document.getElementById('submit').onclick=function(){
+if(!document.getElementById('name').value.trim()){alert('請填暱稱');return}
 if(GAMES[game].power){if(sel.length!==(GAMES[game].power===2?7:6)||!sel2.length){alert(game+'請選滿號碼＋特別/第二區 1–2 顆');return}}else if(!sel.length){alert('先選號碼');return}
 fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('name').value,title:document.getElementById('title').value,drawDate:document.getElementById('drawDate').value,game:game,nums:GAMES[game].digit?sel.slice():GAMES[game].power?sel.slice().sort(function(a,b){return a-b}).concat(sel2.slice().sort(function(a,b){return a-b})):sel.slice().sort(function(a,b){return a-b}),text:document.getElementById('text').value,website:document.getElementById('website').value})})
 .then(function(r){return r.json()}).then(function(j){if(!j||j.ok===false){document.getElementById('msg').textContent='投稿失敗，請檢查號碼再試';return}document.getElementById('msg').textContent='投稿成功';sel=[];sel2=[];renderNums();document.getElementById('text').value='';load()})};
