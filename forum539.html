@@ -28,7 +28,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 .unlockRow{margin-top:10px}
 .meta{color:#7a8da3;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .like{border:1px solid #b9d6f2;background:#fff;border-radius:999px;padding:6px 14px;color:#1463b8;font-weight:700}
-.pname{cursor:pointer;text-decoration:underline}
+.pname{cursor:pointer;text-decoration:underline;color:inherit}
 
 .recCard{border:1px solid #b9d6f2;border-radius:14px;padding:12px 14px;margin:10px 0;background:#ffffffb8}
 .recTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -68,7 +68,7 @@ a.btn.recGo{display:block;box-sizing:border-box;text-align:center;text-decoratio
 <textarea id="text" maxlength="300" rows="3" placeholder="為什麼看好？分享你的看法（可不填）"></textarea>
 <input id="website" style="display:none">
 <button class="btn" id="submit">送出投稿</button><div id="msg" style="text-align:center;color:#1463b8;margin-top:10px"></div></div></div></div></div>
-<div id="profileView" style="display:none"></div><h2 id="postsHead" style="color:#0d4f96">最新討論</h2><div id="posts">載入中…</div>
+<h2 id="postsHead" style="color:#0d4f96">最新討論</h2><div id="posts">載入中…</div>
 </main>
 <script src="./landing-bg.js"></script><script src="./logo-new.js"></script><script src="./forum-title.js"></script><script>
 document.getElementById("forumTitle").src=window.__forumTitle;
@@ -78,8 +78,7 @@ var GAMES={'今彩539':{max:39,pick:6},'大樂透':{max:49,pick:7},'威力彩':{
 var game='今彩539',sel=[],sel2=[],all=[];
 var API='https://thor-tiger-api.love06270430.workers.dev/api/forum539';
 var LINE_LOGIN=API+'/line/login';
-var lineToken='',lineName='',myKey='',profileKey=null,profileSelf=false;
-var keyList=[];
+var lineToken='',lineName='',myKey='';
 try{lineToken=localStorage.getItem('thor_line_token')||''}catch(e){}
 (function(){var q=new URLSearchParams(location.search),lt=q.get('line_token'),lm=q.get('line'),st=q.get('stage');
 if(lt){lineToken=lt;try{localStorage.setItem('thor_line_token',lt)}catch(e){}}
@@ -88,18 +87,17 @@ var n=document.getElementById('lineNotice');
 if(lm==='friend'&&n){n.innerHTML='<div class="panel" style="border:2px solid #06c755;background:#eafff3"><h2 style="color:#05883a">要先加入官方 LINE 好友才能投稿喔</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="https://line.me/R/ti/p/@401hjppl" style="flex:1;text-align:center;background:#06c755;color:#fff;font-weight:900;padding:12px;border-radius:12px;text-decoration:none">加入官方 LINE 好友</a><a href="'+LINE_LOGIN+'" style="flex:1;text-align:center;background:#fff;color:#05883a;border:1px solid #06c755;font-weight:900;padding:12px;border-radius:12px;text-decoration:none">加好後重新登入</a></div></div>'}
 else if(lm==='error'&&n){n.innerHTML='<div class="panel" style="border:2px solid #e0483e;background:#fff1f0"><h2 style="color:#b3261e">登入失敗，請再試一次'+(st?'（代碼：'+esc(st)+'）':'')+'</h2><a href="'+LINE_LOGIN+'" style="display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:12px 20px;border-radius:12px;text-decoration:none">重新用 LINE 登入</a></div>'}
 })();
-function keyIdx(k){var i=keyList.indexOf(k);if(i<0){keyList.push(k);i=keyList.length-1}return i}
-function clickName(name,key){return '<span class="pname" onclick="openProfile(keyList['+keyIdx(key)+'])">'+esc(name)+'</span>'}
+function clickName(name,key){return '<a class="pname" href="./member.html?key='+encodeURIComponent(key)+'">'+esc(name)+'</a>'}
 function nameHTML(p){if(p.authorKey)return clickName(p.name||'匿名玩家',p.authorKey);return esc(p.name||'匿名玩家')}
 function renderLineStatus(){var el=document.getElementById('lineStatus');if(!el)return;
-if(lineName){el.innerHTML='<span style="color:#0d4f96;font-weight:700">已登入：'+esc(lineName)+'</span> <button class="like" type="button" onclick="openProfile(myKey,true)">會員中心</button> <button class="like" type="button" onclick="lineLogout()">登出</button>'}
+if(lineName){el.innerHTML='<span style="color:#0d4f96;font-weight:700">已登入：'+esc(lineName)+'</span> <a href="./member.html" style="display:inline-block;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;font-weight:900;font-size:16px;padding:11px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px #1463b855;vertical-align:middle">👤 會員中心</a> <button class="like" type="button" onclick="lineLogout()">登出</button>'}
 else{el.innerHTML='<a href="'+LINE_LOGIN+'" style="display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:10px 18px;border-radius:999px;text-decoration:none">用 LINE 登入後投稿</a> <span style="color:#4a6b8a;font-size:13px">投稿與回覆需先登入並加入官方好友</span>'}}
-function lineLogout(){try{localStorage.removeItem('thor_line_token')}catch(e){}lineToken='';lineName='';myKey='';closeProfile();renderLineStatus()}
+function lineLogout(){try{localStorage.removeItem('thor_line_token')}catch(e){}lineToken='';lineName='';myKey='';renderLineStatus()}
 function openPostForm(){var w=document.getElementById('postWrap');if(w)w.classList.add('open');var t=document.getElementById('postToggle');if(t)t.classList.add('open');var h=document.getElementById('postHintText');if(h)h.textContent='點我收合'}
 function checkLine(){if(!lineToken){renderLineStatus();return}
 fetch(API+'/line/me',{headers:{'X-Line-Token':lineToken}}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(o){if(o.s===401||!o.j||!o.j.ok){try{localStorage.removeItem('thor_line_token')}catch(e){}lineToken='';lineName='';myKey=''}else{lineName=o.j.name||'';myKey=o.j.authorKey||'';openPostForm()}renderLineStatus()}).catch(function(){renderLineStatus()})}
 var T=document.getElementById('tabs');
-Object.keys(GAMES).forEach(function(g){var b=document.createElement('button');b.className='tab'+(g===game?' on':'');b.textContent=g;b.onclick=function(){game=g;sel=[];sel2=[];closeProfile();document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.textContent===g)});renderNums();render()};T.appendChild(b)});
+Object.keys(GAMES).forEach(function(g){var b=document.createElement('button');b.className='tab'+(g===game?' on':'');b.textContent=g;b.onclick=function(){game=g;sel=[];sel2=[];document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.textContent===g)});renderNums();render()};T.appendChild(b)});
 function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function autoDate(){var days={'今彩539':[1,2,3,4,5,6],'大樂透':[2,5],'威力彩':[1,4],'三星彩':[1,2,3,4,5,6],'四星彩':[1,2,3,4,5,6],'六合彩':[2,4,6],'加州天天樂':[0,1,2,3,4,5,6]}[game];var d=new Date();if(game==='加州天天樂'&&d.getHours()>=10)d.setDate(d.getDate()+1);for(var i=0;i<8;i++){if(days.indexOf(d.getDay())>=0)break;d.setDate(d.getDate()+1)}document.getElementById('drawDate').value=fmtDate(d)}function renderNums(){autoDate();document.getElementById('clearNums').style.display=(GAMES[game].digit||GAMES[game].power)?'inline-block':'none';document.getElementById('title').placeholder='標題（例：今日'+game+'看好這幾顆）';document.querySelectorAll('.gname').forEach(function(e){e.textContent=game});
 var hint=document.getElementById('pickHint'),N=document.getElementById('nums');N.innerHTML='';document.querySelectorAll('.zoneLabel').forEach(function(e){e.remove()});var old2=document.getElementById('nums2');if(old2)old2.remove();
 if(GAMES[game].power){var isM6=GAMES[game].power===2,z1max=isM6?49:38,z1pick=isM6?7:6,z2max=isM6?49:8,z1name=isM6?'一般號':'第一區',z2name=isM6?'特別號':'第二區';
@@ -156,18 +154,8 @@ var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'&&
 var hot=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);
 document.getElementById('stHot').textContent=forumLocked?'-':(hot.length?hot[0]:'-');
 document.getElementById('hot').innerHTML=forumLocked?('<div class="unlockHint">登入後看大家最看好</div>'+unlockBtnHTML()):hot.length?'<div class="vchart">'+hot.map(function(n){var pct=Math.round(cnt[n]/cnt[hot[0]]*100);return '<div class="vcol"><span class="vcnt">× '+cnt[n]+'</span><div class="vtrack"><div class="vbar" style="height:'+pct+'%"></div></div><span class="vnum">'+String(n).padStart(2,'0')+'</span></div>'}).join('')+'</div>':'還沒有人投稿，你來第一個';
-renderRank(posts);var firstMasked=true;document.getElementById('posts').innerHTML=posts.length?posts.map(function(p){var hint=false;if(p.masked&&firstMasked){hint=true;firstMasked=false}return postCardHTML(p,hint)}).join(''):'還沒有討論，快來投稿第一篇';renderProfile();}
-function profilePosts(){return all.filter(function(p){if(profileKey)return p.authorKey===profileKey;return profileSelf&&p.mine})}
-function openProfile(key,isSelf){profileKey=key||null;profileSelf=!!isSelf||(!!myKey&&!!key&&key===myKey);renderProfile();var v=document.getElementById('profileView');if(v&&v.scrollIntoView)v.scrollIntoView()}
-function closeProfile(){profileKey=null;profileSelf=false;var v=document.getElementById('profileView');if(v){v.style.display='none';v.innerHTML=''}var h=document.getElementById('postsHead');if(h)h.style.display='';var ps=document.getElementById('posts');if(ps)ps.style.display=''}
-function renderProfile(){var v=document.getElementById('profileView');if(!v)return;if(profileKey===null&&!profileSelf){v.style.display='none';return}
-var posts=profilePosts();var name=profileSelf?(lineName||'我'):(posts.length?(posts[0].name||'匿名玩家'):'');
-var head=profileSelf?'我的會員中心':esc(name);var tags='';
-if(!forumLocked){var games=[];posts.forEach(function(p){var g=p.game||'今彩539';if(games.indexOf(g)<0)games.push(g)});
-games.forEach(function(g){var by=calcStreaks(posts.filter(function(p){return (p.game||'今彩539')===g}));var ks=Object.keys(by);var u=by[name]||(ks.length===1?by[ks[0]]:null);if(u)tags+='<span class="tag" style="margin-left:0;margin-right:8px">'+esc(g)+' 連中 '+u.best+' 期</span>'})}
-var firstMasked=true;var listHtml=posts.length?posts.map(function(p){var hint=false;if(p.masked&&firstMasked){hint=true;firstMasked=false}return postCardHTML(p,hint)}).join(''):'<div class="post">還沒有投稿紀錄</div>';
-v.innerHTML='<div class="panel"><button class="like" type="button" onclick="closeProfile()">← 回到討論區</button><h2 style="margin-top:12px">'+head+'</h2>'+(profileSelf&&name?'<div style="font-weight:700;color:#0d4f96;margin-bottom:6px">'+esc(name)+'</div>':'')+'<div style="margin:6px 0">總投稿 '+posts.length+' 篇</div>'+(tags?'<div style="margin:6px 0">'+tags+'</div>':'')+'</div>'+listHtml;
-v.style.display='block';var h=document.getElementById('postsHead');if(h)h.style.display='none';var ps=document.getElementById('posts');if(ps)ps.style.display='none'}
+renderRank(posts);var firstMasked=true;document.getElementById('posts').innerHTML=posts.length?posts.map(function(p){var hint=false;if(p.masked&&firstMasked){hint=true;firstMasked=false}return postCardHTML(p,hint)}).join(''):'還沒有討論，快來投稿第一篇';}
+
 function load(){var lh={};if(lineToken)lh['X-Line-Token']=lineToken;fetch(API,{headers:lh}).then(function(r){return r.json()}).then(function(j){all=j.posts||[];forumLocked=!!j.locked;render();
 var keys={};all.forEach(function(p){if(p.game&&p.drawDate)keys[p.game+'|'+p.drawDate]=[p.game,p.drawDate]});
 Object.keys(keys).forEach(function(k){var gd=keys[k];fetch(API+'/results?game='+encodeURIComponent(gd[0])+'&date='+encodeURIComponent(gd[1])).then(function(r){return r.json()}).then(function(res){window.__results[k]=res;render()}).catch(function(){})});
