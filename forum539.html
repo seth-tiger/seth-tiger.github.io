@@ -74,12 +74,12 @@ var API='https://thor-tiger-api.love06270430.workers.dev/api/forum539';
 var LINE_LOGIN=API+'/line/login';
 var lineToken='',lineName='';
 try{lineToken=localStorage.getItem('thor_line_token')||''}catch(e){}
-(function(){var q=new URLSearchParams(location.search),lt=q.get('line_token'),lm=q.get('line');
+(function(){var q=new URLSearchParams(location.search),lt=q.get('line_token'),lm=q.get('line'),st=q.get('stage');
 if(lt){lineToken=lt;try{localStorage.setItem('thor_line_token',lt)}catch(e){}}
 if(lt||lm){history.replaceState(null,'',location.pathname)}
 var n=document.getElementById('lineNotice');
 if(lm==='friend'&&n){n.innerHTML='<div class="panel" style="border:2px solid #06c755;background:#eafff3"><h2 style="color:#05883a">要先加入官方 LINE 好友才能投稿喔</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="https://line.me/R/ti/p/@401hjppl" style="flex:1;text-align:center;background:#06c755;color:#fff;font-weight:900;padding:12px;border-radius:12px;text-decoration:none">加入官方 LINE 好友</a><a href="'+LINE_LOGIN+'" style="flex:1;text-align:center;background:#fff;color:#05883a;border:1px solid #06c755;font-weight:900;padding:12px;border-radius:12px;text-decoration:none">加好後重新登入</a></div></div>'}
-else if(lm==='error'&&n){n.innerHTML='<div class="panel" style="border:2px solid #e0483e;background:#fff1f0"><h2 style="color:#b3261e">登入失敗，請再試一次</h2><a href="'+LINE_LOGIN+'" style="display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:12px 20px;border-radius:12px;text-decoration:none">重新用 LINE 登入</a></div>'}
+else if(lm==='error'&&n){n.innerHTML='<div class="panel" style="border:2px solid #e0483e;background:#fff1f0"><h2 style="color:#b3261e">登入失敗，請再試一次'+(st?'（代碼：'+esc(st)+'）':'')+'</h2><a href="'+LINE_LOGIN+'" style="display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:12px 20px;border-radius:12px;text-decoration:none">重新用 LINE 登入</a></div>'}
 })();
 function renderLineStatus(){var el=document.getElementById('lineStatus');if(!el)return;
 if(lineName){el.innerHTML='<span style="color:#0d4f96;font-weight:700">已登入：'+esc(lineName)+'</span> <button class="like" type="button" onclick="lineLogout()">登出</button>'}
