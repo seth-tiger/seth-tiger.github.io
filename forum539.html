@@ -167,10 +167,12 @@ document.getElementById('stPeople').textContent=posts.length;
 var cnt={};posts.forEach(function(p){var ns=(p.nums||[]);if(game==='威力彩'||game==='六合彩')ns=ns.slice(0,zone2Start(p));ns.forEach(function(n){cnt[n]=(cnt[n]||0)+1})});
 var hot=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);
 document.getElementById('stHot').textContent=forumLocked?'-':(hot.length?hot[0]:'-');
-document.getElementById('hot').innerHTML=forumLocked?('<div class="unlockHint">登入後看大家最看好</div>'+unlockBtnHTML()):hot.length?'<div class="vchart">'+hot.map(function(n){var pct=Math.round(cnt[n]/cnt[hot[0]]*100);return '<div class="vcol"><span class="vcnt">× '+cnt[n]+'</span><div class="vtrack"><div class="vbar" style="height:'+pct+'%"></div></div><span class="vnum">'+String(n).padStart(2,'0')+'</span></div>'}).join('')+'</div>':'還沒有人投稿，你來第一個';
+var hotEl=document.getElementById('hot');
+if(forumLocked){var ph=(window.__publicHot&&window.__publicHot[game])||[];hotEl.innerHTML=ph.length?'<div onclick="return openLoginModal()" style="cursor:pointer;filter:blur(6px);-webkit-filter:blur(6px)"><div class="vchart">'+ph.map(function(e){var pct=Math.round(e.c/ph[0].c*100);return '<div class="vcol"><span class="vcnt">× '+e.c+'</span><div class="vtrack"><div class="vbar" style="height:'+pct+'%"></div></div><span class="vnum">'+String(e.n).padStart(2,'0')+'</span></div>'}).join('')+'</div></div>':'還沒有人投稿，你來第一個'}
+else{hotEl.innerHTML=hot.length?'<div class="vchart">'+hot.map(function(n){var pct=Math.round(cnt[n]/cnt[hot[0]]*100);return '<div class="vcol"><span class="vcnt">× '+cnt[n]+'</span><div class="vtrack"><div class="vbar" style="height:'+pct+'%"></div></div><span class="vnum">'+String(n).padStart(2,'0')+'</span></div>'}).join('')+'</div>':'還沒有人投稿，你來第一個'}
 renderRank(posts);var firstMasked=true;document.getElementById('posts').innerHTML=posts.length?posts.map(function(p){var hint=false;if(p.masked&&firstMasked){hint=true;firstMasked=false}return postCardHTML(p,hint)}).join(''):'還沒有討論，快來投稿第一篇';}
 
-function load(){var lh={};if(lineToken)lh['X-Line-Token']=lineToken;fetch(API,{headers:lh}).then(function(r){return r.json()}).then(function(j){all=j.posts||[];forumLocked=!!j.locked;window.__publicRank=j.publicRank||null;render();
+function load(){var lh={};if(lineToken)lh['X-Line-Token']=lineToken;fetch(API,{headers:lh}).then(function(r){return r.json()}).then(function(j){all=j.posts||[];forumLocked=!!j.locked;window.__publicRank=j.publicRank||null;window.__publicHot=j.publicHot||null;render();
 var keys={};all.forEach(function(p){if(p.game&&p.drawDate)keys[p.game+'|'+p.drawDate]=[p.game,p.drawDate]});
 Object.keys(keys).forEach(function(k){var gd=keys[k];fetch(API+'/results?game='+encodeURIComponent(gd[0])+'&date='+encodeURIComponent(gd[1])).then(function(r){return r.json()}).then(function(res){window.__results[k]=res;render()}).catch(function(){})});
 }).catch(function(){document.getElementById('posts').textContent='載入失敗，請重新整理'})}
