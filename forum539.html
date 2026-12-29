@@ -100,7 +100,7 @@ function clickName(name,key){return '<a class="pname" href="./member.html?key='+
 function nameHTML(p){if(p.authorKey)return clickName(p.name||'匿名玩家',p.authorKey);return esc(p.name||'匿名玩家')}
 function renderLineStatus(){var el=document.getElementById('lineStatus');if(!el)return;
 if(lineName){el.innerHTML='<span style="color:#0d4f96;font-weight:700">已登入：'+esc(lineName)+'</span> <a href="./member.html" style="display:inline-block;background:linear-gradient(#2f8fe0,#1463b8);color:#fff;font-weight:900;font-size:16px;padding:11px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px #1463b855;vertical-align:middle">👤 會員中心</a> <button class="like" type="button" onclick="lineLogout()">登出</button>'}
-else{el.innerHTML='<a href="#" onclick="return openLoginModal()" style="display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:10px 18px;border-radius:999px;text-decoration:none">LINE 註冊／登入</a>'}}
+else{el.innerHTML='<a href="#" onclick="return openLoginModal()" style="display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:10px 18px;border-radius:999px;text-decoration:none"><img src="./line-icon-white.svg" alt="LINE" style="width:16px;height:16px;vertical-align:-3px"> 註冊／登入</a>'}}
 function lineLogout(){try{localStorage.removeItem('thor_line_token')}catch(e){}lineToken='';lineName='';myKey='';renderLineStatus()}
 function openPostForm(){var w=document.getElementById('postWrap');if(w)w.classList.add('open');var t=document.getElementById('postToggle');if(t)t.classList.add('open');var h=document.getElementById('postHintText');if(h)h.textContent='點我收合'}
 function checkLine(){if(!lineToken){renderLineStatus();return}
