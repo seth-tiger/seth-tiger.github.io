@@ -129,7 +129,7 @@ for(var i=(GAMES[game].digit?0:1);i<=GAMES[game].max;i++){(function(n){var b=doc
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var forumLocked=false;
 function maskText(s){return esc(s).split('\u0001').join('<span class="maskseg"></span>')}
-function unlockBtnHTML(){return '<div style="text-align:right"><a class="unlockLink" href="#" onclick="return openLoginModal()">🔒 註冊／登入後查看</a></div>'}
+function unlockBtnHTML(){return '<div style="text-align:right"><a class="unlockLink" href="#" onclick="return openLoginModal()"><img src="./line-icon.svg" alt="LINE" style="width:15px;height:15px;vertical-align:-2px"> 註冊／登入後查看</a></div>'}
 window.__results={};
 function zone2Start(p){var ns=p.nums||[];if(p.game==='威力彩'||p.game==='六合彩'){if(typeof p.n2==='number'&&isFinite(p.n2))return Math.max(0,ns.length-Math.max(0,Math.min(p.n2,ns.length)));return p.game==='威力彩'?6:7}return ns.length}
 function hitCount(p){var r=window.__results[p.game+'|'+p.drawDate];if(!r||!r.numbers||!r.numbers.length)return null;var ns=p.nums||[],h=0,i;

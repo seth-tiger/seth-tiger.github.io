@@ -51,7 +51,7 @@ else if(lm==='error'&&n){n.innerHTML='<div class="panel" style="border:2px solid
 })();
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function maskText(s){return esc(s).split('\u0001').join('<span class="maskseg"></span>')}
-function unlockBtnHTML(){return '<div style="text-align:right"><a class="unlockLink" href="#" onclick="return openLoginModal()">🔒 註冊／登入後查看</a></div>'}
+function unlockBtnHTML(){return '<div style="text-align:right"><a class="unlockLink" href="#" onclick="return openLoginModal()"><img src="./line-icon.svg" alt="LINE" style="width:15px;height:15px;vertical-align:-2px"> 註冊／登入後查看</a></div>'}
 function clickName(name,key){return '<a class="pname" href="./member.html?key='+encodeURIComponent(key)+'">'+esc(name)+'</a>'}
 function nameHTML(p){if(p.authorKey)return clickName(p.name||'匿名玩家',p.authorKey);return esc(p.name||'匿名玩家')}
 window.__results={};
