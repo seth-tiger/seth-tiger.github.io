@@ -37,6 +37,15 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px s
 .meta{color:#7a8da3;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .like{border:1px solid #b9d6f2;background:#fff;border-radius:999px;padding:6px 14px;color:#1463b8;font-weight:700}
 .pname{cursor:pointer;text-decoration:underline;color:inherit}
+#rank{display:block}
+#rank .rrow{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #e3eefb;text-decoration:none;color:inherit}
+#rank .rrow:last-child{border-bottom:0}
+#rank .rno{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#e8f1fc;color:#0d4f96;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;border:0;padding:0}
+#rank .rno.r1{background:linear-gradient(180deg,#ffd94d,#f5a623);color:#7a4d00}
+#rank .rno.r2{background:linear-gradient(180deg,#eef1f4,#c3ccd4);color:#5a6672}
+#rank .rno.r3{background:linear-gradient(180deg,#f0b27a,#cd7f3f);color:#6e3c10}
+#rank .rname{flex:1;font-weight:700;color:#123a63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0}
+#rank .rbest{font-weight:900;color:#0d4f96;white-space:nowrap;background:none;border:0;padding:0}
 
 .recCard{border:1px solid #b9d6f2;border-radius:14px;padding:12px 14px;margin:10px 0;background:#ffffffb8}
 .recTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -144,9 +153,9 @@ var z=(idx>=zone2Start(p));
 if(z)return r.special!=null&&n===r.special;
 return r.numbers.indexOf(n)>=0}
 function calcStreaks(posts){var by={};posts.slice().sort(function(a,b){return new Date(a.created)-new Date(b.created)}).forEach(function(p){var h=hitCount(p);if(h===null)return;var name=p.name||'匿名玩家';if(p.game==='六合彩'&&mark6MainHits(p)<((p.play==='full')?1:2)){if(by[name])by[name].streak=0;return}if(!by[name])by[name]={name:name,streak:0,best:0,total:0,played:0,key:p.authorKey||''};var u=by[name];if(!u.key&&p.authorKey)u.key=p.authorKey;u.played++;u.total+=h;var th=(PLAY[p.game]&&p.game!=='六合彩')?((p.play==='full')?1:2):1;if(h>=th){u.streak++;if(u.streak>u.best)u.best=u.streak}else u.streak=0});return by}
-function renderRank(posts){var pr=(window.__publicRank&&window.__publicRank[game])||[];if(pr.length){var rel2=document.getElementById('rank');rel2.innerHTML='<div style="width:100%">'+pr.map(function(u,i){return '<span>'+(u.key?('<a class="pname" style="display:inline-block" href="./member.html?key='+encodeURIComponent(u.key)+'">'+(i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期</a>'):((i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期'))+'</span>'}).join('')+'</div>';return}if(forumLocked){var rel=document.getElementById('rank');var hasSettled=(posts||[]).some(function(p){return (p.game||'今彩539')===game&&p.drawDate&&p.drawDate<fmtDate(new Date())});rel.innerHTML=hasSettled?'目前還沒有人連中，開獎後自動排名':'還沒有已開獎的投稿，開獎後自動排名';return}var by=calcStreaks(posts);
+function rankRowHTML(u,i){var no=i+1;var inner='<span class="rno'+(no<=3?' r'+no:'')+'">'+no+'</span><span class="rname">'+esc(u.name)+'</span><span class="rbest">連中 '+u.best+' 期</span>';return u.key?('<a class="rrow" href="./member.html?key='+encodeURIComponent(u.key)+'">'+inner+'</a>'):('<div class="rrow">'+inner+'</div>')}function renderRank(posts){var pr=(window.__publicRank&&window.__publicRank[game])||[];if(pr.length){var rel2=document.getElementById('rank');rel2.innerHTML=pr.map(rankRowHTML).join('');return}if(forumLocked){var rel=document.getElementById('rank');var hasSettled=(posts||[]).some(function(p){return (p.game||'今彩539')===game&&p.drawDate&&p.drawDate<fmtDate(new Date())});rel.innerHTML=hasSettled?'目前還沒有人連中，開獎後自動排名':'還沒有已開獎的投稿，開獎後自動排名';return}var by=calcStreaks(posts);
 var list=Object.keys(by).map(function(k){return by[k]}).filter(function(u){return u.best>0}).sort(function(a,b){return b.best-a.best||b.total-a.total}).slice(0,10);
-document.getElementById('rank').innerHTML=list.length?list.map(function(u,i){return '<span>'+(u.key?('<a class="pname" style="display:inline-block" href="./member.html?key='+encodeURIComponent(u.key)+'">'+(i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期</a>'):((i+1)+'. '+esc(u.name)+' 連中 '+u.best+' 期'))+'</span>'}).join(''):(Object.keys(by).length?'目前還沒有人連中，開獎後自動排名':'還沒有已開獎的投稿，開獎後自動排名')}window.__drawCache={};
+document.getElementById('rank').innerHTML=list.length?list.map(rankRowHTML).join(''):(Object.keys(by).length?'目前還沒有人連中，開獎後自動排名':'還沒有已開獎的投稿，開獎後自動排名')}window.__drawCache={};
 function showDraw(){var g=game,el=document.getElementById('draw');function ball(n,pink){return '<span style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:'+(pink?'radial-gradient(circle at 35% 30%,#fff0f5,#ff9eb5 55%,#ff5c8a)':'radial-gradient(circle at 35% 30%,#fff7d6,#ffd54d 55%,#f5a623)')+';border:1px solid '+(pink?'#e64c7a':'#e69c00')+';color:'+(pink?'#6b1030':'#5a3b00')+';align-items:center;justify-content:center;font-size:18px;padding:0">'+String(n).padStart(2,'0')+'</span>'}
 function paint(hit){el.innerHTML='<span style="width:100%;font-size:13px;color:#4a6b8a">'+hit.ds.slice(5).replace('-','/')+' 開獎</span>'+hit.j.numbers.map(function(n){return ball(n,false)}).join('')+(hit.j.special?ball(hit.j.special,true):'')}
 if(window.__drawCache[g]){paint(window.__drawCache[g]);return}
